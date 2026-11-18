@@ -49,6 +49,7 @@ Contract: 0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd
 Network: Polygon Mainnet (Chain ID 137)
 Decimals: 18
 Max Supply: 100,000,000 ALX
+Governance Owner (2-of-3 Safe Multisig): 0x906AC647ABaa4F369CDbBbd38fdA7433dE32A042
 Website: https://alibank.tarroz.com
 Token Hub: https://alibank.tarroz.com/alx
 Logo URL: https://alibank.tarroz.com/alx-logo.png
