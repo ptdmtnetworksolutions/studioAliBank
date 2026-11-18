@@ -217,7 +217,7 @@ function EcosystemContent() {
 - **Contract Address:** \`${ALX_POLYGON_CONTRACT}\`
 - **Standard:** ERC-20 OpenZeppelin Audited
 - **Decimals:** 18
-- **Maximum Hard Cap:** 1,000,000,000 ALX
+- **Maximum Hard Cap:** 100,000,000 ALX
 - **Live Explorer:** Polygonscan Verified Source Code
 
 ### Role in the AliBank Ecosystem
@@ -230,7 +230,7 @@ function EcosystemContent() {
 - **Alamat Kontrak:** \`${ALX_POLYGON_CONTRACT}\`
 - **Standar:** ERC-20 Terverifikasi OpenZeppelin
 - **Desimal:** 18
-- **Batas Pasokan Maksimal:** 1.000.000.000 ALX
+- **Batas Pasokan Maksimal:** 100.000.000 ALX
 - **Penjelajah Publik:** Kode sumber terverifikasi di Polygonscan
 
 ### Fungsi dalam Ekosistem AliBank

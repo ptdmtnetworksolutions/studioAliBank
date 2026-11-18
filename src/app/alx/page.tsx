@@ -48,7 +48,7 @@ Symbol: ALX
 Contract: 0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd
 Network: Polygon Mainnet (Chain ID 137)
 Decimals: 18
-Max Supply: 1,000,000,000 ALX
+Max Supply: 100,000,000 ALX
 Website: https://alibank.tarroz.com
 Token Hub: https://alibank.tarroz.com/alx
 Logo URL: https://alibank.tarroz.com/alx-logo.png
@@ -203,7 +203,7 @@ Description: Alix Coin (ALX) is the sovereign utility and settlement token of th
                 </div>
                 <div className="flex justify-between items-center text-xs border-b border-[#EAE6DF] pb-2">
                   <span className="text-[#666666] font-bold uppercase">Max Supply</span>
-                  <span className="font-bold text-[#111111]">1,000,000,000 ALX</span>
+                  <span className="font-bold text-[#111111]">100,000,000 ALX</span>
                 </div>
               </div>
 

@@ -363,7 +363,7 @@ function FeaturesContent() {
         specs: [
           { labelEn: "Token Contract", labelId: "Kontrak Token", value: ALX_POLYGON_CONTRACT },
           { labelEn: "Standard", labelId: "Standar Token", value: "ERC-20 OpenZeppelin Audited" },
-          { labelEn: "Total Max Supply", labelId: "Total Pasokan Maksimal", value: "1,000,000,000 ALX" },
+          { labelEn: "Total Max Supply", labelId: "Total Pasokan Maksimal", value: "100,000,000 ALX" },
           { labelEn: "Decimals", labelId: "Desimal Token", value: "18" },
         ],
         contentEn: [

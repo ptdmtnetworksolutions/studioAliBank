@@ -6,6 +6,7 @@ import { AliBankVaultABI } from '@/lib/abi/AliBankVault';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
+import { getStoredAuthTokens, triggerFirestoreSync, proxyGetDoc } from '@/lib/firestore-proxy-client';
 
 const VAULT_ADDRESS_DEFAULT = '0x56268032A3B3E64CFeF1916d591087CF8dF40945';
 const APY = 0.12; // 12% APY
@@ -42,17 +43,36 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
   useEffect(() => { ethPriceRef.current = ethPrice; }, [ethPrice]);
   useEffect(() => { alxPriceRef.current = alxPrice; }, [alxPrice]);
 
-  // 1. Subscribe ke lastClaimedTimestamp di Firestore
+  // 1. Subscribe ke lastClaimedTimestamp di Firestore + fallback proxy untuk Tor/WebChannel
   useEffect(() => {
     if (!userId) return;
+    let cancelled = false;
+
+    const syncTimestampViaProxy = async () => {
+      try {
+        const res = await proxyGetDoc(`users/${userId}`);
+        if (!cancelled && res.ok && res.exists && res.data) {
+          const ts = Number(res.data.lastClaimedTimestamp || 0);
+          setLastClaimedTimestamp(ts);
+        }
+      } catch {}
+    };
+
+    syncTimestampViaProxy();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('alibank-firestore-sync', syncTimestampViaProxy);
+    }
+
+    let unsubscribe = () => {};
     try {
       const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
       const db = getFirestore(app);
       const userDocRef = doc(db, 'users', userId);
 
-      const unsubscribe = onSnapshot(
+      unsubscribe = onSnapshot(
         userDocRef,
         (docSnap) => {
+          if (cancelled) return;
           if (docSnap.exists()) {
             const data = docSnap.data();
             if (data.lastClaimedTimestamp) {
@@ -64,10 +84,17 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
         },
         () => {}
       );
-      return () => unsubscribe();
     } catch (e) {
       console.error("Gagal men-subscribe data user dari Firestore:", e);
     }
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('alibank-firestore-sync', syncTimestampViaProxy);
+      }
+    };
   }, [userId]);
 
   // 2. Mengambil data on-chain dan harga pasar secara periodik
@@ -84,11 +111,11 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
     let dynamicAddress = VAULT_ADDRESS_DEFAULT;
     let currentAlxPrice = 0.108;
 
-    // Ambil konfigurasi API & RPC dari Firestore
+    // Ambil konfigurasi API & RPC dari Firestore (fallback ke proxy jika WebChannel diblokir)
     try {
       const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
       const db = getFirestore(app);
-      
+
       const keySnap = await getDoc(doc(db, "system", "public_keys"));
       if (keySnap.exists()) {
         const data = keySnap.data();
@@ -106,7 +133,25 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
         }
       }
     } catch (e) {
-      console.warn("Firestore RPC fetch failed, using fallbacks:", e);
+      console.warn("Firestore RPC fetch failed, trying proxy fallback:", e);
+    }
+
+    if (!dynamicRpc && !infuraId) {
+      try {
+        const [keyProxy, liqProxy] = await Promise.all([
+          proxyGetDoc('system/public_keys'),
+          proxyGetDoc('system/liquidity'),
+        ]);
+        if (keyProxy.ok && keyProxy.data) {
+          if (keyProxy.data.ethereumRpcUrl) dynamicRpc = keyProxy.data.ethereumRpcUrl;
+          if (keyProxy.data.infuraProjectId) infuraId = keyProxy.data.infuraProjectId;
+          if (keyProxy.data.vaultContractAddress) dynamicAddress = keyProxy.data.vaultContractAddress;
+        }
+        if (liqProxy.ok && liqProxy.data?.lastAlxPriceUsdt) {
+          currentAlxPrice = liqProxy.data.lastAlxPriceUsdt;
+          setAlxPrice(liqProxy.data.lastAlxPriceUsdt);
+        }
+      } catch {}
     }
 
     // Ambil harga pasar ETH/USDT
@@ -202,7 +247,7 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
     return () => clearInterval(timer);
   }, []);
 
-  // 4. Kirim request klaim ke backend
+  // 4. Kirim request klaim ke backend dengan header otentikasi & pembaruan state instan
   const claimYield = useCallback(async () => {
     if (!userId) return;
     setIsClaiming(true);
@@ -210,12 +255,18 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
     setClaimSuccess(false);
 
     try {
+      const { idToken, refreshToken } = getStoredAuthTokens();
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (idToken) {
+        headers['Authorization'] = `Bearer ${idToken}`;
+      }
+
       const res = await fetch('/api/crypto/claim-rewards', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ userId })
+        headers,
+        body: JSON.stringify({ userId, idToken, refreshToken })
       });
 
       const data = await res.json();
@@ -224,7 +275,12 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
         throw new Error(data.error || 'Gagal mengklaim yield');
       }
 
+      const nowSec = Math.floor(Date.now() / 1000);
+      setLastClaimedTimestamp(nowSec);
+      lastClaimedTimestampRef.current = nowSec;
+      setAccruedRewards(0);
       setClaimSuccess(true);
+      triggerFirestoreSync();
       await fetchOnChainData();
     } catch (err: any) {
       setClaimError(err.message || 'Terjadi kesalahan saat mengklaim yield.');

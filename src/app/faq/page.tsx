@@ -151,12 +151,12 @@ function FaqContent() {
         keyTakeawayId: "AliBank adalah sistem operasi neobank menyeluruh; ALX adalah token utilitas kripto desentralisasi di Polygon.",
         answerEn: [
           "AliBank is the complete financial operating system that provides multi-currency checking accounts, instant peer-to-peer transfers, merchant point-of-sale (POS) terminals, 0% QRIS gateways, and real-time double-entry bookkeeping.",
-          "ALX (AlixCoin) is the native cryptographic utility token deployed on Polygon Mainnet. It has a strictly capped supply of 1,000,000,000 ALX and is used for transaction fee waivers, cross-chain liquidity settlement, and algorithmic staking yield.",
+          "ALX (AlixCoin) is the native cryptographic utility token deployed on Polygon Mainnet. It has a strictly capped supply of 100,000,000 ALX and is used for transaction fee waivers, cross-chain liquidity settlement, and algorithmic staking yield.",
           "They complement each other: users get the ease and sub-second speed of a modern banking app while benefiting from the cryptographic proof and decentralization of public blockchain technology.",
         ],
         answerId: [
           "AliBank adalah sistem operasi keuangan perbankan lengkap yang menyediakan rekening giro multi-mata uang, transfer instan bebas biaya, terminal kasir merchant POS, gerbang QRIS 0%, dan pembukuan akuntansi ganda real-time.",
-          "ALX (AlixCoin) adalah token utilitas kriptografis terdesentralisasi yang berjalan di jaringan Polygon Mainnet dengan batas pasokan maksimal 1.000.000.000 ALX. Koin ini berfungsi membuka status bebas biaya transfer VIP, perputaran likuiditas, dan dividen staking.",
+          "ALX (AlixCoin) adalah token utilitas kriptografis terdesentralisasi yang berjalan di jaringan Polygon Mainnet dengan batas pasokan maksimal 100.000.000 ALX. Koin ini berfungsi membuka status bebas biaya transfer VIP, perputaran likuiditas, dan dividen staking.",
           "Keduanya saling melengkapi: nasabah menikmati kemudahan aplikasi perbankan modern super cepat sekaligus memegang bukti cadangan aset kripto yang terdesentralisasi.",
         ],
         actionLink: {

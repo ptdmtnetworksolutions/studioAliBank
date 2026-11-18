@@ -81,8 +81,8 @@ const USDT_IDR_RATE = 17690;
 const FUNDAMENTALS: Record<string, { name: string; cap: string; supply: string; desc: string; contract: string; chain: string }> = {
   "ALX": { 
     name: "Alix Coin", 
-    cap: "Rp 1,728,000,000,000", 
-    supply: "1,000,000,000 ALX", 
+    cap: "Rp 193,000,000,000", 
+    supply: "100,000,000 ALX", 
     contract: "0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd",
     chain: "Polygon PoS Mainnet",
     desc: "Alix Coin (ALX) adalah aset kripto utilitas dan likuiditas utama ekosistem AliBank V3.1 Institutional di Polygon PoS Mainnet. Terintegrasi penuh dengan Uniswap V4 Pool, transaksi SoftPOS merchant, serta DeFi Yield Vault dengan mekanisme burn 20% dari laba kliring perbankan." 
@@ -239,7 +239,12 @@ export default function MarketDetailPage() {
     isLoading: isStakingLoading,
     isClaiming: isStakingClaiming,
     claimYield: claimStakingYield
-  } = useVaultStaking(userData?.walletAddress || null, user?.uid || null);
+  } = useVaultStaking(
+    (userData?.externalWalletAddress && userData.externalWalletAddress !== '0xNoWalletInitialized'
+      ? userData.externalWalletAddress
+      : userData?.walletAddress) || null,
+    user?.uid || null
+  );
 
   // CLOCK ENGINE
   useEffect(() => {

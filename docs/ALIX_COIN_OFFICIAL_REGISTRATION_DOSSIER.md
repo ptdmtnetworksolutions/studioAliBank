@@ -16,7 +16,7 @@ Dokumen ini memuat seluruh data teknis, spesifikasi tokenomics, tautan aset lega
 | **Chain ID** | `137` (Hex: `0x89`) |
 | **Token Standard** | ERC-20 (EIP-20 with EIP-2612 Gasless Permit) |
 | **Decimals** | `18` |
-| **Max Total Supply** | `1,000,000,000 ALX` (1 Miliar Koin) |
+| **Max Total Supply** | `100,000,000 ALX` (100 Juta Koin) |
 | **Contract Deployer / Owner** | `0xc7D06CA4a4B00b19fFa1a4EFCB3cB3e12c24d777` |
 | **Polygonscan Explorer** | [https://polygonscan.com/token/0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd](https://polygonscan.com/token/0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd) |
 | **Official Liquidity Pool** | Uniswap V4 / V3 (Polygon Mainnet) |

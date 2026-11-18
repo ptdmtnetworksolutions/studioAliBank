@@ -74,7 +74,7 @@ export function LandingPage({ onEnterApp }: LandingPageProps) {
           // Key Stats Bar
           stat1Val: "$0.108",
           stat1Label: "CURRENT DEX MARKET PRICE (USDT)",
-          stat2Val: "1,000,000,000",
+          stat2Val: "100,000,000",
           stat2Label: "OUTSTANDING ALX SUPPLY",
           stat3Val: "100% VERIFIED",
           stat3Label: "ON-CHAIN PROOF OF RESERVES",
@@ -172,7 +172,7 @@ export function LandingPage({ onEnterApp }: LandingPageProps) {
           // Key Stats Bar
           stat1Val: "$0.108",
           stat1Label: "HARGA PASAR DEX TERKINI (USDT)",
-          stat2Val: "1.000.000.000",
+          stat2Val: "100.000.000",
           stat2Label: "TOTAL PASOKAN ALX ON-CHAIN",
           stat3Val: "100% TERVERIFIKASI",
           stat3Label: "BUKTI CADANGAN ON-CHAIN (POR)",

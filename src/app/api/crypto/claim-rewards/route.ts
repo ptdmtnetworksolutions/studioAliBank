@@ -13,6 +13,9 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+// In-memory lock untuk mencegah race condition / klaim paralel berulang sebelum timestamp diperbarui
+const activeClaimLocks = new Set<string>();
+
 const PROJECT_ID = firebaseConfig.projectId;
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
@@ -183,6 +186,15 @@ export async function POST(request: NextRequest) {
 
     const idToken = caller.idToken;
 
+    if (activeClaimLocks.has(userId)) {
+      return NextResponse.json(
+        { error: 'Klaim imbal hasil sedang diproses. Mohon tunggu hingga transaksi sebelumnya selesai.' },
+        { status: 429 }
+      );
+    }
+    activeClaimLocks.add(userId);
+    try {
+
     // 1. Ambil data user, api_keys, dan liquidity secara paralel via Local Store + Firestore REST API
     const [restUser, restKeys, restLiq] = await Promise.all([
       restGetDoc(`users/${userId}`, idToken),
@@ -301,7 +313,10 @@ export async function POST(request: NextRequest) {
     }
     const privateKey = rawKey.startsWith('0x') ? rawKey : '0x' + rawKey;
 
-    // 7. Eksekusi Minting di Polygon Mainnet
+    const previousClaimedTimestamp = lastClaimedTimestamp;
+    setLocalDoc(`users/${userId}`, { lastClaimedTimestamp: now }, true);
+
+    // 7. Eksekusi Minting (atau Transfer Hot Wallet bila owner telah dipindah ke Multisig) di Polygon Mainnet
     const polygonRpcs = [];
     if (config.infuraProjectId) polygonRpcs.push(`https://polygon-mainnet.infura.io/v3/${config.infuraProjectId}`);
     polygonRpcs.push(polygonRpc, ...FALLBACK_POLYGON_RPCS);
@@ -322,7 +337,17 @@ export async function POST(request: NextRequest) {
         }
 
         const amountWei = ethers.parseEther(yieldAmount.toFixed(18));
-        const tx = await alxContract.mint(walletAddress, amountWei);
+        let tx;
+        try {
+          tx = await alxContract.mint(walletAddress, amountWei);
+        } catch (mintErr: any) {
+          const hotAlxBal: bigint = await alxContract.balanceOf(wallet.address).catch(() => BigInt(0));
+          if (hotAlxBal >= amountWei) {
+            tx = await alxContract.transfer(walletAddress, amountWei);
+          } else {
+            throw mintErr;
+          }
+        }
         receipt = await tx.wait();
 
         if (receipt && receipt.status === 1) {
@@ -338,26 +363,34 @@ export async function POST(request: NextRequest) {
     }
 
     if (!mintSuccess) {
+      setLocalDoc(`users/${userId}`, { lastClaimedTimestamp: previousClaimedTimestamp }, true);
       return NextResponse.json({ error: `Gagal mengirim transaksi minting ke Polygon: ${polygonErrorMsg}` }, { status: 500 });
     }
 
     // 8. Catat Transaksi & Notifikasi ke Local Store + Firestore via REST API
+    // Hanya kreditkan ke buku besar internal jika penerima adalah dompet kustodian internal yang dicerminkan.
+    // Jika dikirim ke externalWalletAddress (MetaMask pribadi), koin riil sudah langsung masuk on-chain tanpa double-crediting.
+    const internalWallet = String(userData.walletAddress || '').toLowerCase();
+    const isInternalCustodialRecipient = Boolean(
+      internalWallet && walletAddress.toLowerCase() === internalWallet
+    );
+
     const currentCryptoBalances: Record<string, number> = {
       ...(userData.cryptoBalances || {}),
     };
-    currentCryptoBalances.ALX = Number(((currentCryptoBalances.ALX || 0) + yieldAmount).toFixed(8));
+    if (isInternalCustodialRecipient) {
+      currentCryptoBalances.ALX = Number(((currentCryptoBalances.ALX || 0) + yieldAmount).toFixed(8));
+    }
 
     const nowDate = new Date();
     const nowIso = nowDate.toISOString();
 
-    setLocalDoc(
-      `users/${userId}`,
-      {
-        lastClaimedTimestamp: now,
-        cryptoBalances: currentCryptoBalances,
-      },
-      true
-    );
+    const userUpdateFields: Record<string, any> = {
+      lastClaimedTimestamp: now,
+      ...(isInternalCustodialRecipient ? { cryptoBalances: currentCryptoBalances } : {}),
+    };
+
+    setLocalDoc(`users/${userId}`, userUpdateFields, true);
 
     const txPayload = {
       date: nowIso,
@@ -390,10 +423,7 @@ export async function POST(request: NextRequest) {
 
     await restPatchDoc(
       `users/${userId}`,
-      {
-        lastClaimedTimestamp: now,
-        cryptoBalances: currentCryptoBalances,
-      },
+      userUpdateFields,
       idToken
     );
 
@@ -425,6 +455,9 @@ export async function POST(request: NextRequest) {
     });
     attachAuthCookies(res, caller.newIdToken, caller.newRefreshToken);
     return res;
+    } finally {
+      activeClaimLocks.delete(userId);
+    }
   } catch (err: any) {
     console.error('[Claim API Route Error]:', err);
     return NextResponse.json(

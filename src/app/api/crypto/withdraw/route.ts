@@ -456,21 +456,40 @@ export async function POST(request: NextRequest) {
         const contractAddress = config?.vaultContractAddress || '0x56268032A3B3E64CFeF1916d591087CF8dF40945';
         const vaultContract = new ethers.Contract(contractAddress, AliBankVaultABI, wallet);
 
-        const vaultTx = await vaultContract.withdraw(ethers.parseEther(numAmount.toString()), {
-          gasLimit: 120000,
-        });
-        await vaultTx.wait(1);
-        txHash = vaultTx.hash;
-        usedNetwork = 'Ethereum Mainnet (AliBankVault)';
+        const amountWei = ethers.parseEther(numAmount.toString());
+        const [vaultBal, nativeBal] = await Promise.all([
+          vaultContract.balances(wallet.address).catch(() => BigInt(0)),
+          provider.getBalance(wallet.address),
+        ]);
 
-        if (recipient.toLowerCase() !== wallet.address.toLowerCase()) {
-          const forwardTx = await wallet.sendTransaction({
+        if (vaultBal >= amountWei) {
+          const vaultTx = await vaultContract.withdraw(amountWei, {
+            gasLimit: 120000,
+          });
+          await vaultTx.wait(1);
+          txHash = vaultTx.hash;
+          usedNetwork = 'Ethereum Mainnet (AliBankVault)';
+
+          if (recipient.toLowerCase() !== wallet.address.toLowerCase()) {
+            const forwardTx = await wallet.sendTransaction({
+              to: recipient,
+              value: amountWei,
+              gasLimit: 21000,
+            });
+            await forwardTx.wait(1);
+            txHash = forwardTx.hash;
+          }
+        } else if (nativeBal >= amountWei) {
+          const directTx = await wallet.sendTransaction({
             to: recipient,
-            value: ethers.parseEther(numAmount.toString()),
+            value: amountWei,
             gasLimit: 21000,
           });
-          await forwardTx.wait(1);
-          txHash = forwardTx.hash;
+          await directTx.wait(1);
+          txHash = directTx.hash;
+          usedNetwork = 'Ethereum Mainnet';
+        } else {
+          throw new Error('insufficient funds for ETH withdrawal in vault and hot wallet');
         }
       } else if (asset === 'BTC') {
         txHash = `BTC-BATCH-${Date.now()}`;
