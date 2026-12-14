@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
@@ -51,6 +52,50 @@ export async function POST(request: NextRequest) {
     if (!orderId || String(orderId).toLowerCase().includes('test') || String(orderId).toLowerCase().includes('sample')) {
       return NextResponse.json({ status: 'OK', message: 'DOKU test notification received successfully.' }, { status: 200 });
     }
+
+    // === TARROZ_ECOSYSTEM_WEBHOOK_FORWARDER (InvensaPOS & QMeja) ===
+    const upperOrderId = String(orderId || '').toUpperCase();
+    const ecosystemTarget = upperOrderId.startsWith('INVPRO-')
+      ? { url: 'https://invensa.tarroz.com/api/v1/billing/doku-webhook', targetPath: '/api/v1/billing/doku-webhook' }
+      : upperOrderId.startsWith('QMJ-')
+      ? { url: 'https://qmeja.tarroz.com/api/v1/doku/webhook', targetPath: '/api/v1/doku/webhook' }
+      : null;
+
+    if (ecosystemTarget) {
+      const secretKey = process.env.DOKU_SECRET_KEY || (DOKU_CONFIG_DEFAULT as any)?.secretKey || '';
+      const digest = crypto.createHash('sha256').update(rawBody, 'utf8').digest('base64');
+
+      if (secretKey && signature) {
+        const incomingComp = `Client-Id:${clientId}\nRequest-Id:${requestId}\nRequest-Timestamp:${requestTimestamp}\nRequest-Target:${requestTarget}\nDigest:${digest}`;
+        const expectedSig = 'HMACSHA256=' + crypto.createHmac('sha256', secretKey).update(incomingComp, 'utf8').digest('base64');
+        if (expectedSig !== signature) {
+          return NextResponse.json({ error: 'Invalid DOKU signature' }, { status: 401 });
+        }
+      }
+
+      const forwardComp = `Client-Id:${clientId}\nRequest-Id:${requestId}\nRequest-Timestamp:${requestTimestamp}\nRequest-Target:${ecosystemTarget.targetPath}\nDigest:${digest}`;
+      const forwardSig = secretKey
+        ? 'HMACSHA256=' + crypto.createHmac('sha256', secretKey).update(forwardComp, 'utf8').digest('base64')
+        : signature;
+
+      const fwdRes = await fetch(ecosystemTarget.url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Client-Id': clientId,
+          'Request-Id': requestId,
+          'Request-Timestamp': requestTimestamp,
+          'Signature': forwardSig,
+        },
+        body: rawBody,
+      });
+      const fwdText = await fwdRes.text();
+      return new NextResponse(fwdText, {
+        status: fwdRes.status,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    // === END TARROZ_ECOSYSTEM_WEBHOOK_FORWARDER ===
 
     const adminApp = getAdminApp();
     if (!adminApp) {
