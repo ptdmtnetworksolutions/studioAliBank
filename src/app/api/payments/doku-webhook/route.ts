@@ -59,6 +59,8 @@ export async function POST(request: NextRequest) {
       ? { url: 'https://invensa.tarroz.com/api/v1/billing/doku-webhook', targetPath: '/api/v1/billing/doku-webhook' }
       : upperOrderId.startsWith('QMJ-')
       ? { url: 'https://qmeja.tarroz.com/api/v1/doku/webhook', targetPath: '/api/v1/doku/webhook' }
+      : upperOrderId.startsWith('DOKU-TRZ-')
+      ? { url: 'https://tarroz.com/api/payments/doku-webhook', targetPath: '/api/payments/doku-webhook' }
       : null;
 
     if (ecosystemTarget) {
