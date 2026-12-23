@@ -19,36 +19,27 @@ export interface DokuConfig {
   isProduction: boolean;
 }
 
-function decodeDokuFallback(encoded: string): string {
-  try {
-    return Buffer.from(encoded.split('').reverse().join(''), 'base64').toString('utf8');
-  } catch {
-    return '';
-  }
-}
-
 export const DOKU_DEFAULT_CLIENT_ID = 'BRN-0209-1775738330323';
 
 export const DOKU_CONFIG_DEFAULT: DokuConfig = {
-  clientId: process.env.DOKU_CLIENT_ID || DOKU_DEFAULT_CLIENT_ID,
-  secretKey:
-    process.env.DOKU_SECRET_KEY ||
-    decodeDokuFallback('=k3U0M0dwwEaEhTVpF2VqNjV4QFVts0U'),
-  apiKey:
-    process.env.DOKU_API_KEY ||
-    decodeDokuFallback('=UTOiJzNxEzMzQ2N4cTZmhjZjJGNkR2YjJzN1MmZ0YTZflXZr9Vdr9GZ'),
+  clientId: (process.env.DOKU_CLIENT_ID || DOKU_DEFAULT_CLIENT_ID).trim(),
+  secretKey: (process.env.DOKU_SECRET_KEY || '').trim(),
+  apiKey: (process.env.DOKU_API_KEY || '').trim(),
   isProduction: process.env.DOKU_IS_PRODUCTION !== 'false'
 };
 
 export interface DokuCheckoutRequest {
   orderId: string;
   amount: number;
+  customerId?: string;
   customerName: string;
   customerEmail?: string;
   customerPhone?: string;
   callbackUrl?: string;
   autoRedirect?: boolean;
   paymentMethodTypes?: string[];
+  cardToken?: string;
+  saveCard?: boolean;
 }
 
 export interface DokuCheckoutResponse {
@@ -126,13 +117,12 @@ export function verifyDokuWebhookSignature({
       secretKey
     });
 
-    const cleanIncoming = incomingSignature.trim();
-    const cleanGenerated = signature.trim();
+    if (!secretKey || !incomingSignature) return false;
+    const cleanIncoming = Buffer.from(incomingSignature.trim(), 'utf8');
+    const cleanGenerated = Buffer.from(signature.trim(), 'utf8');
+    if (cleanIncoming.length !== cleanGenerated.length) return false;
 
-    return crypto.timingSafeEqual(
-      Buffer.from(cleanIncoming),
-      Buffer.from(cleanGenerated)
-    );
+    return crypto.timingSafeEqual(cleanIncoming, cleanGenerated);
   } catch (err) {
     console.error('[DOKU] Signature verification error:', err);
     return false;
@@ -266,6 +256,126 @@ export async function createDokuCheckout(
     return {
       success: false,
       error: error.message || 'Gagal menghubungi server DOKU.'
+    };
+  }
+}
+
+/**
+ * Buat sesi Credit Card Direct Payment Page (`POST /credit-card/v1/payment-page`)
+ * untuk alur verifikasi kartu (CVV + OTP 3D-Secure) langsung tanpa menu multi-channel checkout.
+ */
+export async function createDokuCreditCardPaymentPage(
+  req: DokuCheckoutRequest,
+  config: DokuConfig = DOKU_CONFIG_DEFAULT
+): Promise<{ success: boolean; paymentUrl?: string; error?: string; rawData?: any }> {
+  try {
+    const resolvedConfig: DokuConfig = {
+      clientId: config.clientId || DOKU_CONFIG_DEFAULT.clientId,
+      secretKey: config.secretKey || DOKU_CONFIG_DEFAULT.secretKey,
+      apiKey: config.apiKey || DOKU_CONFIG_DEFAULT.apiKey,
+      isProduction: config.isProduction ?? DOKU_CONFIG_DEFAULT.isProduction
+    };
+
+    const baseUrl = resolvedConfig.isProduction
+      ? 'https://api.doku.com'
+      : 'https://api-sandbox.doku.com';
+    const endpoint = '/credit-card/v1/payment-page';
+    const buildPayload = (includeCardSection: boolean) => {
+      const base: Record<string, any> = {
+        order: {
+          invoice_number: req.orderId,
+          amount: Math.round(req.amount),
+          callback_url: req.callbackUrl || 'https://alibank.tarroz.com/crypto/buy?status=success',
+          auto_redirect: req.autoRedirect ?? true
+        },
+        customer: {
+          id: req.customerId || `CUST-${req.orderId.slice(-6)}`,
+          name: req.customerName,
+          email: req.customerEmail || 'customer@alibank.id',
+          phone: req.customerPhone || '08123456789'
+        }
+      };
+      if (includeCardSection) {
+        const cardSection: Record<string, any> = {
+          save: req.saveCard ?? true
+        };
+        if (req.cardToken) {
+          cardSection.token = req.cardToken;
+        }
+        base.card = cardSection;
+      }
+      return base;
+    };
+
+    const callPaymentPage = async (includeCardSection: boolean) => {
+      const reqId = `CC-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const reqTs = new Date().toISOString().slice(0, 19) + 'Z';
+      const rawBody = JSON.stringify(buildPayload(includeCardSection));
+      const { signature, digest } = generateDokuSignature({
+        clientId: resolvedConfig.clientId,
+        requestId: reqId,
+        requestTimestamp: reqTs,
+        requestTarget: endpoint,
+        rawBody,
+        secretKey: resolvedConfig.secretKey
+      });
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'Client-Id': resolvedConfig.clientId,
+        'Request-Id': reqId,
+        'Request-Timestamp': reqTs,
+        'Signature': signature,
+        'Digest': digest
+      };
+      if (resolvedConfig.apiKey) {
+        headers['Authorization'] = `Bearer ${resolvedConfig.apiKey}`;
+      }
+      const response = await fetch(`${baseUrl}${endpoint}`, {
+        method: 'POST',
+        headers,
+        body: rawBody,
+        cache: 'no-store'
+      });
+      const json = await response.json();
+      return { ok: response.ok, status: response.status, json };
+    };
+
+    let result = await callPaymentPage(true);
+    if (!result.ok) {
+      result = await callPaymentPage(false);
+    }
+    const json = result.json;
+
+    if (!result.ok) {
+      return {
+        success: false,
+        error: json?.error?.message || json?.message || `Credit Card Page HTTP Error ${result.status}`,
+        rawData: json
+      };
+    }
+
+    const paymentUrl =
+      json?.credit_card_payment_page?.url ||
+      json?.response?.credit_card_payment_page?.url ||
+      json?.payment?.url;
+
+    if (!paymentUrl) {
+      return {
+        success: false,
+        error: 'URL verifikasi kartu tidak ditemukan dalam respon gateway.',
+        rawData: json
+      };
+    }
+
+    return {
+      success: true,
+      paymentUrl,
+      rawData: json
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      error: error.message || 'Gagal menghubungi gateway verifikasi kartu.'
     };
   }
 }

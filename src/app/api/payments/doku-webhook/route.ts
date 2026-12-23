@@ -64,21 +64,33 @@ export async function POST(request: NextRequest) {
       : null;
 
     if (ecosystemTarget) {
-      const secretKey = process.env.DOKU_SECRET_KEY || (DOKU_CONFIG_DEFAULT as any)?.secretKey || '';
-      const digest = crypto.createHash('sha256').update(rawBody, 'utf8').digest('base64');
-
-      if (secretKey && signature) {
-        const incomingComp = `Client-Id:${clientId}\nRequest-Id:${requestId}\nRequest-Timestamp:${requestTimestamp}\nRequest-Target:${requestTarget}\nDigest:${digest}`;
-        const expectedSig = 'HMACSHA256=' + crypto.createHmac('sha256', secretKey).update(incomingComp, 'utf8').digest('base64');
-        if (expectedSig !== signature) {
-          return NextResponse.json({ error: 'Invalid DOKU signature' }, { status: 401 });
-        }
+      const secretKey = (process.env.DOKU_SECRET_KEY || DOKU_CONFIG_DEFAULT.secretKey || '').trim();
+      if (!secretKey) {
+        console.error('[DOKU Webhook Forwarder] DOKU_SECRET_KEY belum dikonfigurasi di server.');
+        return NextResponse.json({ error: 'DOKU webhook secret not configured' }, { status: 500 });
+      }
+      if (!signature || !clientId || !requestId || !requestTimestamp) {
+        console.warn(`[DOKU Webhook Forwarder] Header signature tidak lengkap untuk order: ${orderId}`);
+        return NextResponse.json({ error: 'Missing required DOKU signature headers' }, { status: 401 });
       }
 
+      const isIncomingValid = verifyDokuWebhookSignature({
+        clientId,
+        requestId,
+        requestTimestamp,
+        requestTarget,
+        rawBody,
+        incomingSignature: signature,
+        secretKey,
+      });
+      if (!isIncomingValid) {
+        console.warn(`[DOKU Webhook Forwarder] Invalid DOKU signature untuk order: ${orderId}`);
+        return NextResponse.json({ error: 'Invalid DOKU signature' }, { status: 401 });
+      }
+
+      const digest = crypto.createHash('sha256').update(rawBody, 'utf8').digest('base64');
       const forwardComp = `Client-Id:${clientId}\nRequest-Id:${requestId}\nRequest-Timestamp:${requestTimestamp}\nRequest-Target:${ecosystemTarget.targetPath}\nDigest:${digest}`;
-      const forwardSig = secretKey
-        ? 'HMACSHA256=' + crypto.createHmac('sha256', secretKey).update(forwardComp, 'utf8').digest('base64')
-        : signature;
+      const forwardSig = 'HMACSHA256=' + crypto.createHmac('sha256', secretKey).update(forwardComp, 'utf8').digest('base64');
 
       const fwdRes = await fetch(ecosystemTarget.url, {
         method: 'POST',
@@ -120,24 +132,26 @@ export async function POST(request: NextRequest) {
       } catch (e) {}
     }
 
-    // Verifikasi Signature Wajib: tolak request tanpa signature atau dengan signature yang tidak valid
-    if (secretKey) {
-      const isValid =
-        Boolean(signature) &&
-        verifyDokuWebhookSignature({
-          clientId: clientId || DOKU_CONFIG_DEFAULT.clientId,
-          requestId,
-          requestTimestamp,
-          requestTarget,
-          rawBody,
-          incomingSignature: signature,
-          secretKey
-        });
+    // Verifikasi Signature Wajib (Fail-Closed): tolak jika secret kosong, signature kosong, atau tidak valid
+    if (!secretKey) {
+      console.error('[DOKU Webhook] DOKU_SECRET_KEY belum dikonfigurasi di server.');
+      return NextResponse.json({ error: 'DOKU webhook secret not configured.' }, { status: 500 });
+    }
+    const isValid =
+      Boolean(signature) &&
+      verifyDokuWebhookSignature({
+        clientId: clientId || DOKU_CONFIG_DEFAULT.clientId,
+        requestId,
+        requestTimestamp,
+        requestTarget,
+        rawBody,
+        incomingSignature: signature,
+        secretKey
+      });
 
-      if (!isValid) {
-        console.warn(`[DOKU Webhook] Invalid or missing signature untuk order: ${orderId}`);
-        return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 403 });
-      }
+    if (!isValid) {
+      console.warn(`[DOKU Webhook] Invalid or missing signature untuk order: ${orderId}`);
+      return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 403 });
     }
 
     // Cek apakah status pembayaran SUCCESS
@@ -176,6 +190,27 @@ export async function POST(request: NextRequest) {
     const fiatAmount = Number(pendingData.amount || 0);
     const usdValue = String(pendingData.usdValue || '0');
     const nowIso = new Date().toISOString();
+
+    // Simpan token kartu (Card Tokenization) jika dikembalikan gateway agar transaksi berikutnya otomatis terisi
+    const returnedCardToken =
+      payload.card?.token ||
+      payload.credit_card?.token ||
+      payload.token?.id ||
+      payload.card_token ||
+      null;
+    if (returnedCardToken && pendingData.cardKey && userId) {
+      const savedCardDoc = {
+        token: String(returnedCardToken),
+        maskedPan: pendingData.maskedPan || '',
+        bankName: pendingData.bankName || '',
+        network: pendingData.network || '',
+        updatedAt: nowIso,
+      };
+      setLocalDoc(`users/${userId}/saved_cards/${pendingData.cardKey}`, savedCardDoc, true);
+      try {
+        await db.collection('users').doc(userId).collection('saved_cards').doc(String(pendingData.cardKey)).set(savedCardDoc, { merge: true });
+      } catch {}
+    }
 
     const localUser = getLocalDoc(`users/${userId}`);
     if (localUser.exists && localUser.data && cryptoAmount > 0) {
