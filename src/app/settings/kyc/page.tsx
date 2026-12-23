@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { 
-  ArrowLeft, 
-  ShieldCheck, 
-  User, 
-  CreditCard, 
-  Camera, 
-  CheckCircle2, 
-  Loader2, 
+import {
+  ArrowLeft,
+  ShieldCheck,
+  User,
+  CreditCard,
+  Camera,
+  CheckCircle2,
+  Loader2,
   AlertCircle,
   Info,
   Lock,
@@ -29,7 +29,7 @@ import {
   Eye,
   Check,
   Clock,
-  Sparkles,
+  Cpu,
   Edit3
 } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -655,7 +655,7 @@ export default function KycPage() {
             {/* Benefits Feature Card */}
             <div className="p-5 rounded-sm bg-white border border-[#DFDAD0] shadow-sm space-y-3">
               <h3 className="font-serif text-sm font-bold text-[#111111] flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#F4B728]" /> 
+                <Cpu className="w-4 h-4 text-[#F4B728]" /> 
                 <span>Keuntungan Verifikasi KYC AliBank</span>
               </h3>
               <ul className="space-y-2 text-xs">
@@ -849,7 +849,7 @@ export default function KycPage() {
               <div className="lg:col-span-4 space-y-6">
                 <div className="p-6 rounded-sm bg-white border border-[#DFDAD0] shadow-sm space-y-4">
                   <h3 className="font-serif text-sm font-bold text-[#111111] flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#F4B728]" /> 
+                    <Cpu className="w-4 h-4 text-[#F4B728]" /> 
                     <span>Keuntungan Verifikasi KYC AliBank</span>
                   </h3>
                   <ul className="space-y-3 text-xs">

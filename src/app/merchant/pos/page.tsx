@@ -2,13 +2,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { 
-  ArrowLeft, 
-  Calculator, 
-  Delete, 
-  Sparkles, 
-  ChevronDown, 
-  QrCode, 
+import {
+  ArrowLeft,
+  Calculator,
+  Delete,
+  Cpu,
+  ChevronDown,
+  QrCode,
   History,
   CheckCircle2,
   Loader2,
@@ -242,7 +242,7 @@ export default function PosTerminalPage() {
             >
               {isProcessing ? <Loader2 className="w-8 h-8 animate-spin" /> : (
                 <>
-                  BUAT PERMINTAAN <Sparkles className="w-6 h-6 ml-3" />
+                  BUAT PERMINTAAN <Cpu className="w-6 h-6 ml-3" />
                 </>
               )}
             </Button>

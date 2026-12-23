@@ -2,15 +2,15 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { 
-  ArrowLeft, 
-  MoreHorizontal, 
-  ChevronDown, 
-  Building2, 
-  CreditCard, 
+import {
+  ArrowLeft,
+  MoreHorizontal,
+  ChevronDown,
+  Building2,
+  CreditCard,
   Check,
   Search,
-  Sparkles,
+  Cpu,
   ShieldCheck,
   Wifi
 } from "lucide-react";
@@ -280,7 +280,7 @@ function DepositMethodsContent() {
         {/* Floating Help Icon */}
         <div className="fixed bottom-28 right-6 z-40">
           <div className="w-10 h-10 bg-white rounded-xl shadow-lg flex items-center justify-center text-blue-500 border border-slate-50 active:scale-95 transition-transform cursor-pointer">
-            <Sparkles className="w-5 h-5" />
+            <Cpu className="w-5 h-5" />
           </div>
         </div>
       </main>

@@ -1,14 +1,14 @@
-import { 
-  Sword, 
-  Shield, 
-  Zap, 
-  Flame, 
-  Target, 
-  Wind, 
-  Crown, 
-  Sparkles, 
-  Crosshair, 
-  Heart, 
+import {
+  Sword,
+  Shield,
+  Zap,
+  Flame,
+  Target,
+  Wind,
+  Crown,
+  Cpu,
+  Crosshair,
+  Heart,
   RotateCw,
   Skull
 } from "lucide-react";

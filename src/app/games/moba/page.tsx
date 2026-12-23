@@ -2,30 +2,30 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { 
-  ArrowLeft, 
-  Gamepad2, 
-  Trophy, 
-  Coins, 
-  Sparkles, 
-  Volume2, 
-  VolumeX, 
-  Play, 
-  Heart, 
-  Skull, 
-  Users, 
-  Crown, 
-  ShoppingBag, 
-  Layers, 
-  Shield, 
-  Sword, 
-  Zap, 
-  RefreshCw, 
-  Check, 
-  X, 
-  Plus, 
-  Target, 
-  Flame, 
+import {
+  ArrowLeft,
+  Gamepad2,
+  Trophy,
+  Coins,
+  Cpu,
+  Volume2,
+  VolumeX,
+  Play,
+  Heart,
+  Skull,
+  Users,
+  Crown,
+  ShoppingBag,
+  Layers,
+  Shield,
+  Sword,
+  Zap,
+  RefreshCw,
+  Check,
+  X,
+  Plus,
+  Target,
+  Flame,
   RotateCcw,
   Loader2,
   Copy,
@@ -1334,7 +1334,7 @@ export default function MobaGamePage() {
           ) : (
             <div className="flex items-center gap-2">
               <Badge className="bg-primary/10 text-primary border border-primary/20 text-xs font-black uppercase italic">
-                <Sparkles className="w-3.5 h-3.5 mr-1" />
+                <Cpu className="w-3.5 h-3.5 mr-1" />
                 {(userData?.cryptoBalances?.ALX || 0).toFixed(2)} ALX
               </Badge>
             </div>

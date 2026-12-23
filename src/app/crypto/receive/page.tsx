@@ -2,12 +2,12 @@
 "use client";
 
 import { Navbar } from "@/components/layout/Navbar";
-import { 
-  ArrowLeft, 
-  Download, 
-  Copy, 
-  ShieldCheck, 
-  Globe, 
+import {
+  ArrowLeft,
+  Download,
+  Copy,
+  ShieldCheck,
+  Globe,
   QrCode as QrIcon,
   Info,
   Lock,
@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   FileSearch,
   ArrowDownToLine,
-  Sparkles,
   RefreshCw,
   Loader2,
   Coins
@@ -46,7 +45,7 @@ import { VaultDepositModal } from "@/components/crypto/VaultDepositModal";
 const NETWORKS = [
   { id: 'ALX', name: 'Ali-Chain (ALX / USDT)', icon: Zap, color: 'text-primary', network: 'Polygon Network', confirmTime: '~1-2m' },
   { id: 'BTC', name: 'Bitcoin (SegWit BIP-84)', icon: Bitcoin, color: 'text-orange-500', network: 'Bitcoin Native (bc1q...)', confirmTime: '10-60m' },
-  { id: 'SOL', name: 'Solana (SOL Native)', icon: Sparkles, color: 'text-purple-500', network: 'Solana Mainnet (SPL)', confirmTime: '~400ms' },
+  { id: 'SOL', name: 'Solana (SOL Native)', icon: Cpu, color: 'text-purple-500', network: 'Solana Mainnet (SPL)', confirmTime: '~400ms' },
   { id: 'ETH', name: 'Ethereum (ERC-20 / Vault)', icon: Cpu, color: 'text-blue-500', network: 'ERC-20 / EVM', confirmTime: '1-3m' }
 ];
 
@@ -325,7 +324,7 @@ export default function CryptoReceivePage() {
                   onClick={() => setShowDepositModal(true)}
                   className="w-full h-12 gold-gradient text-white border-none rounded-xl font-black uppercase italic text-[10px] tracking-widest shadow-lg hover:scale-[1.02] transition-all"
                 >
-                  <Sparkles className="w-4 h-4 mr-2" />
+                  <Cpu className="w-4 h-4 mr-2" />
                   DEPOSIT ETH KE VAULT ON-CHAIN
                 </Button>
               </div>

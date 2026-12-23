@@ -2,16 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { 
-  ArrowLeft, 
-  Sparkles, 
-  TrendingUp, 
+import {
+  ArrowLeft,
+  Cpu,
+  TrendingUp,
   TrendingDown,
-  Users, 
-  Zap, 
-  Rocket, 
-  MessageSquare, 
-  Share2, 
+  Users,
+  Zap,
+  Rocket,
+  MessageSquare,
+  Share2,
   Bookmark,
   ChevronRight,
   ShieldCheck,

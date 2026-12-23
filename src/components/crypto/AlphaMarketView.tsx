@@ -3,16 +3,16 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Zap, 
-  Target, 
-  ShieldCheck, 
+import {
+  TrendingUp,
+  TrendingDown,
+  Zap,
+  Target,
+  ShieldCheck,
   Activity,
   ChevronRight,
   Clock,
-  Sparkles
+  Cpu
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -42,7 +42,7 @@ export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
       <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg gold-gradient flex items-center justify-center p-1.5 shadow-lg">
-            <Sparkles className="text-white w-full h-full" />
+            <Cpu className="text-white w-full h-full" />
           </div>
           <div>
             <p className="text-[10px] font-black text-primary uppercase tracking-widest leading-none">Alpha Intelligence</p>

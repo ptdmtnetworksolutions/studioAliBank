@@ -2,7 +2,7 @@
 
 import React from "react";
 import { CardBinResult } from "@/lib/bin-detector";
-import { Wifi, ShieldCheck, Sparkles, Cpu } from "lucide-react";
+import { Wifi, ShieldCheck, Cpu } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface BankCardBadgeProps {
@@ -51,7 +51,7 @@ export function BankCardBadge({
         <div className="flex items-center gap-2">
           {isNfcTapped && (
             <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[8px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
-              <Sparkles className="w-2.5 h-2.5" />
+              <Cpu className="w-2.5 h-2.5" />
               NFC TAP
             </Badge>
           )}
@@ -154,7 +154,7 @@ export function BankCardBadge({
           <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
           PCI-CPOC SoftPOS Certified
         </span>
-        <span className="text-emerald-400/80">DOKU Payment Gateway</span>
+        <span className="text-emerald-400/80">AliBank Secure Gateway</span>
       </div>
     </div>
   );

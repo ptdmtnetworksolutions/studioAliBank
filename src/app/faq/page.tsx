@@ -20,7 +20,7 @@ import {
   Mail,
   FileCheck2,
   Layers,
-  Sparkles
+  Cpu
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 

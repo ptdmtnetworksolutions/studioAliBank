@@ -2,14 +2,14 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { 
-  ArrowLeft, 
-  Bell, 
-  Star, 
-  Sparkles, 
-  ChevronDown, 
-  Maximize2, 
-  ChevronRight, 
+import {
+  ArrowLeft,
+  Bell,
+  Star,
+  Cpu,
+  ChevronDown,
+  Maximize2,
+  ChevronRight,
   Info,
   MoreHorizontal,
   LayoutGrid,

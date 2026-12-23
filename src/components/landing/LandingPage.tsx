@@ -1346,7 +1346,7 @@ export function LandingPage({ onEnterApp }: LandingPageProps) {
 
             {/* Stat 3 */}
             <div className="text-center py-4 md:py-0 md:px-6">
-              <p className="font-serif text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight text-[#16A34A]">
+              <p className="font-serif text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-tight text-[#16A34A] whitespace-nowrap">
                 {content.stat3Val}
               </p>
               <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-[#777777] mt-2">

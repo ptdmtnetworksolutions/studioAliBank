@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
@@ -5,7 +6,7 @@ import { firebaseConfig } from '@/firebase/config';
 import { DEFAULT_SOFTPOS_PROFILE } from '@/lib/softpos-acquirer';
 import { detectCardBin } from '@/lib/bin-detector';
 import { getLocalDoc, setLocalDoc } from '@/lib/local-firestore-store';
-import { createDokuCheckout, DOKU_CONFIG_DEFAULT, DokuConfig } from '@/lib/doku';
+import { createDokuCheckout, createDokuCreditCardPaymentPage, DOKU_CONFIG_DEFAULT, DokuConfig } from '@/lib/doku';
 import {
   checkPaymentVelocity,
   checkIdempotency,
@@ -211,9 +212,28 @@ export async function POST(request: NextRequest) {
     }
 
     const cardBin = detectCardBin(cleanCard);
+    const cardKey = crypto.createHash('sha256').update(cleanCard).digest('hex').slice(0, 16);
+
+    // Cari token kartu tersimpan dari transaksi NFC sebelumnya (DOKU Card Tokenization)
+    let savedCardToken: string | undefined;
+    const localCard = getLocalDoc(`users/${userId}/saved_cards/${cardKey}`);
+    if (localCard.exists && localCard.data?.token) {
+      savedCardToken = String(localCard.data.token);
+    } else {
+      try {
+        const adminApp = getAdminApp();
+        if (adminApp) {
+          const db = getFirestore(adminApp);
+          const cardSnap = await db.collection('users').doc(userId).collection('saved_cards').doc(cardKey).get();
+          if (cardSnap.exists && cardSnap.data()?.token) {
+            savedCardToken = String(cardSnap.data()!.token);
+          }
+        }
+      } catch {}
+    }
 
     // =========================================================================
-    // 5. REGISTRASI TRANSAKSI RESMI KE DOKU PAYMENT GATEWAY (REAL SETTLEMENT)
+    // 5. REGISTRASI TRANSAKSI RESMI KE GATEWAY PEMBAYARAN (REAL SETTLEMENT)
     // =========================================================================
     const dokuConfig = await resolveDokuConfig();
     const orderId = `DOKU-CARD-${Date.now()}`;
@@ -236,6 +256,7 @@ export async function POST(request: NextRequest) {
       cardType: cardBin.cardType,
       network: cardBin.network,
       maskedPan: cardBin.maskedPan,
+      cardKey,
       cardHolder: cardHolderName || '',
       source: 'SOFTPOS_EDC',
       terminalId: DEFAULT_SOFTPOS_PROFILE.terminalId,
@@ -266,27 +287,45 @@ export async function POST(request: NextRequest) {
       console.warn('[SoftPOS DOKU] Warning saving pending transaction:', saveErr);
     }
 
-    // Panggil API resmi DOKU untuk pembuatan sesi checkout / otorisasi kartu
+    // Panggil Credit Card Direct Payment Page (/credit-card/v1/payment-page) agar langsung ke verifikasi CVV & 3D-Secure
     const appUrl = 'https://alibank.tarroz.com';
     const callbackUrl = `${appUrl}/crypto/buy?status=success&orderId=${encodeURIComponent(orderId)}`;
 
-    const checkoutResult = await createDokuCheckout(
+    let checkoutResult = await createDokuCreditCardPaymentPage(
       {
         orderId,
         amount: parsedAmountIdr,
+        customerId: userId,
         customerName: cardHolderName || cardBin.bank.shortName || 'Nasabah AliBank',
         customerEmail: userEmail || caller.email || 'nasabah@alibank.id',
         callbackUrl,
-        paymentMethodTypes: ['CREDIT_CARD'],
+        autoRedirect: true,
+        cardToken: savedCardToken,
+        saveCard: true,
       },
       dokuConfig
     );
 
     if (!checkoutResult.success || !checkoutResult.paymentUrl) {
-      console.error('[SoftPOS DOKU Checkout Failed]', checkoutResult.error);
+      console.warn('[SoftPOS] Direct Credit Card Page fallback to Checkout CREDIT_CARD:', checkoutResult.error);
+      checkoutResult = await createDokuCheckout(
+        {
+          orderId,
+          amount: parsedAmountIdr,
+          customerName: cardHolderName || cardBin.bank.shortName || 'Nasabah AliBank',
+          customerEmail: userEmail || caller.email || 'nasabah@alibank.id',
+          callbackUrl,
+          paymentMethodTypes: ['CREDIT_CARD'],
+        },
+        dokuConfig
+      );
+    }
+
+    if (!checkoutResult.success || !checkoutResult.paymentUrl) {
+      console.error('[SoftPOS Card Auth Failed]', checkoutResult.error);
       return NextResponse.json(
         {
-          error: checkoutResult.error || 'Gagal membuat sesi pembayaran kartu DOKU.',
+          error: checkoutResult.error || 'Gagal menyiapkan sesi verifikasi kartu AliBank.',
           orderId,
         },
         { status: 502 }
@@ -296,14 +335,18 @@ export async function POST(request: NextRequest) {
     const responsePayload = {
       success: true,
       orderId,
+      acsUrl: checkoutResult.paymentUrl,
       paymentUrl: checkoutResult.paymentUrl,
+      tokenized: Boolean(savedCardToken),
       requiresPayment: true,
       cardBin,
       amountIdr: parsedAmountIdr,
       cryptoAmount: parseFloat(String(cryptoAmount)),
       cryptoCurrency,
       securityVerdict: attestation.verdict,
-      message: 'Sesi otorisasi pembayaran DOKU resmi berhasil dibuat. Silakan selesaikan pembayaran.',
+      message: savedCardToken
+        ? 'Kartu dikenali! Sesi verifikasi CVV & OTP 3D-Secure AliBank siap.'
+        : 'Sesi verifikasi CVV & OTP 3D-Secure AliBank siap.',
     };
 
     saveIdempotencyResult(safeIdempotencyKey, responsePayload);

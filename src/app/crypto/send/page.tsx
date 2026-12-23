@@ -1,12 +1,12 @@
 "use client";
 
 import { Navbar } from "@/components/layout/Navbar";
-import { 
-  ArrowLeft, 
-  Send, 
-  Wallet, 
-  Loader2, 
-  ShieldCheck, 
+import {
+  ArrowLeft,
+  Send,
+  Wallet,
+  Loader2,
+  ShieldCheck,
   AlertCircle,
   QrCode,
   Zap,
@@ -17,7 +17,6 @@ import {
   Info,
   ArrowRightLeft,
   Flame,
-  Sparkles,
   AlertTriangle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -489,7 +488,7 @@ export default function CryptoSendPage() {
                   { id: 'ALX', icon: Zap, color: 'text-yellow-500', network: 'Polygon' },
                   { id: 'POL', icon: Zap, color: 'text-purple-500', network: 'Polygon' },
                   { id: 'BTC', icon: Bitcoin, color: 'text-orange-500', network: 'Bitcoin' },
-                  { id: 'SOL', icon: Sparkles, color: 'text-purple-500', network: 'Solana' },
+                  { id: 'SOL', icon: Cpu, color: 'text-purple-500', network: 'Solana' },
                   { id: 'USDT', icon: ShieldCheck, color: 'text-green-500', network: 'Polygon' },
                   { id: 'ETH', icon: Cpu, color: 'text-blue-500', network: 'Ethereum' },
                 ].map((asset) => (

@@ -4,13 +4,13 @@
 import { ALX_PRICE_USD_FALLBACK, IDR_RATE_FALLBACK } from "@/lib/currency";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo, useRef } from "react";
-import { 
-  ArrowLeft, 
-  RotateCw, 
-  Zap, 
-  Trophy, 
-  Coins, 
-  History, 
+import {
+  ArrowLeft,
+  RotateCw,
+  Zap,
+  Trophy,
+  Coins,
+  History,
   Info,
   ChevronDown,
   Plus,
@@ -20,7 +20,7 @@ import {
   Flame,
   Volume2,
   VolumeX,
-  Sparkles,
+  Cpu,
   Dice5,
   LayoutGrid,
   FileText,

@@ -1,15 +1,15 @@
 "use client";
 
 import { Sidebar } from "@/components/layout/Sidebar";
-import { 
-  Search, 
-  Settings, 
-  Eye, 
+import {
+  Search,
+  Settings,
+  Eye,
   EyeOff,
-  ChevronDown, 
-  ChevronRight, 
+  ChevronDown,
+  ChevronRight,
   ChevronLeft,
-  History, 
+  History,
   BarChart3,
   Loader2,
   TrendingUp,
@@ -29,7 +29,7 @@ import {
   Lock,
   ShieldCheck,
   Percent,
-  Sparkles,
+  Cpu,
   ExternalLink,
   Plus,
   Landmark,
@@ -892,7 +892,7 @@ export default function AssetsPage() {
                   <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                     <div className="space-y-2 max-w-xl">
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#F4B728]" />
+                        <Cpu className="w-4 h-4 text-[#F4B728]" />
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#777777]">AliBank Vault & Yield Program</span>
                       </div>
                       <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#111111]">

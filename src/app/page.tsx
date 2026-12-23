@@ -2,9 +2,9 @@
 
 import { useUser, useDoc, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { useRouter, useSearchParams } from "next/navigation";
-import { 
-  Search, 
-  ChevronDown, 
+import {
+  Search,
+  ChevronDown,
   ChevronRight,
   LayoutDashboard,
   Zap,
@@ -27,7 +27,7 @@ import {
   Wifi,
   Copy,
   ArrowUpRight,
-  Sparkles,
+  Cpu,
   Gamepad2,
   HelpCircle,
   TrendingDown as TrendingDownIcon
@@ -682,7 +682,7 @@ function DashboardContent() {
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="w-9 h-9 rounded-sm bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center text-[#D97706] shrink-0">
-                      <Sparkles className="w-4 h-4" />
+                      <Cpu className="w-4 h-4" />
                     </div>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-[#111111] group-hover:text-black">Ali Spin Wheel</p>

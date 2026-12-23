@@ -3,15 +3,15 @@
 
 import { IDR_RATE_FALLBACK } from "@/lib/currency";
 import { useRouter } from "next/navigation";
-import { 
-  ArrowLeft, 
-  HelpCircle, 
-  History, 
-  X, 
-  Info, 
+import {
+  ArrowLeft,
+  HelpCircle,
+  History,
+  X,
+  Info,
   ChevronDown,
   RefreshCw,
-  Sparkles,
+  Cpu,
   Delete,
   CheckCircle2,
   Loader2,
@@ -560,7 +560,7 @@ export default function CashDeliveryPage() {
         <div className="pt-8 pb-12 flex flex-col items-center text-center space-y-6 relative">
           <div className="absolute right-0 top-0">
             <div className="w-10 h-10 bg-white rounded-xl shadow-lg flex items-center justify-center text-blue-500 border border-slate-50 active:scale-95 transition-transform cursor-pointer">
-              <Sparkles className="w-5 h-5" />
+              <Cpu className="w-5 h-5" />
             </div>
           </div>
           <CashIcon />

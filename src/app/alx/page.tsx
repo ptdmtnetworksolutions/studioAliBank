@@ -13,12 +13,11 @@ import {
   TrendingUp,
   Activity,
   Layers,
-  Sparkles,
+  Cpu,
   Lock,
   Globe,
   ArrowRight,
-  FileCheck2,
-  Cpu
+  FileCheck2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 

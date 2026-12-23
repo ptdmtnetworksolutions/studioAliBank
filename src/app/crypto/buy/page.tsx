@@ -194,7 +194,7 @@ const PAYMENT_METHODS = [
   { id: 'doku_va', name: "DOKU Virtual Account (14 Bank)", icon: Building2, desc: "BRI, BNI, BSI, Permata, CIMB Niaga, Danamon, Maybank, BNC, Sinarmas, BTN, BJB" },
   { id: 'doku_qris', name: "DOKU e-Wallet & Cicilan Instan", icon: QrCode, desc: "DOKU e-Money Instan & Akulaku PayLater" },
   { id: 'doku_retail', name: "DOKU Gerai Retail (Alfamart / Indomaret)", icon: Store, desc: "Setor Tunai di Kasir Alfamart Group & Indomaret Seluruh Indonesia" },
-  { id: 'nfc', name: "TAP KARTU EDC (NFC SoftPOS)", icon: Wifi, desc: "Tap Kartu Debit/Kredit Contactless (Nobu/Asterlink GPN + DOKU PJP Acquirer) langsung di EDC Android" },
+  { id: 'nfc', name: "TAP KARTU EDC (NFC SoftPOS)", icon: Wifi, desc: "Tap Kartu Debit/Kredit Contactless (Visa, Mastercard, GPN) langsung di AliBank EDC" },
   { id: 'midtrans', name: "Instan Kliring VA / QRIS (Auto DOKU Fallback)", icon: Zap, desc: "BCA, Mandiri, BRI, BNI, QRIS (Otomatis ke DOKU jika Snap nonaktif)" },
   { id: 'ipaymu', name: "Instan Kliring iPaymu (Auto DOKU Fallback)", icon: Landmark, desc: "Virtual Account, QRIS, Retail Store" },
   { id: 'card', name: "Kartu Kredit/Debit Global", icon: CreditCard, desc: "Visa, Mastercard via PayPal" },
@@ -265,8 +265,12 @@ function CryptoBuyPageInner() {
   const [step, setStep] = useState<'input' | 'pending_verification' | 'success'>('input');
   
   // NFC states
-  const [nfcStatus, setNfcStatus] = useState<'idle' | 'scanning' | 'verifying' | 'success' | 'failed'>('idle');
+  const [nfcStatus, setNfcStatus] = useState<'idle' | 'scanning' | 'verifying' | 'challenge' | 'success' | 'failed'>('idle');
   const [nfcError, setNfcError] = useState<string | null>(null);
+  const [nfc3dsUrl, setNfc3dsUrl] = useState<string | null>(null);
+  const [nfc3dsOrderId, setNfc3dsOrderId] = useState<string | null>(null);
+  const [nfcTokenized, setNfcTokenized] = useState(false);
+  const [isChecking3ds, setIsChecking3ds] = useState(false);
   const [nfcCardNumber, setNfcCardNumber] = useState("");
   const [nfcCardExpiry, setNfcCardExpiry] = useState("");
   const [nfcCardCvv, setNfcCardCvv] = useState("");
@@ -976,26 +980,31 @@ function CryptoBuyPageInner() {
           resData = await response.json();
         } else {
           const errData = await response.json().catch(() => null);
-          throw new Error(errData?.error || 'Gagal membuat sesi otorisasi pembayaran DOKU.');
+          throw new Error(errData?.error || 'Gagal menyiapkan sesi verifikasi kartu AliBank.');
         }
       } catch (softPosErr: any) {
         throw softPosErr;
       }
 
-      if (resData?.paymentUrl) {
+      if (resData?.acsUrl || resData?.paymentUrl) {
         playNfcBeep();
+        setNfc3dsUrl(resData.acsUrl || resData.paymentUrl);
+        setNfc3dsOrderId(resData.orderId || null);
+        setNfcTokenized(Boolean(resData.tokenized));
+        setNfcStatus('challenge');
         toast({
-          title: "Mengarahkan ke DOKU",
-          description: "Membuka sesi otorisasi kartu & pemotongan dana resmi DOKU..."
+          title: resData.tokenized ? "Kartu Dikenali (Token Aktif)" : "Verifikasi CVV & OTP 3D-Secure",
+          description: resData.tokenized
+            ? "Nomor kartu otomatis siap. Masukkan CVV & OTP 3D-Secure."
+            : "Selesaikan verifikasi kartu langsung di dalam layar AliBank."
         });
-        window.location.href = resData.paymentUrl;
         return;
       }
 
-      throw new Error(resData?.error || 'Gagal menghasilkan URL pembayaran resmi DOKU.');
+      throw new Error(resData?.error || 'Gagal menghasilkan sesi verifikasi kartu AliBank.');
     } catch (err: any) {
       setNfcStatus('failed');
-      setNfcError(err.message || 'Koneksi terputus dengan gerbang pembayaran DOKU.');
+      setNfcError(err.message || 'Koneksi terputus dengan server otorisasi AliBank.');
       toast({ variant: "destructive", title: "Otorisasi Gagal", description: err.message });
     } finally {
       setIsProcessing(false);
@@ -1156,6 +1165,39 @@ function CryptoBuyPageInner() {
       router.replace('/crypto/buy');
     }
   }, [toast, router]);
+  // Auto-poll status settlement saat layar verifikasi CVV & OTP 3D-Secure aktif di dalam UI AliBank
+  useEffect(() => {
+    if (nfcStatus !== 'challenge' || !nfc3dsOrderId) return;
+    let cancelled = false;
+    const checkStatus = async () => {
+      try {
+        const res = await fetch(`/api/payments/doku-checkout?orderId=${encodeURIComponent(nfc3dsOrderId)}`);
+        const data = await res.json();
+        if (cancelled) return;
+        if (data?.settled || data?.transactionStatus === 'SUCCESS') {
+          playNfcBeep();
+          setNfc3dsUrl(null);
+          setNfcStatus('success');
+          setIsCheckoutDialogOpen(false);
+          setStep('success');
+          toast({
+            title: "Pembayaran Kartu Berhasil",
+            description: data.cryptoAmount
+              ? `Settlement sukses! +${data.cryptoAmount} ${data.cryptoCurrency || 'ALX'} ditambahkan ke dompet Anda.`
+              : "Verifikasi 3D-Secure berhasil dan transaksi telah diselesaikan."
+          });
+        }
+      } catch {
+        // retry on next tick
+      }
+    };
+    const timer = setInterval(checkStatus, 3500);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [nfcStatus, nfc3dsOrderId, toast]);
+
   // Reset bank transfer state when dialog opens
   useEffect(() => {
     if (isCheckoutDialogOpen && selectedPayment?.id === 'bank') {
@@ -1932,7 +1974,7 @@ function CryptoBuyPageInner() {
                             <ShieldCheck className="w-3 h-3 text-emerald-500" />
                             SOFTPOS TERMINAL: ALX-SOFTPOS-01
                           </span>
-                          <span className="text-[7.5px] block">Mitra Acquirer: DOKU PJP Kategori 1 • PT. DMT NETWORK SOLUTIONS</span>
+                          <span className="text-[7.5px] block">Mitra Acquirer: AliBank Financial Network • PT. DMT NETWORK SOLUTIONS</span>
                         </div>
                         <Badge variant="outline" className="text-[7.5px] font-black uppercase text-emerald-500 border-emerald-500/30">
                           PCI MPoC LIVE
@@ -1974,8 +2016,133 @@ function CryptoBuyPageInner() {
                           <div>
                             <h4 className="text-sm font-black italic uppercase text-foreground">Otorisasi EMV Contactless...</h4>
                             <p className="text-[9px] font-bold text-muted-foreground uppercase mt-1">
-                              Menghubungi Host Acquirer DOKU / Gateway Kliring EMV
+                              Menyiapkan Sesi Verifikasi CVV &amp; OTP 3D-Secure AliBank
                             </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {nfcStatus === 'challenge' && nfc3dsUrl && (
+                        <div className="bg-card border border-primary/40 rounded-2xl overflow-hidden space-y-2">
+                          <div className="px-3.5 py-2.5 bg-primary/10 border-b border-primary/20 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+                              <div className="truncate">
+                                <p className="text-[10px] font-black uppercase text-primary truncate">
+                                  Verifikasi CVV &amp; OTP 3D-Secure AliBank
+                                </p>
+                                <p className="text-[8px] font-mono text-muted-foreground truncate">
+                                  {detectedCardBin.bank.shortName} • {detectedCardBin.maskedPan} • Rp {totalAmountIdr.toLocaleString('id-ID')}
+                                </p>
+                              </div>
+                            </div>
+                            <Badge className="bg-primary text-primary-foreground text-[8px] font-black shrink-0">
+                              {nfcTokenized ? "TOKEN AKTIF" : "3DS LIVE"}
+                            </Badge>
+                          </div>
+
+                          {(nfcCardNumber || nfcCardExpiry) && (
+                            <div className="px-3 py-1.5 bg-muted/40 border-b border-border/60 flex items-center gap-2 flex-wrap">
+                              <span className="text-[8px] font-bold text-muted-foreground uppercase">Isi Cepat NFC:</span>
+                              {nfcCardNumber && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-7 px-2.5 text-[9px] font-black"
+                                  onClick={() => {
+                                    const cleanPan = nfcCardNumber.replace(/\s+/g, '');
+                                    if ((window as any).AndroidBridge?.copyToClipboard) {
+                                      (window as any).AndroidBridge.copyToClipboard(cleanPan);
+                                    } else {
+                                      navigator.clipboard?.writeText(cleanPan);
+                                    }
+                                    toast({ title: "Nomor Kartu Disalin", description: "Tempel (paste) pada kolom Card Number." });
+                                  }}
+                                >
+                                  Salin No. Kartu
+                                </Button>
+                              )}
+                              {nfcCardExpiry && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-7 px-2.5 text-[9px] font-black"
+                                  onClick={() => {
+                                    const m = nfcCardExpiry.match(/^(\d{4})-(\d{2})$/);
+                                    const mmYy = m ? `${m[2]}/${m[1].slice(-2)}` : nfcCardExpiry;
+                                    if ((window as any).AndroidBridge?.copyToClipboard) {
+                                      (window as any).AndroidBridge.copyToClipboard(mmYy);
+                                    } else {
+                                      navigator.clipboard?.writeText(mmYy);
+                                    }
+                                    toast({ title: `Expiry (${mmYy}) Disalin`, description: "Tempel (paste) pada kolom Expiry Date." });
+                                  }}
+                                >
+                                  Salin Expiry ({(() => {
+                                    const m = nfcCardExpiry.match(/^(\d{4})-(\d{2})$/);
+                                    return m ? `${m[2]}/${m[1].slice(-2)}` : nfcCardExpiry;
+                                  })()})
+                                </Button>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="w-full h-[430px] bg-white">
+                            <iframe
+                              src={nfc3dsUrl}
+                              title="AliBank 3D-Secure Verification"
+                              className="w-full h-full border-0"
+                              allow="payment *"
+                            />
+                          </div>
+
+                          <div className="px-3 pb-3 pt-1 flex items-center gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={isChecking3ds || !nfc3dsOrderId}
+                              onClick={async () => {
+                                if (!nfc3dsOrderId) return;
+                                setIsChecking3ds(true);
+                                try {
+                                  const res = await fetch(`/api/payments/doku-checkout?orderId=${encodeURIComponent(nfc3dsOrderId)}`);
+                                  const data = await res.json();
+                                  if (data?.settled || data?.transactionStatus === 'SUCCESS') {
+                                    playNfcBeep();
+                                    setNfc3dsUrl(null);
+                                    setNfcStatus('success');
+                                    setIsCheckoutDialogOpen(false);
+                                    setStep('success');
+                                    toast({ title: "Pembayaran Kartu Berhasil", description: "Dana terverifikasi & saldo dikreditkan." });
+                                  } else {
+                                    toast({ title: "Menunggu Verifikasi", description: `Status: ${data?.transactionStatus || 'PENDING'}. Selesaikan CVV/OTP di atas.` });
+                                  }
+                                } catch {
+                                  toast({ variant: "destructive", title: "Gagal Cek Status", description: "Periksa koneksi internet Anda." });
+                                } finally {
+                                  setIsChecking3ds(false);
+                                }
+                              }}
+                              className="flex-1 h-9 text-[10px] font-black uppercase bg-primary text-primary-foreground"
+                            >
+                              {isChecking3ds ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}
+                              Cek Status Pembayaran
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setNfc3dsUrl(null);
+                                setNfc3dsOrderId(null);
+                                setNfcStatus('idle');
+                              }}
+                              className="h-9 text-[10px] font-black uppercase"
+                            >
+                              Batal
+                            </Button>
                           </div>
                         </div>
                       )}

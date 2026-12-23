@@ -24,7 +24,6 @@ import {
   Scale,
   RefreshCw,
   FileCheck2,
-  Sparkles,
   AlertTriangle,
   Building2,
   Wallet

@@ -28,11 +28,10 @@ import {
   Zap,
   CheckCircle2,
   ArrowDownToLine,
-  Sparkles,
   Globe,
   FileSearch,
   RefreshCw,
-  Loader2,
+  Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFirestore, useUser, useDoc, useMemoFirebase } from "@/firebase";
@@ -71,7 +70,7 @@ const NETWORKS = [
   {
     id: "SOL",
     name: "Solana (SOL Native)",
-    icon: Sparkles,
+    icon: Cpu,
     color: "text-purple-500",
     bgColor: "bg-purple-600",
     network: "Solana Mainnet (SPL)",
@@ -480,7 +479,7 @@ export default function MobileReceivePage() {
                 onClick={() => setShowDepositModal(true)}
                 className="w-full h-12 rounded-xl gold-gradient text-white font-black uppercase italic text-[10px] tracking-widest shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
               >
-                <Sparkles className="w-4 h-4" />
+                <Cpu className="w-4 h-4" />
                 DEPOSIT ETH KE VAULT ON-CHAIN
               </button>
             </div>

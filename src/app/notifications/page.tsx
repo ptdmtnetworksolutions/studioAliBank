@@ -14,14 +14,14 @@ import {
   ChevronLeft,
   Bell,
   Clock,
-  Sparkles,
+  Cpu,
   Trash2,
   Search,
   RefreshCw,
   ExternalLink,
   ChevronRight,
   X,
-  CheckCircle2,
+  CheckCircle2
 } from "lucide-react";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
@@ -765,7 +765,7 @@ export default function NotificationsPage() {
               <div className="p-5 rounded-sm bg-white border border-[#DFDAD0] shadow-xs space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#F4B728]" />
+                    <Cpu className="w-4 h-4 text-[#F4B728]" />
                     <h4 className="font-serif text-xs font-bold uppercase tracking-wider text-[#111111]">
                       Protokol Notifikasi Ledger Real-Time
                     </h4>
