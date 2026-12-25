@@ -804,7 +804,7 @@ export default function AssetsPage() {
                         <span>Jaringan Kliring Resmi</span>
                       </h4>
                       <p className="text-xs text-[#666666] font-light mt-1 leading-relaxed">
-                        Didukung integrasi langsung BI-FAST, DOKU, Midtrans, dan protokol kliring multi-chain instan.
+                        Didukung integrasi langsung BI-FAST, AliBank Pay, dan protokol kliring multi-chain instan.
                       </p>
                     </div>
                     <div className="space-y-2 text-xs">

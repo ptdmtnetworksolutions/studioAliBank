@@ -6,11 +6,83 @@ export const dynamic = 'force-dynamic';
 const depthCache = new Map<string, { ts: number; data: any }>();
 const TTL_MS = 10_000;
 
-/**
- * GET /api/market/orderbook?symbol=BTCUSDT|ALXUSDT
- * Mengembalikan Order Book riil dari Binance Depth API untuk aset bursa global,
- * atau ringkasan likuiditas AMM Pool riil untuk ALX (Polygon) — ZERO Math.random().
- */
+function normalizeBook(rawBids: [string, string][], rawAsks: [string, string][], symbol: string, source: string) {
+  const maxQty = Math.max(
+    1e-9,
+    ...rawBids.map((r) => parseFloat(r[1]) || 0),
+    ...rawAsks.map((r) => parseFloat(r[1]) || 0)
+  );
+  const fmt = (rows: [string, string][]) =>
+    rows.slice(0, 8).map(([p, q]) => {
+      const qty = parseFloat(q) || 0;
+      const priceNum = parseFloat(p) || 0;
+      return {
+        price: priceNum.toFixed(priceNum < 1 ? 4 : 2),
+        amount: qty.toFixed(4),
+        depth: Math.min(100, Math.max(8, (qty / maxQty) * 100)),
+      };
+    });
+  return {
+    ok: true,
+    mode: 'ORDERBOOK',
+    symbol,
+    bids: fmt(rawBids),
+    asks: fmt(rawAsks),
+    source,
+  };
+}
+
+async function fetchLiveOrderBook(symbol: string) {
+  const base = symbol.replace(/USDT$|IDRT?$/i, '') || 'BTC';
+  const okxInst = `${base}-USDT`;
+
+  // 1. OKX Public Books API (tidak diblokir di Indonesia)
+  try {
+    const r = await fetch(`https://www.okx.com/api/v5/market/books?instId=${encodeURIComponent(okxInst)}&sz=8`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const row = j?.data?.[0];
+      if (Array.isArray(row?.bids) && row.bids.length > 0) {
+        return normalizeBook(row.bids, row.asks || [], symbol, 'OKX_LIVE_DEPTH');
+      }
+    }
+  } catch {}
+
+  // 2. Bybit V5 Public Orderbook
+  try {
+    const r = await fetch(`https://api.bybit.com/v5/market/orderbook?category=spot&symbol=${encodeURIComponent(base + 'USDT')}&limit=8`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const res = j?.result;
+      if (Array.isArray(res?.b) && res.b.length > 0) {
+        return normalizeBook(res.b, res.a || [], symbol, 'BYBIT_LIVE_DEPTH');
+      }
+    }
+  } catch {}
+
+  // 3. Binance Vision Public Mirror
+  try {
+    const r = await fetch(`https://data-api.binance.vision/api/v3/depth?symbol=${encodeURIComponent(base + 'USDT')}&limit=8`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (r.ok) {
+      const j = await r.json();
+      if (Array.isArray(j?.bids) && j.bids.length > 0) {
+        return normalizeBook(j.bids, j.asks || [], symbol, 'BINANCE_VISION_DEPTH');
+      }
+    }
+  } catch {}
+
+  return { ok: true, mode: 'ORDERBOOK', symbol, bids: [], asks: [], source: 'UNAVAILABLE' };
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const symbol = (searchParams.get('symbol') || 'ALXUSDT').toUpperCase();
@@ -42,56 +114,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(payload);
   }
 
-  try {
-    const querySym = symbol === 'USDTIDR' ? 'USDTIDRT' : symbol;
-    const res = await fetch(
-      `https://api.binance.com/api/v3/depth?symbol=${encodeURIComponent(querySym)}&limit=8`,
-      { headers: { Accept: 'application/json' }, cache: 'no-store' }
-    );
-    if (!res.ok) throw new Error('Depth API unavailable');
-    const json = await res.json();
-    const rawBids: [string, string][] = Array.isArray(json?.bids) ? json.bids : [];
-    const rawAsks: [string, string][] = Array.isArray(json?.asks) ? json.asks : [];
-    const maxQty = Math.max(
-      1e-9,
-      ...rawBids.map((r) => parseFloat(r[1]) || 0),
-      ...rawAsks.map((r) => parseFloat(r[1]) || 0)
-    );
-
-    const payload = {
-      ok: true,
-      mode: 'ORDERBOOK',
-      symbol: querySym,
-      bids: rawBids.map(([p, q]) => {
-        const qty = parseFloat(q) || 0;
-        const priceNum = parseFloat(p) || 0;
-        return {
-          price: priceNum.toFixed(priceNum < 1 ? 4 : 2),
-          amount: qty.toFixed(4),
-          depth: Math.min(100, Math.max(8, (qty / maxQty) * 100)),
-        };
-      }),
-      asks: rawAsks.map(([p, q]) => {
-        const qty = parseFloat(q) || 0;
-        const priceNum = parseFloat(p) || 0;
-        return {
-          price: priceNum.toFixed(priceNum < 1 ? 4 : 2),
-          amount: qty.toFixed(4),
-          depth: Math.min(100, Math.max(8, (qty / maxQty) * 100)),
-        };
-      }),
-      source: 'BINANCE_LIVE_DEPTH',
-    };
+  const payload = await fetchLiveOrderBook(symbol);
+  if (payload.bids.length > 0) {
     depthCache.set(symbol, { ts: Date.now(), data: payload });
-    return NextResponse.json(payload);
-  } catch {
-    return NextResponse.json({
-      ok: true,
-      mode: 'ORDERBOOK',
-      symbol,
-      bids: [],
-      asks: [],
-      source: 'UNAVAILABLE',
-    });
   }
+  return NextResponse.json(payload);
 }

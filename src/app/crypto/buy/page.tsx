@@ -190,13 +190,9 @@ const DOKU_CHANNEL_MAP: Record<string, string[]> = {
 };
 
 const PAYMENT_METHODS = [
-  { id: 'doku', name: "DOKU Checkout Terpadu (Full Aktif)", icon: ShieldCheck, desc: "VA 14 Bank, DOKU e-Wallet, Alfamart, Indomaret & Akulaku (PT. DMT Network Solutions)" },
-  { id: 'doku_va', name: "DOKU Virtual Account (14 Bank)", icon: Building2, desc: "BRI, BNI, BSI, Permata, CIMB Niaga, Danamon, Maybank, BNC, Sinarmas, BTN, BJB" },
-  { id: 'doku_qris', name: "DOKU e-Wallet & Cicilan Instan", icon: QrCode, desc: "DOKU e-Money Instan & Akulaku PayLater" },
-  { id: 'doku_retail', name: "DOKU Gerai Retail (Alfamart / Indomaret)", icon: Store, desc: "Setor Tunai di Kasir Alfamart Group & Indomaret Seluruh Indonesia" },
   { id: 'nfc', name: "TAP KARTU EDC (NFC SoftPOS)", icon: Wifi, desc: "Tap Kartu Debit/Kredit Contactless (Visa, Mastercard, GPN) langsung di AliBank EDC" },
-  { id: 'midtrans', name: "Instan Kliring VA / QRIS (Auto DOKU Fallback)", icon: Zap, desc: "BCA, Mandiri, BRI, BNI, QRIS (Otomatis ke DOKU jika Snap nonaktif)" },
-  { id: 'ipaymu', name: "Instan Kliring iPaymu (Auto DOKU Fallback)", icon: Landmark, desc: "Virtual Account, QRIS, Retail Store" },
+  { id: 'midtrans', name: "Instan Kliring VA / QRIS", icon: Zap, desc: "BCA, Mandiri, BRI, BNI, dan QRIS Instan AliBank" },
+  { id: 'ipaymu', name: "Instan Kliring Multi-Channel", icon: Landmark, desc: "Virtual Account, QRIS, dan Gerai Retail Nasional" },
   { id: 'card', name: "Kartu Kredit/Debit Global", icon: CreditCard, desc: "Visa, Mastercard via PayPal" },
   { id: 'bank', name: "Transfer Bank Manual", icon: Building2, desc: "Verifikasi Manual (Kode Unik)" },
 ];
@@ -605,7 +601,7 @@ function CryptoBuyPageInner() {
         bankName: cardBin?.bank?.name || receipt?.bankName || null,
         cardType: cardBin?.cardType || receipt?.cardType || null,
         maskedPan: cardBin?.maskedPan || receipt?.maskedPan || null,
-        settlementDestination: receipt?.settlementDestination || "DOKU Payment Gateway Escrow (PT DMT Network Solutions)"
+        settlementDestination: receipt?.settlementDestination || "AliBank Institutional Settlement Escrow"
       });
 
       // 2. Riwayat transaksi pengguna lengkap dengan metadata EDC
@@ -630,7 +626,7 @@ function CryptoBuyPageInner() {
         bankName: cardBin?.bank?.name || receipt?.bankName || null,
         cardType: cardBin?.cardType || receipt?.cardType || null,
         maskedPan: cardBin?.maskedPan || receipt?.maskedPan || null,
-        settlementDestination: receipt?.settlementDestination || (isSoftPos ? "DOKU Payment Gateway Escrow (PT DMT Network Solutions)" : null)
+        settlementDestination: receipt?.settlementDestination || (isSoftPos ? "AliBank Institutional Settlement Escrow" : null)
       });
 
       // 3. Notifikasi resmi dan detail ke inbox nasabah (via proxy fallback-safe)
@@ -639,7 +635,7 @@ function CryptoBuyPageInner() {
           ? `Pembayaran EDC SoftPOS Berhasil (${cardBin?.bank?.shortName || 'Bank Partner'})` 
           : `Pembelian ${selectedAsset.symbol} Berhasil`,
         message: isSoftPos
-          ? `Pembelian ${cryptoAmount} ${selectedAsset.symbol} senilai Rp ${fiatAmountIdr.toLocaleString('id-ID')} via SoftPOS Contactless (${cardBin?.bank?.shortName || 'Bank'} ${cardBin?.cardType || 'Kartu'} ${cardBin?.maskedPan || ''}). Otorisasi: ${receipt?.approvalCode || 'APPROVED'}, RRN: ${receipt?.retrievalRefNumber || '-'}. Dana disalurkan ke Payment Gateway DOKU (PT DMT Network Solutions).`
+          ? `Pembelian ${cryptoAmount} ${selectedAsset.symbol} senilai Rp ${fiatAmountIdr.toLocaleString('id-ID')} via SoftPOS Contactless (${cardBin?.bank?.shortName || 'Bank'} ${cardBin?.cardType || 'Kartu'} ${cardBin?.maskedPan || ''}). Otorisasi: ${receipt?.approvalCode || 'APPROVED'}, RRN: ${receipt?.retrievalRefNumber || '-'}. Dana disalurkan ke AliBank Institutional Settlement Escrow.`
           : `Pembelian ${cryptoAmount} ${selectedAsset.symbol} senilai Rp ${fiatAmountIdr.toLocaleString('id-ID')} melalui ${paymentDetails.gateway || selectedPayment?.name || "Payment"} berhasil diselesaikan.`,
         type: "success",
         category: "transaksi",
@@ -654,7 +650,7 @@ function CryptoBuyPageInner() {
         bankName: cardBin?.bank?.name || receipt?.bankName || undefined,
         cardType: cardBin?.cardType || receipt?.cardType || undefined,
         maskedPan: cardBin?.maskedPan || receipt?.maskedPan || undefined,
-        settlementDestination: receipt?.settlementDestination || (isSoftPos ? "DOKU Payment Gateway Escrow (PT DMT Network Solutions)" : undefined),
+        settlementDestination: receipt?.settlementDestination || (isSoftPos ? "AliBank Institutional Settlement Escrow" : undefined),
       });
 
       if (!keepDialogOpen) {
@@ -735,10 +731,11 @@ function CryptoBuyPageInner() {
     const activeClientKey = systemKeys?.midtransClientKey;
     if (!activeClientKey || typeof window === 'undefined' || !window.snap) {
       toast({
-        title: "Mengalihkan ke DOKU PJP",
-        description: "Node Snap belum aktif. Menggunakan Virtual Account / QRIS DOKU Production..."
+        variant: "destructive",
+        title: "Gerbang Kliring Belum Aktif",
+        description: "Silakan gunakan TAP KARTU EDC (NFC SoftPOS) atau Transfer Bank Manual."
       });
-      return handleDokuPayment('doku_va');
+      return;
     }
     
     setIsProcessing(true);
@@ -789,7 +786,12 @@ function CryptoBuyPageInner() {
 
       if (!snapToken) {
         setIsProcessing(false);
-        return handleDokuPayment('doku_va');
+        toast({
+          variant: "destructive",
+          title: "Sesi Pembayaran Tidak Tersedia",
+          description: "Silakan pilih metode TAP KARTU EDC (NFC SoftPOS) atau Transfer Bank Manual."
+        });
+        return;
       }
 
       window.snap.pay(snapToken, {
@@ -824,11 +826,12 @@ function CryptoBuyPageInner() {
     }
 
     if (!systemKeys?.ipaymuVa) {
-      toast({ 
-        title: "Mengalihkan ke DOKU PJP", 
-        description: "Node iPaymu belum aktif. Melanjutkan pembayaran via DOKU Checkout..." 
+      toast({
+        variant: "destructive",
+        title: "Saluran Kliring Belum Aktif",
+        description: "Silakan gunakan TAP KARTU EDC (NFC SoftPOS) atau Transfer Bank Manual."
       });
-      return handleDokuPayment('doku');
+      return;
     }
 
     setIsProcessing(true);
@@ -886,13 +889,13 @@ function CryptoBuyPageInner() {
 
       const data = await res.json();
       if (!res.ok || !data.paymentUrl) {
-        throw new Error(data.error || 'Gagal membuat sesi pembayaran DOKU.');
+        throw new Error(data.error || 'Gagal membuat sesi pembayaran.');
       }
 
-      toast({ title: "Mengarahkan ke DOKU", description: "Membuka halaman pembayaran resmi DOKU Checkout..." });
+      toast({ title: "Mengarahkan ke Gerbang Pembayaran", description: "Membuka halaman pembayaran AliBank..." });
       window.location.href = data.paymentUrl;
     } catch (err: any) {
-      toast({ variant: "destructive", title: "DOKU Checkout Error", description: err.message });
+      toast({ variant: "destructive", title: "Kesalahan Pembayaran", description: err.message });
       setIsProcessing(false);
     }
   };
@@ -1117,7 +1120,7 @@ function CryptoBuyPageInner() {
 
     if (status === 'success' && orderId) {
       toast({
-        title: "Memverifikasi Pembayaran DOKU",
+        title: "Memverifikasi Pembayaran AliBank",
         description: `Mengecek status settlement order ${orderId}...`
       });
       fetch(`/api/payments/doku-checkout?orderId=${encodeURIComponent(orderId)}`)
@@ -1125,15 +1128,15 @@ function CryptoBuyPageInner() {
         .then((data) => {
           if (data?.settled || data?.transactionStatus === 'SUCCESS') {
             toast({
-              title: "Pembayaran DOKU Berhasil",
+              title: "Pembayaran Berhasil",
               description: data.cryptoAmount
                 ? `Settlement sukses! +${data.cryptoAmount} ${data.cryptoCurrency || 'ALX'} ditambahkan ke dompet Anda.`
-                : "Pembayaran DOKU telah terverifikasi dan aset Anda sedang dikreditkan."
+                : "Pembayaran telah terverifikasi dan aset Anda sedang dikreditkan."
             });
             setStep('success');
           } else {
             toast({
-              title: "Menunggu Konfirmasi DOKU",
+              title: "Menunggu Konfirmasi Pembayaran",
               description: `Status transaksi saat ini: ${data?.transactionStatus || 'PENDING'}. Saldo akan otomatis masuk setelah pembayaran lunas.`
             });
             setStep('pending_verification');
@@ -1142,7 +1145,7 @@ function CryptoBuyPageInner() {
         .catch(() => {
           toast({
             title: "Pembayaran Diterima",
-            description: "Pesanan DOKU sedang disinkronkan oleh node kliring."
+            description: "Pesanan sedang disinkronkan oleh node kliring."
           });
           setStep('pending_verification');
         })
@@ -1471,7 +1474,7 @@ function CryptoBuyPageInner() {
                           <div className="min-w-0">
                             <p className="text-xs font-semibold">Metode Pembayaran</p>
                             <p className="text-[10px] font-bold text-primary uppercase truncate">
-                              {activePayment?.name || 'DOKU Checkout Terpadu'}
+                              {activePayment?.name || 'AliBank Pay Terpadu'}
                             </p>
                           </div>
                         </div>
@@ -1653,7 +1656,7 @@ function CryptoBuyPageInner() {
                                       Metode Pembayaran
                                     </p>
                                     <p className="text-xs font-semibold text-primary truncate max-w-[170px]">
-                                      {activePayment?.name || 'DOKU Checkout Terpadu'}
+                                      {activePayment?.name || 'AliBank Pay Terpadu'}
                                     </p>
                                   </div>
                                 </div>
@@ -1907,14 +1910,6 @@ function CryptoBuyPageInner() {
                     </>
                   )}
                 </div>
-              ) : ['doku', 'doku_va', 'doku_qris', 'doku_retail'].includes(selectedPayment?.id) ? (
-                <Button 
-                  onClick={() => handleDokuPayment(selectedPayment.id)} 
-                  disabled={isProcessing}
-                  className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3"
-                >
-                  {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <><ShieldCheck className="w-5 h-5" /> BAYAR DENGAN DOKU PRODUCTION</>}
-                </Button>
               ) : selectedPayment?.id === 'midtrans' ? (
                 <Button 
                   onClick={handleMidtransPayment} 

@@ -30,12 +30,12 @@ export const DEFAULT_SOFTPOS_PROFILE: SoftPosTerminalProfile = {
   terminalId: "ALX-SOFTPOS-01",
   merchantName: "PT DMT NETWORK SOLUTIONS (ALIBANK)",
   merchantCategoryCode: "6051",
-  acquirerName: "DOKU PJP KATEGORI 1 • PT. DMT NETWORK SOLUTIONS",
+  acquirerName: "ALIBANK INSTITUTIONAL ACQUIRER",
   acquirerBankCode: "451",
   settlementAccount: {
     accountNumber: "BRN-0209-1775738330323",
     accountHolder: "PT DMT Network Solutions",
-    bankName: "DOKU Payment Gateway Escrow"
+    bankName: "AliBank Institutional Escrow"
   },
   pciComplianceLevel: "PCI MPoC / EMVCo Contactless L2 Approved",
   kernelVersion: "AliBank-SoftPOS-Kernel v2.4",
@@ -140,7 +140,7 @@ export async function executeSoftPosAcquirerTransaction(
     merchantId: profile.merchantId,
     merchantName: profile.merchantName,
     acquirer: profile.acquirerName,
-    settlementDestination: `DOKU Payment Gateway Escrow (${profile.merchantName})`,
+    settlementDestination: `AliBank Institutional Escrow (${profile.merchantName})`,
     bankName: cardBin.bank.name,
     cardType: cardBin.cardType,
     network: cardBin.network,

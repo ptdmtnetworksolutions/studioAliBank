@@ -774,7 +774,7 @@ export default function NotificationsPage() {
                 </div>
                 <p className="text-xs text-[#666666] font-light leading-relaxed">
                   Terhubung ke seluruh aktivitas sistem: Transfer P2P, Deposit On-Chain, Penarikan,
-                  Swap, Bursa Spot & Futures, SoftPOS/Midtrans/iPaymu/DOKU, Tabungan, Deposito,
+                  Swap, Bursa Spot & Futures, SoftPOS/AliBank Pay, Tabungan, Deposito,
                   Verifikasi KYC, Staking Yield, hingga Arena Game AliBank.
                 </p>
               </div>

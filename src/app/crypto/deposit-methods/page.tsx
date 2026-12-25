@@ -27,7 +27,7 @@ function DepositMethodsContent() {
   // Ambil state awal dari URL jika ada (misal dari dashboard bursa)
   const initialType = searchParams.get('type') === 'tarik' ? 'tarik' : 'setor';
   
-  const [activeMethod, setActiveMethod] = useState<string>('doku');
+  const [activeMethod, setActiveMethod] = useState<string>('nfc');
   const [transactionType, setTransactionType] = useState<'setor' | 'tarik'>(initialType);
   const [currency, setCurrency] = useState('IDR');
 
@@ -108,40 +108,11 @@ function DepositMethodsContent() {
         {/* Dynamic Section based on type */}
         <div className="space-y-4">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-            {transactionType === 'setor' ? 'Direkomendasikan (DOKU Full Aktif)' : 'Metode Penerimaan'}
+            {transactionType === 'setor' ? 'Direkomendasikan (AliBank Instan)' : 'Metode Penerimaan'}
           </p>
 
           {transactionType === 'setor' && (
             <>
-              <div 
-                onClick={() => setActiveMethod('doku')}
-                className={cn(
-                  "p-6 rounded-[1.5rem] border-2 transition-all cursor-pointer relative overflow-hidden",
-                  activeMethod === 'doku' ? "border-black bg-emerald-50/40" : "border-slate-100 bg-white"
-                )}
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-6 h-6 text-emerald-600" />
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-sm font-semibold uppercase">DOKU Checkout (VA 14 Bank, e-Wallet & Retail)</h3>
-                    <p className="text-[10px] font-bold text-slate-500">Didukung oleh DOKU PJP Kategori 1 • PT. DMT Network Solutions</p>
-                    <div className="flex gap-2 pt-2 flex-wrap">
-                      <span className="bg-emerald-500/10 text-emerald-700 text-[9px] font-semibold px-2.5 py-1 rounded-md">Instan Real-Time</span>
-                      <span className="bg-slate-100 text-slate-900 text-[9px] font-semibold px-2.5 py-1 rounded-md">BRI, BNI, BSI, Alfamart, Indomaret</span>
-                    </div>
-                  </div>
-                </div>
-                {activeMethod === 'doku' && (
-                  <div className="absolute top-4 right-4">
-                    <div className="w-5 h-5 rounded-full bg-black flex items-center justify-center">
-                      <Check className="w-3 h-3 text-white" />
-                    </div>
-                  </div>
-                )}
-              </div>
-
               <div 
                 onClick={() => setActiveMethod('nfc')}
                 className={cn(
@@ -155,7 +126,7 @@ function DepositMethodsContent() {
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-sm font-semibold uppercase">Terminal EDC SoftPOS (NFC Tap-on-Phone)</h3>
-                    <p className="text-[10px] font-bold text-slate-500">Didukung oleh DOKU + Nobu / Asterlink GPN Switch</p>
+                    <p className="text-[10px] font-bold text-slate-500">Gerbang Kliring Contactless AliBank SoftPOS NFC</p>
                     <div className="flex gap-2 pt-2">
                       <span className="bg-slate-100 text-slate-900 text-[9px] font-semibold px-2.5 py-1 rounded-md">Tap Kartu Debit/Kredit</span>
                       <span className="bg-slate-100 text-slate-900 text-[9px] font-semibold px-2.5 py-1 rounded-md">Settlement Instan</span>
@@ -294,13 +265,12 @@ function DepositMethodsContent() {
               return;
             }
             const methodMap: Record<string, string> = {
-              doku: 'doku',
               nfc: 'nfc',
               card: 'card',
-              gpay: 'doku_qris',
+              gpay: 'midtrans',
               swift: 'bank',
             };
-            const mapped = methodMap[activeMethod] || 'doku';
+            const mapped = methodMap[activeMethod] || 'nfc';
             router.push(`/crypto/buy?tab=beli&method=${encodeURIComponent(mapped)}`);
           }}
           className="w-full h-14 bg-[#FCD535] hover:bg-[#FCD535]/90 text-slate-900 font-semibold uppercase rounded-2xl border-none shadow-none text-base tracking-widest transition-all"

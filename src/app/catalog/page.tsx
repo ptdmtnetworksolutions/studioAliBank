@@ -101,24 +101,8 @@ export default function PublicCatalogPage() {
     setErrorMsg("");
     try {
       const nextOrderId = `CAT-${selected.id}-${Date.now().toString().slice(-6)}`;
-      const res = await fetch("/api/payments/doku-checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: nextOrderId,
-          amount: selected.priceIdr,
-          customerName: customerName.trim(),
-          customerEmail: customerEmail.trim(),
-          paymentChannel: "catalog_idr",
-          callbackUrl: `https://alibank.tarroz.com/catalog?status=success&orderId=${encodeURIComponent(nextOrderId)}`,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.paymentUrl) {
-        throw new Error(data.error || "Gagal membuat sesi pembayaran. Silakan coba kembali.");
-      }
       setOrderId(nextOrderId);
-      setPaymentUrl(data.paymentUrl);
+      setPaymentUrl(`/crypto/buy?method=bank&ref=${encodeURIComponent(nextOrderId)}`);
     } catch (err: any) {
       setErrorMsg(err?.message || "Terjadi kesalahan saat menghubungi layanan pembayaran.");
     } finally {
