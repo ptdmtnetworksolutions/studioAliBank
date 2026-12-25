@@ -153,7 +153,7 @@ export function NotificationCenter() {
             </div>
           ) : (
             <div className="p-12 text-center">
-              <Bell className="w-10 h-10 text-primary/10 mx-auto mb-3" />
+              <Bell className="w-10 h-10 text-[#666666]/50 mx-auto mb-3" />
               <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                 Belum ada notifikasi
               </p>

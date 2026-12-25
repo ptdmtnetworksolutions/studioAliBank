@@ -60,7 +60,6 @@ export function BottomNav() {
     "/ecosystem",
     "/network",
     "/use-alibank",
-    "/overview",
     "/login",
     "/register",
     "/admin",
@@ -68,11 +67,11 @@ export function BottomNav() {
     "/crypto/convert",
     "/crypto/deposit-methods",
     "/crypto/cash-delivery",
-    "/settings/payment-currency",
     "/checkout",
     "/crypto/market",
     "/m/transfer",
-    "/m/receive"
+    "/m/receive",
+    "/tor-required"
   ];
 
   const shouldHide = excludedPaths.some(path => pathname?.startsWith(path));
@@ -98,7 +97,7 @@ export function BottomNav() {
   const navItems = mode === 'dompet' ? dompetItems : bursaItems;
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border px-2 pb-safe transition-colors duration-300 md:hidden">
+    <footer className="fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border px-2 pb-safe transition-colors duration-300 lg:hidden">
       <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;

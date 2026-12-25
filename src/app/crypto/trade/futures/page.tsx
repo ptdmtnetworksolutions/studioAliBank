@@ -405,7 +405,7 @@ export default function FuturesPage() {
             </div>
 
             <div className="flex items-center bg-white/5 rounded-md border border-[#DFDAD0] overflow-hidden h-11">
-              <button className="px-3 text-[#888888] font-bold" onClick={() => setAmountUsdt(prev => (parseFloat(prev) || 0).toString())}>-</button>
+              <button className="px-3 text-[#888888] font-bold" onClick={() => setAmountUsdt(prev => Math.max(0, (parseFloat(prev) || 0) - 10).toString())}>-</button>
               <div className="w-full flex flex-col items-center justify-center">
                 <span className="text-[8px] font-bold text-white/20 uppercase leading-none mt-1">Jumlah (USDT)</span>
                 <input 
@@ -501,7 +501,7 @@ export default function FuturesPage() {
           
           <div className="space-y-4">
             {loadingPositions ? (
-              <div className="py-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary/20" /></div>
+              <div className="py-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#F4B728]" /></div>
             ) : activePositions && activePositions.length > 0 ? (
               activePositions.map((pos: any) => {
                 const pnlPercent = pos.side === 'long' ? (livePrice - pos.entryPrice) / pos.entryPrice * pos.leverage : (pos.entryPrice - livePrice) / pos.entryPrice * pos.leverage;

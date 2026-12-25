@@ -109,7 +109,7 @@ export default function MerchantDashboard() {
 
   if (!merchantData && user) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6] p-4 text-center">
-      <Store className="w-16 h-16 text-primary/20 mb-6" />
+      <Store className="w-16 h-16 text-[#9A6700] mb-6" />
       <h2 className="text-2xl font-serif font-bold text-accent">Activate Merchant</h2>
       <Button className="bg-[#111111] hover:bg-[#222222] text-white rounded-xl h-12 px-8 font-semibold uppercase mt-8" onClick={async () => {
         if (merchantDocRef) await setDoc(merchantDocRef, { merchantId: user.uid, businessName: `${user.displayName || 'AliBank'} Business`, ownerUid: user.uid, totalRevenue: 0, pendingSettlement: 0, status: "active" });
@@ -157,7 +157,7 @@ export default function MerchantDashboard() {
             </Card>
 
             <Card className="liquid-glass border-none rounded-2xl p-8 space-y-2 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-2"><TrendingUp className="text-primary/10 w-16 h-16" /></div>
+              <div className="absolute top-0 right-0 p-2"><TrendingUp className="text-[#DFDAD0] w-16 h-16" /></div>
               <div className="flex items-center gap-2">
                 <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest">Pending Settlement</p>
                 <Tooltip>
@@ -175,16 +175,16 @@ export default function MerchantDashboard() {
               </Button>
             </Card>
 
-            <Card className="bg-white border border-[#DFDAD0] text-[#111111] shadow-sm border-none rounded-2xl p-8 space-y-4 text-white relative overflow-hidden">
+            <Card className="bg-white border border-[#DFDAD0] text-[#111111] shadow-sm rounded-2xl p-8 space-y-4 relative overflow-hidden">
               <div className="absolute inset-0 bg-[#111111] hover:bg-[#222222] text-white opacity-5" />
               <div className="relative z-10 flex items-center gap-3">
                 <Calculator className="w-6 h-6 text-primary" />
                 <h3 className="text-lg font-semibold uppercase tracking-tight">POS MACHINE</h3>
               </div>
-              <p className="text-[10px] text-white/60 font-medium leading-relaxed uppercase">
+              <p className="text-[10px] text-[#555555] font-medium leading-relaxed uppercase">
                 Gunakan terminal POS untuk menerima pembayaran fisik secara instan menggunakan infrastruktur AliBank V3.
               </p>
-              <Button onClick={() => router.push('/merchant/pos')} className="w-full h-12 bg-white/10 hover:bg-white/20 text-white border border-white/10 rounded-xl font-semibold uppercase text-[10px] tracking-widest">
+              <Button onClick={() => router.push('/merchant/pos')} className="w-full h-12 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase text-[10px] tracking-widest">
                 LAUNCH TERMINAL <ChevronRight className="w-4 h-4 ml-auto" />
               </Button>
             </Card>

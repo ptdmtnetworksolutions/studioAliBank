@@ -1,308 +1,325 @@
-
 import { NextRequest, NextResponse } from 'next/server';
-import { getAlxRealPoolTicker } from '@/lib/alx-pool-oracle';
-import { IDR_RATE_FALLBACK } from '@/lib/currency';
+import { initializeApp, getApps, App } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 
 export const dynamic = 'force-dynamic';
 
-const FALLBACKS: Record<string, { price: number; change: number }> = {
-  "BTC": { price: 73500, change: -0.45 },
-  "ETH": { price: 2000, change: 3.73 },
-  "BNB": { price: 575.2, change: -1.2 },
-  "SOL": { price: 145.5, change: 2.5 },
-  "XRP": { price: 0.52, change: 0.85 },
-  "ADA": { price: 0.45, change: -1.1 },
-  "DOGE": { price: 0.14, change: 4.2 },
-  "TRX": { price: 0.12, change: 0.3 },
-  "DOT": { price: 6.5, change: -2.4 },
-  "LINK": { price: 15.2, change: 1.8 },
-  "POL": { price: 0.0891, change: -0.53 },
-  "MATIC": { price: 0.0891, change: -0.53 },
-  "LTC": { price: 82.4, change: 1.15 },
-  "SHIB": { price: 0.000022, change: 5.4 },
-  "AVAX": { price: 34.8, change: -1.5 },
-  "UNI": { price: 7.2, change: 0.9 },
-  "ATOM": { price: 8.4, change: -2.1 },
-  "XLM": { price: 0.11, change: 0.25 },
-  "XMR": { price: 172.5, change: 0.6 },
-  "NEAR": { price: 5.8, change: 3.1 },
-  "ARB": { price: 0.95, change: -1.8 },
-  // USDT in USD context
-  "USDT": { price: 1.0, change: 0.0 },
-  // USDT/IDR rate — 1 USDT = ~17690 IDR (updated June 2026)
-  "USDTIDRT": { price: IDR_RATE_FALLBACK, change: 0.01 },
+interface NormalizedTicker {
+  symbol: string;
+  lastPrice: string;
+  priceChangePercent: string;
+  highPrice: string;
+  lowPrice: string;
+  volume: string;
+  quoteVolume: string;
+  source: string;
+}
+
+interface TickerCache {
+  ts: number;
+  bySymbol: Map<string, NormalizedTicker>;
+  source: string;
+}
+
+const CACHE_TTL_MS = 15_000;
+const CORE_BASES = [
+  'BTC', 'ETH', 'SOL', 'BNB', 'POL', 'XRP', 'ADA', 'DOGE',
+  'TRX', 'LINK', 'AVAX', 'DOT', 'TON', 'LTC', 'UNI', 'NEAR', 'ARB', 'OP', 'SUI', 'USDC',
+];
+
+const globalForTicker = globalThis as unknown as {
+  __alibankTickerCache?: TickerCache;
+  __alibankUsdIdrCache?: { ts: number; rate: number };
 };
 
-function getCoinNameAndQuote(binanceSymbol: string) {
-  const upper = binanceSymbol.toUpperCase();
-  if (upper === 'USDTIDRT' || upper === 'USDTIDR' || upper === 'USDT') {
-    return { fsym: 'USDT', tsym: 'IDR' };
-  }
-  if (upper.endsWith('USDT')) {
-    return { fsym: upper.replace('USDT', ''), tsym: 'USD' };
-  }
-  if (upper.endsWith('IDR')) {
-    return { fsym: upper.replace('IDR', ''), tsym: 'IDR' };
-  }
-  return { fsym: upper, tsym: 'USD' };
+function getAdminApp(): App {
+  if (getApps().length > 0) return getApps()[0];
+  return initializeApp({ projectId: 'darmedia-pos' });
 }
 
-function generateMockTicker(symbol: string) {
-  const upper = symbol.toUpperCase();
-
-  // Special case: USDTIDRT is the IDR/USDT rate, NOT the USDT stablecoin price
-  // 1 USDT = ~17690 IDR
-  if (upper === 'USDTIDRT' || upper === 'USDTIDR') {
-    const baseRate = IDR_RATE_FALLBACK;
-    const timeSec = Math.floor(Date.now() / 5000);
-    const noise = Math.sin(timeSec * 0.01) * 10; // ±10 IDR fluctuation
-    const lastPrice = baseRate + noise;
-    return {
-      symbol: symbol,
-      priceChange: noise.toFixed(2),
-      priceChangePercent: "0.01",
-      lastPrice: lastPrice.toFixed(2),
-      highPrice: (lastPrice + 25).toFixed(2),
-      lowPrice: (lastPrice - 25).toFixed(2),
-      volume: "12500000",
-      quoteVolume: "12500000",
-      openPrice: baseRate.toString(),
-    };
-  }
-
-  const { fsym } = getCoinNameAndQuote(symbol);
-  let fallbackVal = FALLBACKS[fsym];
-  if (!fallbackVal) {
-    fallbackVal = { price: 1.0, change: 0.0 };
-  }
-  
-  // Deterministic time-based seed
-  const timeSec = Math.floor(Date.now() / 5000);
-  let charSum = 0;
-  for (let i = 0; i < symbol.length; i++) {
-    charSum += symbol.charCodeAt(i);
-  }
-  const seed = timeSec + charSum;
-  
-  const noise = Math.sin(seed) * 0.003; 
-  const lastPrice = fallbackVal.price * (1 + noise);
-  const priceChangePercent = fallbackVal.change + (Math.cos(seed) * 0.4);
-  const highPrice = lastPrice * (1 + Math.abs(Math.sin(seed + 1)) * 0.01 + 0.005);
-  const lowPrice = lastPrice * (1 - Math.abs(Math.cos(seed + 2)) * 0.01 - 0.005);
-  const quoteVolume = 12500000 + (seed % 100) * 125000;
-  
-  return {
-    symbol: symbol,
-    priceChange: (lastPrice * priceChangePercent / 100).toString(),
-    priceChangePercent: priceChangePercent.toFixed(2),
-    lastPrice: lastPrice.toString(),
-    highPrice: highPrice.toString(),
-    lowPrice: lowPrice.toString(),
-    volume: (quoteVolume / lastPrice).toString(),
-    quoteVolume: quoteVolume.toString(),
-    openPrice: (lastPrice / (1 + priceChangePercent / 100)).toString(),
-  };
-}
-
-function mapCCToBinance(ccData: any, symbol: string) {
-  const upper = symbol.toUpperCase();
-
-  // Special case: USDTIDRT — get USDT price in IDR from CryptoCompare
-  if (upper === 'USDTIDRT' || upper === 'USDTIDR') {
-    const idrData = ccData?.RAW?.['USDT']?.['IDR'];
-    if (idrData && idrData.PRICE && idrData.PRICE > 1000) {
-      // Sanity check: IDR rate must be > 1000 (currently ~17690)
-      const lastPrice = idrData.PRICE;
-      return {
-        symbol: symbol,
-        priceChange: (idrData.CHANGE24HOUR ?? 0).toString(),
-        priceChangePercent: (idrData.CHANGEPCT24HOUR ?? 0.01).toString(),
-        lastPrice: lastPrice.toString(),
-        highPrice: (idrData.HIGH24HOUR ?? lastPrice * 1.001).toString(),
-        lowPrice: (idrData.LOW24HOUR ?? lastPrice * 0.999).toString(),
-        volume: (idrData.VOLUME24HOUR ?? 0).toString(),
-        quoteVolume: (idrData.VOLUME24HOURTO ?? 0).toString(),
-        openPrice: (idrData.OPEN24HOUR ?? lastPrice).toString(),
-      };
-    }
-    // Fallback: return safe mock with correct IDR rate
-    return generateMockTicker(symbol);
-  }
-
-  const { fsym, tsym } = getCoinNameAndQuote(symbol);
-  const data = ccData?.RAW?.[fsym]?.[tsym];
-  
-  if (!data) {
-    return generateMockTicker(symbol);
-  }
-  
-  const lastPrice = data.PRICE ?? 0;
-  const priceChangePercent = data.CHANGEPCT24HOUR ?? 0;
-  const highPrice = data.HIGH24HOUR ?? (lastPrice * 1.02);
-  const lowPrice = data.LOW24HOUR ?? (lastPrice * 0.98);
-  const quoteVolume = data.VOLUME24HOURTO ?? 1000000;
-  
-  return {
-    symbol: symbol,
-    priceChange: (data.CHANGE24HOUR ?? 0).toString(),
-    priceChangePercent: priceChangePercent.toString(),
-    lastPrice: lastPrice.toString(),
-    highPrice: highPrice.toString(),
-    lowPrice: lowPrice.toString(),
-    volume: (data.VOLUME24HOUR ?? 0).toString(),
-    quoteVolume: quoteVolume.toString(),
-    openPrice: (data.OPEN24HOUR ?? 0).toString(),
-  };
-}
-
-async function fetchCryptoCompareTicker(symbolList: string[]) {
+async function fetchWithTimeout(url: string, timeoutMs = 3500): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const fsymsSet = new Set<string>();
-    const tsymsSet = new Set<string>();
-    
-    for (const s of symbolList) {
-      const { fsym, tsym } = getCoinNameAndQuote(s);
-      fsymsSet.add(fsym);
-      tsymsSet.add(tsym);
-    }
-    
-    const fsyms = Array.from(fsymsSet).join(',');
-    const tsyms = Array.from(tsymsSet).join(',');
-    
-    const ccUrl = `https://min-api.cryptocompare.com/data/pricemultifull?fsyms=${fsyms}&tsyms=${tsyms}`;
-    
-    const response = await fetch(ccUrl, {
-      method: 'GET',
+    return await fetch(url, {
+      cache: 'no-store',
+      signal: controller.signal,
       headers: {
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        'User-Agent': 'AliBank-Institutional-Market/5.0',
       },
-      next: { revalidate: 5 }
     });
-    
-    if (!response.ok) return null;
-    const json = await response.json();
-    if (json && json.RAW) {
-      return json;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getUsdIdrRate(): Promise<number> {
+  const now = Date.now();
+  const cached = globalForTicker.__alibankUsdIdrCache;
+  if (cached && now - cached.ts < 300_000) return cached.rate;
+  try {
+    const res = await fetchWithTimeout('https://open.er-api.com/v6/latest/USD', 2500);
+    if (res.ok) {
+      const json = await res.json();
+      const rate = Number(json?.rates?.IDR);
+      if (Number.isFinite(rate) && rate > 10000) {
+        globalForTicker.__alibankUsdIdrCache = { ts: now, rate };
+        return rate;
+      }
     }
-    return null;
-  } catch (err) {
-    console.error('CryptoCompare ticker fetch error:', err);
+  } catch {
+    // fallback below
+  }
+  return cached?.rate || 16800;
+}
+
+async function fetchFromOkx(): Promise<Map<string, NormalizedTicker> | null> {
+  try {
+    const res = await fetchWithTimeout('https://www.okx.com/api/v5/market/tickers?instType=SPOT', 3500);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const rows = Array.isArray(json?.data) ? json.data : [];
+    if (rows.length === 0) return null;
+
+    const map = new Map<string, NormalizedTicker>();
+    for (const r of rows) {
+      const instId = String(r.instId || '');
+      if (!instId.endsWith('-USDT')) continue;
+      const base = instId.slice(0, -5).toUpperCase();
+      const sym = `${base}USDT`;
+      const last = parseFloat(r.last);
+      const open24h = parseFloat(r.open24h);
+      if (!Number.isFinite(last) || last <= 0) continue;
+      const pct = Number.isFinite(open24h) && open24h > 0 ? ((last - open24h) / open24h) * 100 : 0;
+      map.set(sym, {
+        symbol: sym,
+        lastPrice: String(last),
+        priceChangePercent: pct.toFixed(2),
+        highPrice: String(parseFloat(r.high24h) || last),
+        lowPrice: String(parseFloat(r.low24h) || last),
+        volume: String(parseFloat(r.vol24h) || 0),
+        quoteVolume: String(parseFloat(r.volCcy24h) || 0),
+        source: 'okx',
+      });
+    }
+    return map.size > 5 ? map : null;
+  } catch {
     return null;
   }
+}
+
+async function fetchFromBybit(): Promise<Map<string, NormalizedTicker> | null> {
+  try {
+    const res = await fetchWithTimeout('https://api.bybit.com/v5/market/tickers?category=spot', 3500);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const rows = Array.isArray(json?.result?.list) ? json.result.list : [];
+    if (rows.length === 0) return null;
+
+    const map = new Map<string, NormalizedTicker>();
+    for (const r of rows) {
+      const sym = String(r.symbol || '').toUpperCase();
+      if (!sym.endsWith('USDT')) continue;
+      const last = parseFloat(r.lastPrice);
+      if (!Number.isFinite(last) || last <= 0) continue;
+      const pct = (parseFloat(r.price24hPcnt) || 0) * 100;
+      map.set(sym, {
+        symbol: sym,
+        lastPrice: String(last),
+        priceChangePercent: pct.toFixed(2),
+        highPrice: String(parseFloat(r.highPrice24h) || last),
+        lowPrice: String(parseFloat(r.lowPrice24h) || last),
+        volume: String(parseFloat(r.volume24h) || 0),
+        quoteVolume: String(parseFloat(r.turnover24h) || 0),
+        source: 'bybit',
+      });
+    }
+    return map.size > 5 ? map : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchFromBinanceVision(): Promise<Map<string, NormalizedTicker> | null> {
+  try {
+    const res = await fetchWithTimeout('https://data-api.binance.vision/api/v3/ticker/24hr', 3500);
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+
+    const map = new Map<string, NormalizedTicker>();
+    for (const r of rows) {
+      const sym = String(r.symbol || '').toUpperCase();
+      if (!sym.endsWith('USDT')) continue;
+      const last = parseFloat(r.lastPrice);
+      if (!Number.isFinite(last) || last <= 0) continue;
+      map.set(sym, {
+        symbol: sym,
+        lastPrice: String(last),
+        priceChangePercent: Number(r.priceChangePercent || 0).toFixed(2),
+        highPrice: String(parseFloat(r.highPrice) || last),
+        lowPrice: String(parseFloat(r.lowPrice) || last),
+        volume: String(parseFloat(r.volume) || 0),
+        quoteVolume: String(parseFloat(r.quoteVolume) || 0),
+        source: 'binance-vision',
+      });
+    }
+    return map.size > 5 ? map : null;
+  } catch {
+    return null;
+  }
+}
+
+async function getAlxTicker(): Promise<NormalizedTicker> {
+  let price = 0.1088;
+  let change = 0;
+  let volume = 0;
+  let source = 'alibank-pool';
+  try {
+    const db = getFirestore(getAdminApp());
+    const snap = await db.collection('system').doc('liquidity_pool').get();
+    if (snap.exists) {
+      const d = snap.data() || {};
+      const p = Number(d.lastAlxPriceUsdt);
+      if (Number.isFinite(p) && p > 0) price = p;
+      const c = Number(d.change24hPercent);
+      if (Number.isFinite(c)) change = c;
+      const v = Number(d.volume24hUsdt);
+      if (Number.isFinite(v) && v >= 0) volume = v;
+    }
+  } catch {
+    // use default pool anchor if Firestore unavailable
+  }
+  return {
+    symbol: 'ALXUSDT',
+    lastPrice: price.toFixed(4),
+    priceChangePercent: change.toFixed(2),
+    highPrice: (price * 1.02).toFixed(4),
+    lowPrice: (price * 0.98).toFixed(4),
+    volume: volume > 0 ? (volume / price).toFixed(2) : '0',
+    quoteVolume: volume.toFixed(2),
+    source,
+  };
+}
+
+async function getTickerMap(): Promise<TickerCache> {
+  const now = Date.now();
+  const cached = globalForTicker.__alibankTickerCache;
+  if (cached && now - cached.ts < CACHE_TTL_MS && cached.bySymbol.size > 0) {
+    return cached;
+  }
+
+  let map = await fetchFromOkx();
+  let source = 'okx';
+  if (!map) {
+    map = await fetchFromBybit();
+    source = 'bybit';
+  }
+  if (!map) {
+    map = await fetchFromBinanceVision();
+    source = 'binance-vision';
+  }
+
+  if (map) {
+    // Alias MATICUSDT <-> POLUSDT
+    if (map.has('POLUSDT') && !map.has('MATICUSDT')) {
+      const pol = map.get('POLUSDT')!;
+      map.set('MATICUSDT', { ...pol, symbol: 'MATICUSDT' });
+    } else if (map.has('MATICUSDT') && !map.has('POLUSDT')) {
+      const matic = map.get('MATICUSDT')!;
+      map.set('POLUSDT', { ...matic, symbol: 'POLUSDT' });
+    }
+
+    const usdIdr = await getUsdIdrRate();
+    const usdtIdr: NormalizedTicker = {
+      symbol: 'USDTIDR',
+      lastPrice: usdIdr.toFixed(2),
+      priceChangePercent: '0.00',
+      highPrice: usdIdr.toFixed(2),
+      lowPrice: usdIdr.toFixed(2),
+      volume: '0',
+      quoteVolume: '0',
+      source: 'fx-live',
+    };
+    map.set('USDTIDR', usdtIdr);
+    map.set('USDTIDRT', { ...usdtIdr, symbol: 'USDTIDRT' });
+    map.set('USDTUSDT', {
+      symbol: 'USDTUSDT',
+      lastPrice: '1.0000',
+      priceChangePercent: '0.00',
+      highPrice: '1.0000',
+      lowPrice: '1.0000',
+      volume: '0',
+      quoteVolume: '0',
+      source: 'peg',
+    });
+
+    const alx = await getAlxTicker();
+    map.set('ALXUSDT', alx);
+    map.set('ALIXUSDT', { ...alx, symbol: 'ALIXUSDT' });
+
+    const fresh: TickerCache = { ts: now, bySymbol: map, source };
+    globalForTicker.__alibankTickerCache = fresh;
+    return fresh;
+  }
+
+  if (cached && cached.bySymbol.size > 0) {
+    return cached;
+  }
+
+  const emptyMap = new Map<string, NormalizedTicker>();
+  const alx = await getAlxTicker();
+  emptyMap.set('ALXUSDT', alx);
+  return { ts: now, bySymbol: emptyMap, source: 'unavailable' };
+}
+
+function normalizeQuerySymbol(raw: string): string {
+  const s = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (s === 'ALX' || s === 'ALIX' || s === 'ALIXUSDT') return 'ALXUSDT';
+  if (s === 'USDT') return 'USDTIDR';
+  if (s === 'MATIC' || s === 'MATICUSDT' || s === 'POL') return 'POLUSDT';
+  if (!s.endsWith('USDT') && !s.endsWith('IDR') && !s.endsWith('IDRT')) return `${s}USDT`;
+  return s;
 }
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const symbols = searchParams.get('symbols');
-  const symbol = searchParams.get('symbol');
-
-  const VALID_SYMBOL_REGEX = /^[A-Za-z0-9]{2,20}$/;
-
-  let symbolList: string[] = [];
-  if (symbols) {
-    try {
-      const parsed = JSON.parse(symbols);
-      if (
-        !Array.isArray(parsed) ||
-        parsed.length === 0 ||
-        parsed.length > 50 ||
-        !parsed.every((s) => typeof s === 'string' && VALID_SYMBOL_REGEX.test(s))
-      ) {
-        return NextResponse.json({ error: 'Invalid symbols parameter' }, { status: 400 });
-      }
-      symbolList = parsed;
-    } catch {
-      return NextResponse.json({ error: 'Malformed symbols parameter' }, { status: 400 });
-    }
-  } else if (symbol) {
-    if (!VALID_SYMBOL_REGEX.test(symbol)) {
-      return NextResponse.json({ error: 'Invalid symbol parameter' }, { status: 400 });
-    }
-    symbolList = [symbol];
-  }
-
-  if (symbol && (symbol.toUpperCase() === 'ALX' || symbol.toUpperCase() === 'ALXUSDT')) {
-    const alxTicker = await getAlxRealPoolTicker();
-    return NextResponse.json(alxTicker, { headers: { 'Cache-Control': 'no-store' } });
-  }
-
-  let url = 'https://api.binance.com/api/v3/ticker/24hr';
-  
-  if (symbols) {
-    url += `?symbols=${encodeURIComponent(JSON.stringify(symbolList))}`;
-  } else if (symbol) {
-    const sanitizedSymbol = symbol === 'USDT' ? 'USDTIDRT' : (symbol.includes('USDT') ? symbol : `${symbol}USDT`);
-    url += `?symbol=${encodeURIComponent(sanitizedSymbol)}`;
-  }
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 4000); // Reduce timeout for quicker fallbacks
-
   try {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json',
-        'User-Agent': 'AliBank-V3-Core/1.2-Live',
-        'Cache-Control': 'no-cache, no-store, must-revalidate'
-      },
-      cache: 'no-store',
-      signal: controller.signal
-    });
+    const { searchParams } = new URL(request.url);
+    const rawSymbol = searchParams.get('symbol');
+    const cache = await getTickerMap();
 
-    clearTimeout(timeoutId);
-
-    const contentType = response.headers.get('content-type') || '';
-    
-    if (!response.ok || !contentType.includes('application/json')) {
-      throw new Error('Binance node blocked or busy');
-    }
-
-    const data = await response.json();
-    if (data && !data.error && (Array.isArray(data) || data.lastPrice || data.symbol)) {
-      return NextResponse.json(data, {
-        headers: {
-          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-          'Pragma': 'no-cache',
-          'Expires': '0'
-        }
-      });
-    }
-    
-    throw new Error('Invalid payload from Binance');
-  } catch (error: any) {
-    clearTimeout(timeoutId);
-    console.warn('[Ticker Binance Failure, using CryptoCompare fallback]:', error.message);
-    
-    // Fallback to CryptoCompare
-    if (symbolList.length > 0) {
-      const ccData = await fetchCryptoCompareTicker(symbolList);
-      if (ccData) {
-        if (symbols) {
-          return NextResponse.json(symbolList.map(s => mapCCToBinance(ccData, s)), {
-            headers: { 'Cache-Control': 'no-store' }
-          });
-        } else if (symbol) {
-          return NextResponse.json(mapCCToBinance(ccData, symbol), {
-            headers: { 'Cache-Control': 'no-store' }
-          });
-        }
+    if (rawSymbol) {
+      const sym = normalizeQuerySymbol(rawSymbol);
+      const found = cache.bySymbol.get(sym);
+      if (!found) {
+        return NextResponse.json(
+          { error: `Ticker ${sym} sedang tidak tersedia`, symbol: sym },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        );
       }
-    }
-    
-    // Fallback to Simulated Mock data
-    console.warn('[Ticker CryptoCompare Failure, using Simulated Mock Ticker]');
-    if (symbols) {
-      return NextResponse.json(symbolList.map(s => generateMockTicker(s)), {
-        headers: { 'Cache-Control': 'no-store' }
-      });
-    } else if (symbol) {
-      return NextResponse.json(generateMockTicker(symbol), {
-        headers: { 'Cache-Control': 'no-store' }
+      return NextResponse.json(found, {
+        headers: { 'Cache-Control': 'no-store, max-age=0' },
       });
     }
-    
-    return NextResponse.json({ error: 'Failed to fetch ticker data' }, { status: 200 });
+
+    const list: NormalizedTicker[] = [];
+    for (const base of CORE_BASES) {
+      const item = cache.bySymbol.get(`${base}USDT`);
+      if (item) list.push(item);
+    }
+    const alx = cache.bySymbol.get('ALXUSDT');
+    if (alx) list.push(alx);
+    const usdtIdr = cache.bySymbol.get('USDTIDR');
+    if (usdtIdr) list.push(usdtIdr);
+
+    return NextResponse.json(list, {
+      headers: { 'Cache-Control': 'no-store, max-age=0' },
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Gagal memuat data ticker pasar.' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }
-

@@ -335,7 +335,7 @@ function APIKeysContent() {
                       onChange={(v: any) => setKeys({...keys, paypalWebhookId: v})}
                       show={showKeys['paypal_wh']}
                       onToggle={() => toggleShow('paypal_wh')}
-                      description="URL Webhook: https://studio--darmedia-pos.us-central1.hosted.app/api/paypal/webhook"
+                      description="URL Webhook: https://alibank.tarroz.com/api/paypal/webhook"
                     />
                   </div>
                 </div>
@@ -386,14 +386,14 @@ function APIKeysContent() {
                       <button
                         type="button"
                         onClick={() => setKeys({...keys, midtransSandbox: false})}
-                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${!keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-white"}`}
+                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${!keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-[#111111]"}`}
                       >
                         Production
                       </button>
                       <button
                         type="button"
                         onClick={() => setKeys({...keys, midtransSandbox: true})}
-                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-white"}`}
+                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-[#111111]"}`}
                       >
                         Sandbox
                       </button>
@@ -457,14 +457,14 @@ function APIKeysContent() {
                       <button
                         type="button"
                         onClick={() => setKeys({...keys, dokuIsProduction: true})}
-                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${keys.dokuIsProduction ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-white"}`}
+                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${keys.dokuIsProduction ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-[#111111]"}`}
                       >
                         Production
                       </button>
                       <button
                         type="button"
                         onClick={() => setKeys({...keys, dokuIsProduction: false})}
-                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${!keys.dokuIsProduction ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-white"}`}
+                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${!keys.dokuIsProduction ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-[#111111]"}`}
                       >
                         Sandbox
                       </button>
@@ -507,14 +507,14 @@ function APIKeysContent() {
                       <button
                         type="button"
                         onClick={() => setKeys({...keys, ipaymuSandbox: false})}
-                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${!keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-white"}`}
+                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${!keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-[#111111]"}`}
                       >
                         Production
                       </button>
                       <button
                         type="button"
                         onClick={() => setKeys({...keys, ipaymuSandbox: true})}
-                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-white"}`}
+                        className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-xl transition-all ${keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-[#111111]"}`}
                       >
                         Sandbox
                       </button>
@@ -616,7 +616,7 @@ function KeyField({ label, icon: Icon, value, placeholder, onChange, show, onTog
         {onToggle && (
           <button 
             onClick={onToggle}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-[#111111] transition-colors"
           >
             {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>

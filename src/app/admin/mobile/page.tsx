@@ -418,7 +418,7 @@ function AdminMobileContent() {
                     <div className="flex gap-1.5">
                       <Input placeholder="ALX" type="number" value={alxAdjustment} onChange={(e) => setAlxAdjustment(e.target.value)} className="w-16 h-8 bg-[#FAF9F6] border-none text-[10px] font-semibold" />
                       <button onClick={() => handleUpdateUserBalance('alx', alxAdjustment, 'add')} className="w-7 h-8 rounded-lg bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center" title="Tambah Saldo ALX" aria-label="Tambah Saldo ALX"><Plus className="w-3 h-3" /></button>
-                      <button onClick={() => handleUpdateUserBalance('alx', alxAdjustment, 'sub')} className="w-7 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center" title="Kurangi Saldo ALX" aria-label="Kurangi Saldo ALX"><Minus className="w-3 h-3" /></button>
+                      <button onClick={() => handleUpdateUserBalance('alx', alxAdjustment, 'sub')} className="w-7 h-8 rounded-lg bg-[#111111] text-white flex items-center justify-center" title="Kurangi Saldo ALX" aria-label="Kurangi Saldo ALX"><Minus className="w-3 h-3" /></button>
                     </div>
                   </div>
                 </div>

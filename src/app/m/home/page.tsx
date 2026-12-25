@@ -680,7 +680,7 @@ function MobileHomePageContent() {
                          </svg>
                        </div>
                      )} 
-                     color="bg-primary text-white font-bold animate-pulse"
+                     color="bg-[#F4B728] text-[#111111] font-bold animate-pulse"
                      networkBadge="DEFI"
                    />
                  )}

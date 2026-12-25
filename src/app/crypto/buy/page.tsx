@@ -855,7 +855,7 @@ function CryptoBuyPageInner() {
       toast({ title: "Mengarahkan Pembayaran", description: "Membuka halaman pembayaran iPaymu..." });
       window.location.href = res.redirectUrl;
     } catch (err: any) {
-      toast({ variant: "destructive", title: "iPaymu Error", description: err.message });
+      toast({ variant: "destructive", title: "Gateway Pembayaran Error", description: err.message });
       setIsProcessing(false);
     }
   };
@@ -1924,7 +1924,7 @@ function CryptoBuyPageInner() {
                   disabled={isProcessing}
                   className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3"
                 >
-                  {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <><Landmark className="w-5 h-5" /> BAYAR DENGAN IPAYMU</>}
+                  {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <><Landmark className="w-5 h-5" /> BAYAR DENGAN ALIBANK PAY</>}
                 </Button>
               ) : selectedPayment?.id === 'nfc' ? (
                 // SOFTPOS / TAP-ON-PHONE PAYMENT FLOW
@@ -2307,7 +2307,7 @@ function CryptoBuyPageInner() {
                       ) : (
                         <Button 
                           onClick={() => setBankStep('upload')}
-                          className="w-full h-14 bg-slate-800 text-white rounded-2xl font-semibold uppercase shadow-xl"
+                          className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl"
                         >
                           <Upload className="w-5 h-5 mr-2" /> Sudah Transfer? Upload Bukti
                         </Button>

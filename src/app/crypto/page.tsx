@@ -241,7 +241,7 @@ export default function DesktopDiscoverPage() {
                   <FilterBtn icon={Trophy} label="Popular" active={activeFilter === "Popular"} onClick={() => setActiveFilter("Popular")} />
                   <FilterBtn icon={TrendingUp} label="Gainers" active={activeFilter === "Gainers"} onClick={() => setActiveFilter("Gainers")} />
                 </div>
-                <button className="flex items-center gap-2 bg-card px-4 py-2 rounded-lg border border-[#DFDAD0] text-xs font-bold text-foreground shadow-sm">
+                <button onClick={() => router.push('/network')} className="flex items-center gap-2 bg-card px-4 py-2 rounded-lg border border-[#DFDAD0] hover:border-[#F4B728] text-xs font-bold text-foreground shadow-sm transition-colors">
                   <ShieldCheck className="w-4 h-4 text-primary" /> Multi-Chain Sync Active
                 </button>
               </div>

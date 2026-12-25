@@ -172,7 +172,7 @@ export default function DepositsPage() {
                             <p className="font-semibold text-accent uppercase text-sm">{dep.type}</p>
                             <p className="text-[10px] text-muted-foreground font-bold">Maturity: {new Date(dep.maturityDate).toLocaleDateString()}</p>
                           </div>
-                          <Badge className="bg-primary text-white font-semibold">{dep.rate}</Badge>
+                          <Badge className="bg-[#F4B728] text-[#111111] font-semibold">{dep.rate}</Badge>
                         </div>
                         <div className="flex justify-between items-end">
                           <div>
@@ -184,7 +184,7 @@ export default function DepositsPage() {
                     ))
                   ) : (
                     <div className="p-10 rounded-2xl border-2 border-dashed border-primary/10 text-center space-y-2">
-                      <PiggyBank className="w-10 h-10 text-primary/20 mx-auto" />
+                      <PiggyBank className="w-10 h-10 text-[#9A6700] mx-auto" />
                       <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Belum ada deposito riil.</p>
                     </div>
                   )}

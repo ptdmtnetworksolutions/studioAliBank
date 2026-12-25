@@ -54,9 +54,9 @@ function CashIcon({ className }: { className?: string }) {
       <div className="absolute inset-0 bg-slate-100 rounded-full border border-[#DFDAD0] shadow-inner" />
       <div className="relative z-10 w-10 h-6 bg-yellow-400 rounded-sm border-2 border-slate-800 flex items-center justify-center shadow-lg">
         <div className="w-6 h-3 border border-slate-800/30 rounded-full flex items-center justify-center">
-          <div className="w-1 h-1 bg-slate-800 rounded-full" />
+          <div className="w-1 h-1 bg-[#111111] rounded-full" />
         </div>
-        <div className="absolute -right-1 -bottom-1 w-3 h-3 bg-slate-800 rounded-full flex items-center justify-center">
+        <div className="absolute -right-1 -bottom-1 w-3 h-3 bg-[#111111] rounded-full flex items-center justify-center">
           <div className="w-0 h-0 border-l-[3px] border-l-white border-y-[2px] border-y-transparent ml-0.5" />
         </div>
       </div>

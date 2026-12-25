@@ -1444,7 +1444,7 @@ export default function KycPage() {
                 <CheckCircle2 className="w-10 h-10 text-green-500" />
               </div>
               <div className="space-y-2 px-2">
-                <Badge className="bg-amber-500 text-white font-semibold text-[9px] uppercase px-3 py-1">
+                <Badge className="bg-[#F4B728] text-[#111111] font-semibold text-[9px] uppercase px-3 py-1">
                   STATUS: SEDANG DITINJAU
                 </Badge>
                 <h2 className="text-2xl font-serif font-bold tracking-tight">Pengajuan KYC Terkirim!</h2>

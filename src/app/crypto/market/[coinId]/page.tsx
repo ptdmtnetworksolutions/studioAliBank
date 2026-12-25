@@ -266,14 +266,14 @@ export default function MarketDetailPage() {
         "1m": "1m", "5m": "5m", "15m": "15m", "1h": "1h", "4h": "4h", "1D": "1d", "1W": "1w"
       };
       const interval = intervalMap[timeframe] || "15m";
-      const binanceSymbol = isAlix ? 'ALXUSDT' : symbol === 'USDT' ? 'USDTIDR' : `${symbol}USDT`;
+      const binanceSymbol = isAlix ? 'ALXUSDT' : symbol === 'USDT' ? 'USDTUSDT' : `${symbol}USDT`;
 
       const tickerRes = await fetch(`/api/market/ticker?symbol=${binanceSymbol}`);
       if (tickerRes.ok) {
         const ticker = await tickerRes.json();
         if (ticker.lastPrice) {
           let basePrice = parseFloat(ticker.lastPrice);
-          if (binanceSymbol === 'USDTIDR') basePrice = basePrice / USDT_IDR_RATE;
+          
           const mult = isAlix ? 1 : MARKUP;
           setLivePrice(basePrice * mult);
           setPriceChange(parseFloat(ticker.priceChangePercent) || 0);
@@ -335,34 +335,13 @@ export default function MarketDetailPage() {
       return candlestickData;
     }
     
-    // Seed awal halus realistis DEX jika fetch belum selesai
-    const base = isAlix ? (globalLiquidity?.lastAlxPriceUsdt || 0.1088) : (livePrice || 1);
-    const now = Date.now();
-    const timeStep = 15 * 60 * 1000;
-    return Array.from({ length: 40 }, (_, i) => {
-      const t = now - (40 - i) * timeStep;
-      const noise = (Math.sin(i / 3) * 0.002) + (Math.cos(i / 2) * 0.001);
-      const p = Math.max(0.0001, base + noise);
-      const open = p - (i % 2 === 0 ? 0.0006 : -0.0006);
-      const close = p;
-      const high = Math.max(open, close) + 0.0008;
-      const low = Math.min(open, close) - 0.0008;
-      return {
-        time: new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        open, high, low, close,
-        value: close,
-        body: [Math.min(open, close), Math.max(open, close)],
-        wick: [low, high],
-        isUp: close >= open,
-        volume: 15000 + i * 200
-      };
-    });
-  }, [candlestickData, isAlix, globalLiquidity, livePrice]);
+    return [];
+  }, [candlestickData]);
 
   useEffect(() => {
     if (!mounted) return;
     let cancelled = false;
-    const binanceSymbol = isAlix ? 'ALXUSDT' : symbol === 'USDT' ? 'USDTIDR' : `${symbol}USDT`;
+    const binanceSymbol = isAlix ? 'ALXUSDT' : symbol === 'USDT' ? 'USDTUSDT' : `${symbol}USDT`;
 
     const syncRealDepthAndHealth = async () => {
       try {

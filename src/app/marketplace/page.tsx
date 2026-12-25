@@ -23,7 +23,7 @@ import {
   Ticket,
   Settings,
   ShieldCheck,
-  Star
+  Bookmark
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
@@ -176,7 +176,7 @@ export default function MarketplacePage() {
 
                 {/* Render dynamic items from Firestore if any */}
                 {isLoading ? (
-                  <div className="py-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary/20" /></div>
+                  <div className="py-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#9A6700]" /></div>
                 ) : filteredProducts.map((p) => (
                   <div 
                     key={p.id} 
@@ -237,7 +237,7 @@ export default function MarketplacePage() {
               </div>
               <div className="flex items-center gap-6">
                 <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-[#DFDAD0]">
-                  <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-semibold text-[10px] uppercase">
+                  <div className="w-full h-full flex items-center justify-center bg-[#FAF6E8] border border-[#E8D7A5] text-[#9A6700] font-semibold text-[10px] uppercase">
                     U
                   </div>
                 </div>
@@ -283,7 +283,7 @@ export default function MarketplacePage() {
                           onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
                           className={cn(
                             "flex items-center gap-3 bg-muted/40 hover:bg-muted/80 p-4 rounded-xl border transition-all active:scale-95 text-left group",
-                            activeCategory === cat.id ? "border-primary bg-primary/5 text-primary" : "border-border/60 text-foreground"
+                            activeCategory === cat.id ? "border-primary bg-[#FAF6E8] border border-[#E8D7A5] text-[#9A6700]" : "border-border/60 text-foreground"
                           )}
                         >
                           <cat.icon className={cn("w-5 h-5 shrink-0", activeCategory === cat.id ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
@@ -347,7 +347,7 @@ export default function MarketplacePage() {
                   {/* FAVORIT WIDGET */}
                   <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-6 shadow-sm space-y-4">
                     <div className="flex items-center gap-2">
-                      <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
+                      <Bookmark className="w-5 h-5 text-yellow-500 fill-yellow-500" />
                       <h3 className="text-sm font-semibold uppercase">Program Favorit</h3>
                     </div>
                     <p className="text-[11px] font-medium text-muted-foreground leading-relaxed">

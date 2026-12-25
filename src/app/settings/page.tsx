@@ -427,9 +427,9 @@ export default function SettingsHubPage() {
             <section className="space-y-4">
               <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Aplikasi</h2>
               <Card className="p-0 border-none bg-[#FAF9F6] overflow-hidden rounded-[1.5rem]">
-                <SettingsItem icon={Globe} label="Bahasa" value="Bahasa Indonesia" onClick={() => {}} />
+                <SettingsItem icon={Globe} label="Bahasa" value="Bahasa Indonesia" onClick={() => toast({ title: "Bahasa Aktif", description: "Antarmuka AliBank berjalan dalam Bahasa Indonesia (ID)." })} />
                 <div className="h-px bg-border mx-4" />
-                <SettingsItem icon={Moon} label="Tampilan Tema" value="Otomatis" onClick={() => {}} />
+                <SettingsItem icon={Moon} label="Tampilan Tema" value="Institutional Light" onClick={() => toast({ title: "Tema Institutional Light", description: "Menggunakan tema resmi AliBank Institutional Light untuk keterbacaan optimal." })} />
                 <div className="h-px bg-border mx-4" />
                 <SettingsItem icon={Bell} label="Notifikasi" onClick={() => router.push('/notifications')} />
               </Card>
@@ -499,9 +499,9 @@ export default function SettingsHubPage() {
             <section className="space-y-4">
               <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Tentang</h2>
               <Card className="p-0 border-none bg-[#FAF9F6] overflow-hidden rounded-[1.5rem]">
-                <SettingsItem icon={Info} label="Versi Aplikasi" value="v3.5.2-stable" onClick={() => {}} />
+                <SettingsItem icon={Info} label="Versi Aplikasi" value="v3.5.2-stable" onClick={() => toast({ title: "AliBank V3.5 Institutional", description: "Build produksi aktif dan tersinkronisasi penuh." })} />
                 <div className="h-px bg-border mx-4" />
-                <SettingsItem icon={ShieldCheck} label="Kebijakan Privasi" onClick={() => {}} />
+                <SettingsItem icon={ShieldCheck} label="Kebijakan Privasi" onClick={() => router.push('/privacy')} />
               </Card>
             </section>
 
@@ -622,7 +622,7 @@ export default function SettingsHubPage() {
                                 <h4 className="text-sm font-semibold uppercase text-foreground">
                                   Verifikasi Identitas Nasabah (KYC)
                                 </h4>
-                                <Badge className="bg-amber-500 text-white text-[8px] font-semibold px-1.5 h-4 uppercase border-none">
+                                <Badge className="bg-[#F4B728] text-[#111111] text-[8px] font-semibold px-1.5 h-4 uppercase border-none">
                                   {userData?.kycStatus === 'pending' ? 'Sedang Ditinjau' : 'Wajib'}
                                 </Badge>
                               </div>

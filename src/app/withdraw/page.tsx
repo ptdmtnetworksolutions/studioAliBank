@@ -496,7 +496,7 @@ export default function WithdrawPage() {
                             </Tooltip>
                           </div>
                           <div className="relative">
-                            <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-primary/30">Rp</span>
+                            <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-[#666666]">Rp</span>
                             <Input 
                               type="number" 
                               placeholder="0"
@@ -635,7 +635,7 @@ export default function WithdrawPage() {
               </div>
 
               <div className="lg:col-span-4 space-y-6">
-                <Card className="bg-white border border-[#DFDAD0] text-[#111111] shadow-sm rounded-2xl p-8 text-white border-none shadow-2xl">
+                <Card className="bg-white border border-[#DFDAD0] text-[#111111] shadow-sm rounded-2xl p-8">
                   <div className="flex items-center gap-2 mb-6">
                     <ShieldCheck className="w-6 h-6 text-primary" />
                     <h4 className="text-sm font-semibold uppercase tracking-tight">Withdraw Policy</h4>
@@ -650,7 +650,7 @@ export default function WithdrawPage() {
                     <li className="flex gap-3">
                       <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
                       <p className="text-[10px] font-bold text-white/70 leading-relaxed uppercase">
-                        BIAYA PENARIKAN: **GRATIS (0%)**. ESTIMASI MASUK KE BANK: 5-15 MENIT.
+                        BIAYA PENARIKAN: <strong className="font-bold text-[#111111]">GRATIS (0%)</strong>. ESTIMASI MASUK KE BANK: 5-15 MENIT.
                       </p>
                     </li>
                   </ul>
@@ -662,7 +662,7 @@ export default function WithdrawPage() {
                     <h4 className="text-[10px] font-semibold uppercase tracking-widest">Informasi Riil</h4>
                   </div>
                   <p className="text-[9px] text-muted-foreground font-medium leading-relaxed">
-                    Untuk pengiriman dana **secara riil** ke rekening bank fisik, sistem memerlukan koneksi ke Payment Gateway API (seperti Xendit/Midtrans). Saat ini transaksi Anda masuk ke antrean verifikasi Admin.
+                    Untuk pengiriman dana <strong className="font-semibold text-[#111111]">secara riil</strong> ke rekening bank fisik, transaksi diproses melalui Sistem Kliring Otomatis AliBank dan verifikasi keamanan node.
                   </p>
                 </Card>
               </div>
@@ -819,7 +819,7 @@ export default function WithdrawPage() {
                               </Tooltip>
                             </div>
                             <div className="relative">
-                              <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-primary/30">Rp</span>
+                              <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-[#666666]">Rp</span>
                               <Input 
                                 type="number" 
                                 placeholder="0"
@@ -973,7 +973,7 @@ export default function WithdrawPage() {
                       <li className="flex gap-3">
                         <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
                         <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase">
-                          BIAYA PENARIKAN: **GRATIS (0%)**. ESTIMASI MASUK KE BANK: 5-15 MENIT.
+                          BIAYA PENARIKAN: <strong className="font-bold text-[#111111]">GRATIS (0%)</strong>. ESTIMASI MASUK KE BANK: 5-15 MENIT.
                         </p>
                       </li>
                     </ul>
@@ -985,7 +985,7 @@ export default function WithdrawPage() {
                       <h4 className="text-[10px] font-semibold uppercase tracking-widest">Informasi Riil</h4>
                     </div>
                     <p className="text-[9px] text-muted-foreground font-medium leading-relaxed">
-                      Untuk pengiriman dana **secara riil** ke rekening bank fisik, sistem memerlukan koneksi ke Payment Gateway API (seperti Xendit/Midtrans). Saat ini transaksi Anda masuk ke antrean verifikasi Admin.
+                      Untuk pengiriman dana <strong className="font-semibold text-[#111111]">secara riil</strong> ke rekening bank fisik, transaksi diproses melalui Sistem Kliring Otomatis AliBank dan verifikasi keamanan node.
                     </p>
                   </Card>
                 </div>

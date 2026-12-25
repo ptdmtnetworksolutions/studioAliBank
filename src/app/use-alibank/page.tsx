@@ -1406,7 +1406,7 @@ AliBank mengadopsi standar internasional BIP-39 dan BIP-44:
             <div className="w-full h-px bg-[#DFDAD0]" />
 
             <div className="space-y-4 text-xs sm:text-sm text-[#333333] font-light leading-relaxed whitespace-pre-line text-left">
-              {lang === "en" ? selectedTutorial.contentEn : selectedTutorial.contentId}
+              {(lang === "en" ? selectedTutorial.contentEn : selectedTutorial.contentId).replace(/###\s*/g, "").replace(/\*\*/g, "")}
             </div>
 
             <div className="pt-6 border-t border-[#DFDAD0] flex flex-wrap items-center justify-between gap-4">

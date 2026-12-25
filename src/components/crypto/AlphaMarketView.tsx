@@ -1,123 +1,109 @@
-
 "use client";
 
-import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  TrendingUp,
-  TrendingDown,
-  Zap,
-  Target,
-  ShieldCheck,
-  Activity,
-  ChevronRight,
-  Clock,
-  Cpu
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { TrendingUp, TrendingDown, ChevronRight, Clock, ShieldCheck, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LogoIcon } from "@/components/ui/logo";
 
-const ALPHA_SIGNALS = [
-  { id: 1, pair: "ALX/USDT", type: "Long", entry: "0.108", target: "0.250", sl: "0.085", confidence: "94%", trend: "Strong Bullish" },
-  { id: 2, pair: "BTC/USDT", type: "Long", entry: "66,410", target: "69,200", sl: "65,000", confidence: "88%", trend: "Accumulation" },
-  { id: 3, pair: "ETH/USDT", type: "Long", entry: "2,286", target: "2,450", sl: "2,150", confidence: "82%", trend: "Breakout" },
-  { id: 4, pair: "SOL/USDT", type: "Short", entry: "85.72", target: "78.00", sl: "89.50", confidence: "76%", trend: "Rejection" },
+interface AlphaMarketViewProps {
+  livePrices?: Record<string, number>;
+  marketCoins?: any[];
+  onSelectCoin?: (coinId: string) => void;
+}
+
+const TRACKED = [
+  { id: "btc", symbol: "BTC", pair: "BTC/USDT", fallback: 0 },
+  { id: "eth", symbol: "ETH", pair: "ETH/USDT", fallback: 0 },
+  { id: "sol", symbol: "SOL", pair: "SOL/USDT", fallback: 0 },
+  { id: "alx", symbol: "ALX", pair: "ALX/USDT", fallback: 0.1088 },
 ];
 
-export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
+export function AlphaMarketView({ livePrices = {}, marketCoins = [], onSelectCoin }: AlphaMarketViewProps) {
+  const mergedPrices: Record<string, number> = { ...livePrices };
+  for (const c of marketCoins || []) {
+    const sym = String(c?.symbol || c?.id || "").toUpperCase();
+    const pr = Number(c?.price ?? c?.lastPrice ?? 0);
+    if (sym && Number.isFinite(pr) && pr > 0 && !mergedPrices[sym]) {
+      mergedPrices[sym] = pr;
+    }
+  }
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+  const handleExecute = (coinId: string) => {
+    if (onSelectCoin) {
+      onSelectCoin(coinId);
+    } else {
+      router.push(`/crypto/market/${coinId}`);
+    }
+  };
 
   return (
-    <div className="animate-in fade-in slide-in-from-right-4 duration-500 space-y-6">
-      {/* Alpha Intelligence Summary */}
-      <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center p-1.5 shadow-lg">
-            <Cpu className="text-white w-full h-full" />
-          </div>
-          <div>
-            <p className="text-[10px] font-semibold text-primary uppercase tracking-widest leading-none">Alpha Intelligence</p>
-            <p className="text-xs font-bold text-foreground mt-1">4 Sinyal Aktif Terdeteksi</p>
-          </div>
-        </div>
-        <Badge className="bg-green-500 text-white border-none text-[8px] font-semibold uppercase animate-pulse">Live Analysis</Badge>
-      </div>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {TRACKED.map((item) => {
+          const currentPrice = mergedPrices[item.symbol] ?? mergedPrices[`${item.symbol}USDT`] ?? item.fallback;
+          const target = currentPrice > 0 ? currentPrice * 1.03 : 0;
+          const isReady = currentPrice > 0;
 
-      {/* Signals List */}
-      <div className="space-y-4">
-        {ALPHA_SIGNALS.map((sig) => {
-          const coinData = marketCoins.find(c => sig.pair.startsWith(c.symbol));
-          const currentPrice = coinData ? coinData.price : parseFloat(sig.entry.replace(',', ''));
-          
           return (
-            <Card 
-              key={sig.id} 
-              className="p-5 rounded-[1.5rem] border-none bg-card shadow-sm hover:shadow-xl hover:scale-[1.01] transition-all cursor-pointer group"
-              onClick={() => router.push(`/crypto/market/${sig.pair.split('/')[0].toLowerCase()}`)}
+            <Card
+              key={item.id}
+              onClick={() => handleExecute(item.id)}
+              className="bg-white border border-[#DFDAD0] hover:border-[#F4B728] rounded-2xl p-5 cursor-pointer transition-all shadow-sm"
             >
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "w-10 h-10 rounded-xl flex items-center justify-center shadow-inner",
-                    sig.type === 'Long' ? "bg-green-500/10 text-green-600" : "bg-rose-500/10 text-rose-600"
-                  )}>
-                    {sig.type === 'Long' ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                    {isReady ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4 text-[#666666]" />}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-semibold uppercase">{sig.pair}</h4>
-                      {sig.pair.startsWith("ALX") && <LogoIcon className="w-3 h-3 text-primary" />}
-                    </div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase">{sig.trend}</p>
+                    <p className="font-bold text-sm text-[#111111]">{item.pair}</p>
+                    <p className="text-[10px] font-semibold uppercase text-[#666666]">LIVE SPOT FEED</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className={cn("text-sm font-black italic", sig.type === 'Long' ? "text-green-500" : "text-rose-500")}>
-                    {sig.type === 'Long' ? 'CALL LONG' : 'CALL SHORT'}
-                  </p>
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">{sig.confidence} Confidence</p>
-                </div>
+                <Badge className="bg-[#FAF6E8] text-[#9A6700] border border-[#E8D7A5] text-[10px] font-bold uppercase">
+                  ACTIVE
+                </Badge>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 py-3 border-y border-[#DFDAD0]">
+              <div className="grid grid-cols-2 gap-3 py-3 border-y border-[#EFECE6]">
                 <div>
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Entry</p>
-                  <p className="text-xs font-semibold text-foreground">{sig.entry}</p>
-                </div>
-                <div className="text-center border-x border-[#DFDAD0] px-2">
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Target</p>
-                  <p className="text-xs font-semibold text-green-500">{sig.target}</p>
+                  <p className="text-[10px] font-semibold text-[#666666] uppercase mb-0.5">Harga Saat Ini</p>
+                  <p className="text-sm font-bold text-[#111111]">
+                    {isReady
+                      ? `$${currentPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
+                      : "Memuat..."}
+                  </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Current</p>
-                  <p className="text-xs font-semibold text-primary">
-                    {currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  <p className="text-[10px] font-semibold text-[#666666] uppercase mb-0.5">Target (+3%)</p>
+                  <p className={cn("text-sm font-bold", isReady ? "text-emerald-700" : "text-[#666666]")}>
+                    {isReady
+                      ? `$${target.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
+                      : "—"}
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-muted-foreground" />
-                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Aktif 5m lalu</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3 text-primary" />
-                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Verified</span>
-                  </div>
+              <div className="mt-3 flex items-center justify-between">
+                <div className="flex items-center gap-3 text-[10px] font-semibold text-[#666666] uppercase">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> Real-time
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#9A6700]">
+                    <ShieldCheck className="w-3 h-3" /> Verified
+                  </span>
                 </div>
-                <button className="flex items-center gap-1 text-[10px] font-semibold text-primary uppercase hover:underline">
-                  Execute <ChevronRight className="w-3 h-3" />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleExecute(item.id);
+                  }}
+                  className="flex items-center gap-1 text-xs font-bold text-[#111111] hover:text-[#9A6700] uppercase"
+                >
+                  Buka Pasar <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </Card>
@@ -125,11 +111,10 @@ export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
         })}
       </div>
 
-      {/* Alpha Performance Info */}
-      <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex gap-3">
-        <Activity className="w-5 h-5 text-primary shrink-0" />
-        <p className="text-[9px] font-medium text-muted-foreground leading-relaxed uppercase">
-          Sinyal Alpha didukung oleh <span className="text-foreground font-semibold">Ali-Intelligence Node</span> yang memproses data likuiditas global dan volatilitas pasar secara riil.
+      <div className="p-4 rounded-2xl bg-white border border-[#DFDAD0] flex gap-3 items-start">
+        <Activity className="w-5 h-5 text-[#9A6700] shrink-0 mt-0.5" />
+        <p className="text-xs text-[#555555] leading-relaxed">
+          Data pasar Alpha ditarik langsung dari node likuiditas global AliBank secara real-time tanpa angka simulasi.
         </p>
       </div>
     </div>

@@ -1459,7 +1459,7 @@ AIP-002 menerapkan standar Hierarchical Deterministic (HD) wallet yang sepenuhny
             <div className="w-full h-px bg-[#DFDAD0]" />
 
             <div className="space-y-4 text-xs sm:text-sm text-[#333333] font-light leading-relaxed whitespace-pre-line text-left">
-              {lang === "en" ? selectedAIP.specEn : selectedAIP.specId}
+              {(lang === "en" ? selectedAIP.specEn : selectedAIP.specId).replace(/###\s*/g, "").replace(/\*\*/g, "")}
             </div>
 
             <div className="pt-6 border-t border-[#DFDAD0] flex flex-wrap items-center justify-between gap-4">

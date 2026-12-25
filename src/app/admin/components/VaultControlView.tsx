@@ -342,7 +342,7 @@ export function VaultControlView({ auditLogs }: any) {
             <Button 
               onClick={handleTransferOwnership} 
               disabled={isTransferring || !newOwnerInput || !!nodeError}
-              className="w-full h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-semibold uppercase tracking-widest shadow-lg border-none active:scale-[0.98] transition-transform"
+              className="w-full h-14 bg-[#F4B728] hover:bg-[#E0A61F] text-[#111111] rounded-xl font-semibold uppercase tracking-widest shadow-lg border-none active:scale-[0.98] transition-transform"
             >
               {isTransferring ? <Loader2 className="animate-spin" /> : "ALIHKAN KEPEMILIKAN"}
             </Button>

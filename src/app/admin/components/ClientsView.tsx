@@ -454,7 +454,7 @@ export function ClientsView({ allUsers, globalSearch = "" }: any) {
                 <div className="flex gap-2 mt-4">
                    <Badge className={cn(
                     "font-black italic text-[9px] px-4 h-7 uppercase border-none",
-                    selectedUser?.kycStatus === 'verified' ? "bg-green-500 text-white" : "bg-amber-500 text-white"
+                    selectedUser?.kycStatus === 'verified' ? "bg-green-500 text-white" : "bg-[#F4B728] text-[#111111]"
                   )}>
                     {selectedUser?.kycStatus === 'verified' ? 'Verified Client' : 'Pending Verification'}
                   </Badge>
@@ -476,9 +476,9 @@ export function ClientsView({ allUsers, globalSearch = "" }: any) {
             <Tabs defaultValue="audit" className="space-y-8">
               <div className="flex justify-center">
                 <TabsList className="bg-[#FAF9F6] p-1.5 rounded-2xl h-14 border border-[#DFDAD0] gap-2">
-                  <TabsTrigger value="audit" className="rounded-[1.5rem] px-10 font-semibold uppercase text-[10px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white"><ShieldCheck className="w-4 h-4 mr-2" /> Audit Forensik</TabsTrigger>
-                  <TabsTrigger value="finance" className="rounded-[1.5rem] px-10 font-semibold uppercase text-[10px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white"><Wallet className="w-4 h-4 mr-2" /> Penyesuaian Saldo</TabsTrigger>
-                  <TabsTrigger value="kyc" className="rounded-[1.5rem] px-10 font-semibold uppercase text-[10px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white"><FileText className="w-4 h-4 mr-2" /> Dokumen KYC</TabsTrigger>
+                  <TabsTrigger value="audit" className="rounded-[1.5rem] px-10 font-semibold uppercase text-[10px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white"><ShieldCheck className="w-4 h-4 mr-2" /> Audit Forensik</TabsTrigger>
+                  <TabsTrigger value="finance" className="rounded-[1.5rem] px-10 font-semibold uppercase text-[10px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white"><Wallet className="w-4 h-4 mr-2" /> Penyesuaian Saldo</TabsTrigger>
+                  <TabsTrigger value="kyc" className="rounded-[1.5rem] px-10 font-semibold uppercase text-[10px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white"><FileText className="w-4 h-4 mr-2" /> Dokumen KYC</TabsTrigger>
                 </TabsList>
               </div>
 
@@ -535,7 +535,7 @@ export function ClientsView({ allUsers, globalSearch = "" }: any) {
                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Dokumen ini sah sebagai bukti audit operasional AliBank V3</p>
                       </div>
                       <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="rounded-xl border-primary/20 text-primary font-semibold uppercase text-[10px]"><Download className="w-3.5 h-3.5 mr-2" /> Ekspor PDF</Button>
+                        <Button size="sm" variant="outline" onClick={() => window.print()} className="rounded-xl border-[#DFDAD0] text-[#111111] font-semibold uppercase text-[10px]"><Download className="w-3.5 h-3.5 mr-2" /> Ekspor PDF</Button>
                         <Button size="icon" variant="ghost" onClick={() => setAuditDetailType('none')} className="rounded-xl"><X className="w-5 h-5" /></Button>
                       </div>
                     </div>
@@ -726,7 +726,7 @@ export function ClientsView({ allUsers, globalSearch = "" }: any) {
                           className="h-14 bg-[#FAF9F6] border-none rounded-2xl text-base font-semibold focus:ring-2 focus:ring-primary/20"
                         />
                         <button onClick={() => handleAdjust('alx', 'add')} className="w-14 h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform shrink-0"><Plus className="w-6 h-6" /></button>
-                        <button onClick={() => handleAdjust('alx', 'sub')} className="w-14 h-14 rounded-2xl bg-slate-800 text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform shrink-0"><Minus className="w-3 h-3" /></button>
+                        <button onClick={() => handleAdjust('alx', 'sub')} className="w-14 h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-lg active:scale-95 transition-transform shrink-0"><Minus className="w-3 h-3" /></button>
                       </div>
                     </div>
                   </div>

@@ -469,7 +469,7 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
                 <div className="flex-1 space-y-4">
                   <div>
                     <h4 className="text-2xl font-semibold uppercase tracking-tight">DETEKSI HUTANG MULTI-ASET ILEGAL</h4>
-                    <p className="text-sm font-bold uppercase opacity-80">Total kewajiban nasabah yang tidak ter-audit: <span className="underline decoration-2 text-yellow-300 font-semibold">Rp {ledgerStats.totalTotalDebt.toLocaleString()}</span></p>
+                    <p className="text-sm font-bold uppercase opacity-80">Total kewajiban nasabah yang tidak ter-audit: <span className="underline decoration-2 text-[#9A6700] font-semibold">Rp {ledgerStats.totalTotalDebt.toLocaleString()}</span></p>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -516,7 +516,7 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
                 <h4 className="text-lg font-semibold uppercase tracking-tight flex items-center gap-3">
                   <History className="w-5 h-5 text-primary" /> Log Riwayat Transaksi Resmi
                 </h4>
-                <button className="h-10 px-5 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-[10px] font-semibold uppercase shadow-lg">
+                <button onClick={() => window.print()} className="h-10 px-5 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-[10px] font-semibold uppercase shadow-lg">
                   <Download className="w-3.5 h-3.5 mr-2" /> Download Laporan Forensik
                 </button>
               </div>
@@ -579,7 +579,7 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
                   {pendingTopups.map((req) => (
                     <Card key={req.id} className="p-6 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-4">
                       <div className="flex justify-between items-start">
-                        <Badge className="bg-amber-500 text-white font-semibold text-[8px] h-5 uppercase">PENDING VERIFICATION</Badge>
+                        <Badge className="bg-[#F4B728] text-[#111111] font-semibold text-[8px] h-5 uppercase">PENDING VERIFICATION</Badge>
                         <Clock className="w-4 h-4 text-amber-500" />
                       </div>
                       <p className="text-[10px] font-bold text-foreground leading-relaxed uppercase">

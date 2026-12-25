@@ -122,7 +122,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Audit Menyeluruh Lintas Nasabah & Deteksi Injeksi Saldo Ilegal</p>
         </div>
         <div className="flex gap-3">
-          <button className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-xs font-semibold uppercase shadow-lg hover:scale-[1.02] transition-transform">
+          <button onClick={() => window.print()} className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-xs font-semibold uppercase shadow-lg hover:scale-[1.02] transition-transform">
             <Download className="w-4 h-4" /> Cetak Laporan AML
           </button>
         </div>
@@ -209,7 +209,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {paginatedLogs.map((log: any) => {
+              {paginatedLogs.map((log: any, idx: number) => {
                 const amount = log.amountIdr || 0;
                 const isManual = log.category === "Manual Adjustment" || log.category === "Adjustment";
                 const isClientOnly = log.source === 'client';
@@ -218,7 +218,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                 
                 return (
                   <tr 
-                    key={log.id || Math.random()} 
+                    key={log.id || idx} 
                     onClick={() => setSelectedLog(log)}
                     className={cn(
                       "hover:bg-muted/30 transition-colors group cursor-pointer",

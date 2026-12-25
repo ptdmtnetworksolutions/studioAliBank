@@ -210,12 +210,12 @@ export function Sidebar() {
                 />
                 <SubmenuItem 
                   label="Beli Kripto" 
-                  active={pathname === "/crypto/buy" && !pathname.includes("tab=convert")} 
+                  active={pathname === "/crypto/buy"} 
                   onClick={() => handleNavigation("/crypto/buy")} 
                 />
                 <SubmenuItem 
                   label="Convert / Swap" 
-                  active={pathname === "/crypto/convert" || (pathname === "/crypto/buy" && pathname.includes("tab=convert"))} 
+                  active={pathname === "/crypto/convert"} 
                   onClick={() => handleNavigation("/crypto/convert")} 
                 />
               </div>

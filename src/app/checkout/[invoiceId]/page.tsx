@@ -531,7 +531,7 @@ export default function CheckoutPage() {
                     <Badge className="bg-white text-primary text-[7px] font-black border-none px-2 py-0.5">V3 LIVE</Badge>
                   </button>
 
-                  <button onClick={() => setPaymentStep('bridge_gate')} className="w-full bg-slate-900 p-6 rounded-[1.5rem] border border-white/5 hover:scale-[1.02] transition-all text-left flex items-center justify-between group shadow-lg">
+                  <button onClick={() => setPaymentStep('bridge_gate')} className="w-full bg-white border border-[#DFDAD0] text-[#111111] hover:border-[#F4B728] p-6 rounded-[1.5rem] border border-white/5 hover:scale-[1.02] transition-all text-left flex items-center justify-between group shadow-lg">
                     <div className="flex items-center gap-4">
                       <div className="p-3 rounded-2xl bg-white/10 text-primary"><Globe className="w-6 h-6" /></div>
                       <div>
@@ -582,7 +582,7 @@ export default function CheckoutPage() {
                             <p className="text-[10px] font-black text-muted-foreground uppercase leading-none">Global Issuer</p>
                             <p className="text-sm font-black text-foreground italic uppercase">{foundCustomer.bank}</p>
                           </div>
-                          <Badge className="bg-primary text-white text-[8px] font-black uppercase italic">{foundCustomer.brand}</Badge>
+                          <Badge className="bg-[#F4B728] text-[#111111] text-[8px] font-black uppercase italic">{foundCustomer.brand}</Badge>
                         </div>
                         <div className="h-px bg-primary/10" />
                         <div>

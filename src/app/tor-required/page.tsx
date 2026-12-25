@@ -59,7 +59,7 @@ export default function TorRequiredPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 sm:p-8 font-sans selection:bg-amber-500/30 relative overflow-hidden">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex flex-col justify-between p-4 sm:p-8 font-sans selection:bg-amber-500/30 relative overflow-hidden">
       {/* Background ambient lighting */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-b from-amber-500/10 via-purple-500/5 to-transparent blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none" />
@@ -72,7 +72,7 @@ export default function TorRequiredPage() {
           </div>
           <div>
             <h1 className="font-black text-lg tracking-tight uppercase italic text-amber-400">AliBank</h1>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tor Onion Security Layer</p>
+            <p className="text-[10px] font-bold text-[#555555] uppercase tracking-widest">Tor Onion Security Layer</p>
           </div>
         </div>
 
@@ -94,7 +94,7 @@ export default function TorRequiredPage() {
             <h2 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight text-white">
               Akses Khusus Tor Browser
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto font-medium leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#555555] max-w-md mx-auto font-medium leading-relaxed">
               Demi privasi keuangan total, anonimitas identitas, dan enkripsi on-chain, aplikasi AliBank V3 hanya dapat dibuka melalui jaringan resmi <strong className="text-amber-400">Tor Browser</strong>.
             </p>
           </div>
@@ -102,7 +102,7 @@ export default function TorRequiredPage() {
           {/* Diagnostics Terminal Box */}
           <div className="rounded-2xl bg-black/60 border border-slate-800/80 p-5 space-y-3 font-mono text-xs">
             <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-[11px] font-bold text-[#555555] uppercase tracking-wider flex items-center gap-1.5">
                 <Terminal className="w-3.5 h-3.5 text-amber-400" />
                 Diagnostik Jaringan Pengunjung
               </span>
@@ -121,7 +121,7 @@ export default function TorRequiredPage() {
                 <p className="text-[10px] text-slate-500 uppercase">Status Relai Tor:</p>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   {loading ? (
-                    <span className="text-xs text-slate-400 flex items-center gap-1">
+                    <span className="text-xs text-[#555555] flex items-center gap-1">
                       <RotateCw className="w-3 h-3 animate-spin" /> Memeriksa...
                     </span>
                   ) : statusData.isTor ? (
@@ -145,7 +145,7 @@ export default function TorRequiredPage() {
               variant="outline"
               onClick={fetchStatus}
               disabled={loading}
-              className="w-full h-11 rounded-xl border-slate-700 bg-slate-800/50 hover:bg-slate-800 text-slate-200 font-bold text-xs"
+              className="w-full h-11 rounded-xl border-slate-700 bg-[#FAF9F6] border border-[#DFDAD0] hover:bg-slate-800 text-slate-200 font-bold text-xs"
             >
               <RotateCw className={`w-3.5 h-3.5 mr-2 ${loading ? "animate-spin" : ""}`} />
               Cek Ulang Status Koneksi

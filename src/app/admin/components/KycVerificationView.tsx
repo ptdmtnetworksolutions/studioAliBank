@@ -205,7 +205,7 @@ export function KycVerificationView({ allUsers }: { allUsers: any[] | null }) {
                   <p className="text-xs font-bold text-muted-foreground uppercase">{selectedKyc?.email}</p>
                 </div>
               </div>
-              <Badge className="bg-amber-500 text-white font-semibold text-[8px] h-6 px-3 uppercase">Verifikasi Diperlukan</Badge>
+              <Badge className="bg-[#F4B728] text-[#111111] font-semibold text-[8px] h-6 px-3 uppercase">Verifikasi Diperlukan</Badge>
             </header>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">

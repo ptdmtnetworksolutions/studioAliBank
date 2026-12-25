@@ -180,7 +180,7 @@ export default function SavingsPage() {
                     >
                       <div className={cn(
                         "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
-                        direction === 'to_savings' ? "bg-primary text-white" : "bg-primary/10 text-primary"
+                        direction === 'to_savings' ? "bg-[#111111] text-white" : "bg-primary/10 text-primary"
                       )}>
                         <ArrowUpRight className="w-5 h-5" />
                       </div>
@@ -222,7 +222,7 @@ export default function SavingsPage() {
                         </Tooltip>
                       </div>
                       <div className="relative">
-                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-primary/30">Rp</span>
+                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-[#666666]">Rp</span>
                         <Input 
                           type="number" 
                           placeholder="0"
@@ -266,7 +266,7 @@ export default function SavingsPage() {
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <Card className="bg-white border border-[#DFDAD0] text-[#111111] shadow-sm rounded-2xl p-8 text-white border-none shadow-2xl relative overflow-hidden">
+                <Card className="bg-white border border-[#DFDAD0] text-[#111111] shadow-sm rounded-2xl p-8 relative overflow-hidden">
                   <div className="absolute top-0 right-0 p-4 opacity-10">
                     <TrendingUp className="w-20 h-20" />
                   </div>
@@ -297,7 +297,7 @@ export default function SavingsPage() {
                     <h4 className="text-[10px] font-semibold uppercase tracking-widest text-accent">Security Policy</h4>
                   </div>
                   <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">
-                    Pemindahan dana antar portofolio internal AliBank diproses secara **instan (0 detik)** dan **tanpa biaya (0%)**. Gunakan portofolio tabungan untuk menjaga aset jangka panjang Anda.
+                    Pemindahan dana antar portofolio internal AliBank diproses secara <strong className="font-semibold text-[#111111]">instan (0 detik)</strong> dan <strong className="font-semibold text-[#111111]">tanpa biaya (0%)</strong>. Gunakan portofolio tabungan untuk menjaga aset jangka panjang Anda.
                   </p>
                 </Card>
               </div>
@@ -350,7 +350,7 @@ export default function SavingsPage() {
                       >
                         <div className={cn(
                           "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
-                          direction === 'to_savings' ? "bg-primary text-white" : "bg-primary/10 text-primary"
+                          direction === 'to_savings' ? "bg-[#111111] text-white" : "bg-primary/10 text-primary"
                         )}>
                           <ArrowUpRight className="w-5 h-5" />
                         </div>
@@ -369,7 +369,7 @@ export default function SavingsPage() {
                       >
                         <div className={cn(
                           "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
-                          direction === 'from_savings' ? "bg-primary text-white" : "bg-primary/10 text-primary"
+                          direction === 'from_savings' ? "bg-[#111111] text-white" : "bg-primary/10 text-primary"
                         )}>
                           <ArrowDownLeft className="w-5 h-5" />
                         </div>
@@ -392,7 +392,7 @@ export default function SavingsPage() {
                           </Tooltip>
                         </div>
                         <div className="relative">
-                          <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-primary/30">Rp</span>
+                          <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-[#666666]">Rp</span>
                           <Input 
                             type="number" 
                             placeholder="0"
@@ -468,7 +468,7 @@ export default function SavingsPage() {
                       <h4 className="text-[10px] font-semibold uppercase tracking-widest text-foreground">Kebijakan Keamanan</h4>
                     </div>
                     <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">
-                      Pemindahan dana antar portofolio internal AliBank diproses secara **instan (0 detik)** dan **tanpa biaya (0%)**. Gunakan portofolio tabungan untuk menjaga aset jangka panjang Anda.
+                      Pemindahan dana antar portofolio internal AliBank diproses secara <strong className="font-semibold text-[#111111]">instan (0 detik)</strong> dan <strong className="font-semibold text-[#111111]">tanpa biaya (0%)</strong>. Gunakan portofolio tabungan untuk menjaga aset jangka panjang Anda.
                   </p>
                   </Card>
                 </div>
