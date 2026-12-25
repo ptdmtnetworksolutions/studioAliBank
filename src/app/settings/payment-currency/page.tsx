@@ -37,20 +37,20 @@ export default function PaymentCurrencyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-10 relative flex flex-col font-body transition-colors duration-300">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground pb-10 relative flex flex-col font-body transition-colors duration-300">
       {/* Header */}
-      <header className="px-4 h-16 flex items-center sticky top-0 bg-background/80 backdrop-blur-md z-50 border-b border-border/50">
+      <header className="px-4 h-16 flex items-center sticky top-0 bg-white/95 backdrop-blur-md z-50 border-b border-[#DFDAD0]">
         <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors">
           <ArrowLeft className="w-6 h-6" />
         </button>
         <div className="flex-1 text-center pr-10">
-          <h1 className="text-sm font-black uppercase tracking-widest italic">Konfigurasi Fiat</h1>
+          <h1 className="text-sm font-serif font-bold tracking-widest">Konfigurasi Fiat</h1>
         </div>
       </header>
 
       <main className="flex-1 px-6 pt-6 relative">
         <div className="space-y-2 mb-8">
-          <h1 className="text-3xl font-black tracking-tight italic uppercase">Mata Uang</h1>
+          <h1 className="text-3xl font-serif font-bold tracking-tight">Mata Uang</h1>
           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-relaxed">
             Atur preferensi mata uang fiat default untuk seluruh transaksi eksternal AliBank.
           </p>
@@ -63,7 +63,7 @@ export default function PaymentCurrencyPage() {
             placeholder="Cari Mata Uang atau Negara..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="h-12 pl-12 bg-muted/50 border-none rounded-xl text-xs font-bold placeholder:text-muted-foreground/50 focus-visible:ring-2 focus-visible:ring-primary/20 shadow-none transition-all"
+            className="h-12 pl-12 bg-[#FAF9F6] border-none rounded-xl text-xs font-bold placeholder:text-muted-foreground/50 focus-visible:ring-2 focus-visible:ring-primary/20 shadow-none transition-all"
           />
         </div>
 
@@ -72,7 +72,7 @@ export default function PaymentCurrencyPage() {
           {filteredCurrencies.map((c) => (
             <div 
               key={c.code} 
-              className="flex items-center justify-between p-4 rounded-2xl cursor-pointer group active:bg-muted/50 hover:bg-muted/30 transition-all"
+              className="flex items-center justify-between p-4 rounded-2xl cursor-pointer group active:bg-[#FAF9F6] hover:bg-[#FAF9F6] transition-all"
               onClick={() => handleSelectCurrency(c)}
             >
               <div className="flex items-center gap-4">
@@ -83,8 +83,8 @@ export default function PaymentCurrencyPage() {
                   {c.symbol.length > 2 ? c.code[0] : c.symbol}
                 </div>
                 <div className="space-y-0.5">
-                  <h3 className="text-base font-black italic leading-none uppercase">{c.code}</h3>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase italic tracking-tight">{c.name}</p>
+                  <h3 className="text-base font-semibold leading-none uppercase">{c.code}</h3>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">{c.name}</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-muted-foreground/20 group-hover:text-primary transition-colors" />
@@ -97,7 +97,7 @@ export default function PaymentCurrencyPage() {
                 <Search className="w-8 h-8 text-muted-foreground" />
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-black uppercase italic">Data Tidak Ditemukan</p>
+                <p className="text-sm font-semibold uppercase">Data Tidak Ditemukan</p>
                 <p className="text-[10px] font-bold uppercase tracking-widest">Coba kata kunci lain.</p>
               </div>
             </div>
@@ -105,11 +105,11 @@ export default function PaymentCurrencyPage() {
         </div>
 
         {/* Alphabet Index */}
-        <div className="fixed right-2 top-1/2 -translate-y-1/2 flex flex-col items-center gap-0.5 z-40 bg-muted/20 backdrop-blur-md py-4 rounded-full border border-border/50">
+        <div className="fixed right-2 top-1/2 -translate-y-1/2 flex flex-col items-center gap-0.5 z-40 bg-muted/20 backdrop-blur-md py-4 rounded-full border border-[#DFDAD0]">
           {alphabet.map((letter) => (
             <button 
               key={letter} 
-              className="text-[9px] font-black text-muted-foreground hover:text-primary transition-colors w-5 h-4 flex items-center justify-center italic"
+              className="text-[9px] font-semibold text-muted-foreground hover:text-primary transition-colors w-5 h-4 flex items-center justify-center"
             >
               {letter}
             </button>

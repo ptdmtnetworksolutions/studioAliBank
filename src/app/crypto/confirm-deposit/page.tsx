@@ -150,77 +150,77 @@ function ConfirmDepositContent() {
 
   if (step === 'success') {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center animate-in zoom-in duration-500">
+      <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center p-6 text-center animate-in zoom-in duration-500">
         <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mb-6">
           <CheckCircle2 className="w-10 h-10 text-green-600" />
         </div>
-        <h2 className="text-2xl font-black italic uppercase mb-2">
+        <h2 className="text-2xl font-serif font-bold mb-2">
           {autoVerified ? "Saldo Berhasil Masuk!" : "Laporan Diterima"}
         </h2>
-        <p className="text-xs text-muted-foreground uppercase tracking-widest mb-8 italic">
+        <p className="text-xs text-muted-foreground uppercase tracking-widest mb-8">
           {autoVerified
             ? "Setoran Anda telah diverifikasi langsung dari Smart Contract Polygon Mainnet."
             : "Data Anda sedang divalidasi oleh Node Keamanan."}
         </p>
-        <Card className="w-full max-w-sm liquid-glass border-none rounded-[2rem] p-8 space-y-4 mb-8 shadow-2xl">
-          <p className="text-[10px] font-black text-muted-foreground uppercase">
+        <Card className="w-full max-w-sm liquid-glass border-none rounded-2xl p-8 space-y-4 mb-8 shadow-2xl">
+          <p className="text-[10px] font-semibold text-muted-foreground uppercase">
             {autoVerified ? "Terkonfirmasi On-Chain" : "Menunggu Konfirmasi Jaringan"}
           </p>
-          <p className="text-3xl font-black text-primary italic">{amount} {asset}</p>
+          <p className="text-3xl font-semibold text-primary">{amount} {asset}</p>
           <div className="pt-4 border-t border-primary/5">
-            <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+            <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed">
               {autoVerified
                 ? "Koin Anda telah masuk ke portofolio utama AliBank dan siap digunakan."
                 : "Proses verifikasi biasanya memakan waktu 5-30 menit tergantung kepadatan jaringan blockchain."}
             </p>
           </div>
         </Card>
-        <Button className="w-full max-w-sm h-14 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl" onClick={() => router.push('/')}>Dashboard</Button>
+        <Button className="w-full max-w-sm h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl" onClick={() => router.push('/')}>Dashboard</Button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-body transition-colors duration-300">
-      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-background z-50 border-b border-border/50">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground flex flex-col font-body transition-colors duration-300">
+      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-[#FAF9F6] z-50 border-b border-[#DFDAD0]">
         <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors"><ArrowLeft className="w-6 h-6" /></button>
-        <h1 className="text-sm font-black italic uppercase tracking-widest">Konfirmasi Setoran</h1>
+        <h1 className="text-sm font-serif font-bold tracking-widest">Konfirmasi Setoran</h1>
         <div className="w-10" />
       </header>
 
       <main className="flex-1 px-6 pt-8 space-y-8 overflow-y-auto no-scrollbar pb-20">
         <div className="space-y-2">
-          <h2 className="text-2xl font-black italic uppercase tracking-tighter">LAPOR PENGIRIMAN</h2>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase italic leading-relaxed">
+          <h2 className="text-2xl font-serif font-bold tracking-tight">LAPOR PENGIRIMAN</h2>
+          <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
             Beritahu sistem AliBank bahwa Anda telah mengirimkan aset agar saldo dapat segera diperbarui secara riil.
           </p>
         </div>
 
-        <Card className="liquid-glass border-none rounded-[2.5rem] p-8 space-y-6 shadow-2xl">
+        <Card className="liquid-glass border-none rounded-2xl p-8 space-y-6 shadow-2xl">
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Aset yang Dikirim</label>
-              <div className="h-12 px-4 rounded-xl bg-muted/50 flex items-center justify-between border border-border/50">
-                <span className="text-sm font-black italic text-foreground">{asset}</span>
-                <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black uppercase h-4">Verified Network</Badge>
+              <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Aset yang Dikirim</label>
+              <div className="h-12 px-4 rounded-xl bg-[#FAF9F6] flex items-center justify-between border border-[#DFDAD0]">
+                <span className="text-sm font-semibold text-foreground">{asset}</span>
+                <Badge className="bg-primary/10 text-primary border-none text-[7px] font-semibold uppercase h-4">Verified Network</Badge>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Transaction ID (TXID) / Hash</label>
+              <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Transaction ID (TXID) / Hash</label>
               <div className="relative">
                 <Hash className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
                 <Input 
                   placeholder="Tempel Hash Transaksi di sini..." 
                   value={txid}
                   onChange={(e) => setTxid(e.target.value)}
-                  className="h-14 pl-12 rounded-2xl bg-muted/50 border-none font-mono text-[10px] font-bold" 
+                  className="h-14 pl-12 rounded-2xl bg-[#FAF9F6] border-none font-mono text-[10px] font-bold" 
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Jumlah Persis ({asset})</label>
+              <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Jumlah Persis ({asset})</label>
               <div className="relative">
                 <Coins className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
                 <Input 
@@ -228,13 +228,13 @@ function ConfirmDepositContent() {
                   placeholder="0.00" 
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="h-14 pl-12 rounded-2xl bg-muted/50 border-none font-black italic text-lg" 
+                  className="h-14 pl-12 rounded-2xl bg-[#FAF9F6] border-none font-semibold text-lg" 
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Unggah Tangkapan Layar (Opsional)</label>
+              <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Unggah Tangkapan Layar (Opsional)</label>
               <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
               <div 
                 onClick={() => fileInputRef.current?.click()}
@@ -248,7 +248,7 @@ function ConfirmDepositContent() {
                 ) : (
                   <>
                     <Upload className="w-6 h-6 text-muted-foreground" />
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase italic">Pilih Bukti Transfer</p>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase">Pilih Bukti Transfer</p>
                   </>
                 )}
               </div>
@@ -257,7 +257,7 @@ function ConfirmDepositContent() {
 
           <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10 flex gap-3">
             <AlertCircle className="w-5 h-5 text-amber-500 shrink-0" />
-            <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+            <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed">
               Input TXID yang salah atau manipulasi bukti akan menyebabkan pembekuan akun oleh Node Keamanan AliBank.
             </p>
           </div>
@@ -265,7 +265,7 @@ function ConfirmDepositContent() {
           <Button 
             onClick={handleSubmit}
             disabled={isProcessing || !txid.trim() || !amount}
-            className="w-full h-16 gold-gradient text-white rounded-[2rem] font-black italic uppercase shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95"
+            className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95"
           >
             {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : (
               <>
@@ -281,7 +281,7 @@ function ConfirmDepositContent() {
 
 export default function ConfirmDepositPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin text-primary" /></div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]"><Loader2 className="animate-spin text-primary" /></div>}>
       <ConfirmDepositContent />
     </Suspense>
   );

@@ -493,7 +493,7 @@ export default function KycPage() {
 
   if (!mounted || loading || isUserDataLoading || !user) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6]">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
         <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground mt-4">Memuat data verifikasi...</span>
       </div>
@@ -699,7 +699,7 @@ export default function KycPage() {
         <Sidebar />
 
         <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
-          <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+          <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
             <div className="flex items-center gap-3">
               <h2 className="font-serif text-2xl font-bold text-[#111111] tracking-tight">Status Verifikasi KYC</h2>
               <span className="text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 bg-[#FAF9F6] border border-[#DFDAD0] text-[#666666] rounded-sm">
@@ -894,7 +894,7 @@ export default function KycPage() {
   // ==========================================
   if (isMobile) {
     return (
-      <div className="min-h-screen bg-background text-foreground pb-20 flex flex-col font-body">
+      <div className="min-h-screen bg-[#FAF9F6] text-foreground pb-20 flex flex-col font-body">
         {/* Hidden File Inputs */}
         <input 
           type="file" 
@@ -912,7 +912,7 @@ export default function KycPage() {
           onChange={(e) => handleFileChange(e, 'selfie')} 
         />
 
-        <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-background/90 backdrop-blur-md z-50 border-b border-border/50">
+        <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-[#FAF9F6]/90 backdrop-blur-md z-50 border-b border-[#DFDAD0]">
           <button 
             onClick={() => { 
               stopCamera(); 
@@ -927,8 +927,8 @@ export default function KycPage() {
             <ArrowLeft className="w-6 h-6" />
           </button>
           <div className="flex flex-col items-center">
-            <h1 className="text-sm font-black italic uppercase tracking-widest">Verifikasi Identitas KYC</h1>
-            <Badge className="bg-primary/10 text-primary border-none text-[7px] font-black h-4 px-1.5 uppercase mt-0.5">WNI Verified Node</Badge>
+            <h1 className="text-sm font-serif font-bold tracking-widest">Verifikasi Identitas KYC</h1>
+            <Badge className="bg-primary/10 text-primary border-none text-[7px] font-semibold h-4 px-1.5 uppercase mt-0.5">WNI Verified Node</Badge>
           </div>
           <div className="w-10" />
         </header>
@@ -953,7 +953,7 @@ export default function KycPage() {
                   )}>
                     {step > s.num ? <Check className="w-4 h-4" /> : s.num}
                   </div>
-                  <span className="text-[9px] font-black uppercase text-muted-foreground">{s.label}</span>
+                  <span className="text-[9px] font-semibold uppercase text-muted-foreground">{s.label}</span>
                 </div>
               ))}
             </div>
@@ -963,19 +963,19 @@ export default function KycPage() {
           {step === 1 && (
             <div className="space-y-6 animate-in fade-in duration-400">
               <div className="text-center space-y-1.5">
-                <h2 className="text-2xl font-black italic uppercase tracking-tight">Foto KTP Asli</h2>
+                <h2 className="text-2xl font-serif font-bold tracking-tight">Foto KTP Asli</h2>
                 <p className="text-xs font-bold text-muted-foreground uppercase leading-relaxed">
                   Posisikan fisik e-KTP Anda di tempat terang dan tidak terpotong.
                 </p>
               </div>
 
               {/* Camera / Image Container */}
-              <div className="relative aspect-[1.6/1] rounded-[2rem] border-2 border-dashed border-primary/30 bg-muted/60 overflow-hidden flex items-center justify-center shadow-lg">
+              <div className="relative aspect-[1.6/1] rounded-2xl border-2 border-dashed border-primary/30 bg-muted/60 overflow-hidden flex items-center justify-center shadow-lg">
                 {isCameraActive && cameraMode === 'idCard' ? (
                   <>
                     <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
                     <div className="absolute inset-6 border-2 border-primary rounded-xl border-dashed animate-pulse pointer-events-none" />
-                    <div className="absolute top-3 left-4 bg-black/60 px-2.5 py-1 rounded-full text-[9px] font-black uppercase text-white flex items-center gap-1.5">
+                    <div className="absolute top-3 left-4 bg-black/60 px-2.5 py-1 rounded-full text-[9px] font-semibold uppercase text-white flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
                       Kamera KTP Aktif
                     </div>
@@ -998,7 +998,7 @@ export default function KycPage() {
                     {isOcrLoading && (
                       <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-3 text-white p-4 text-center">
                         <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-primary animate-pulse">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-primary animate-pulse">
                           AI Node Membaca Data KTP...
                         </span>
                       </div>
@@ -1006,7 +1006,7 @@ export default function KycPage() {
                     <div className="absolute top-3 right-3 flex gap-2">
                       <button 
                         onClick={() => ktpFileInputRef.current?.click()} 
-                        className="px-3 py-1.5 rounded-xl bg-black/70 text-white text-[10px] font-black uppercase flex items-center gap-1.5 hover:bg-black backdrop-blur-sm"
+                        className="px-3 py-1.5 rounded-xl bg-black/70 text-white text-[10px] font-semibold uppercase flex items-center gap-1.5 hover:bg-black backdrop-blur-sm"
                       >
                         <Upload className="w-3.5 h-3.5" /> Ganti Foto
                       </button>
@@ -1024,14 +1024,14 @@ export default function KycPage() {
                       <CreditCard className="w-7 h-7" />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-xs font-black uppercase tracking-wide">Pilih Metode Pengambilan KTP</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide">Pilih Metode Pengambilan KTP</p>
                       <p className="text-[10px] text-muted-foreground">Kamera langsung atau unggah foto dari memori perangkat</p>
                     </div>
                     <div className="flex flex-wrap gap-3 justify-center w-full max-w-xs">
                       <Button 
                         type="button" 
                         onClick={() => startCamera('idCard')} 
-                        className="flex-1 h-12 rounded-xl bg-primary text-black font-black uppercase text-[10px] italic shadow-md"
+                        className="flex-1 h-12 rounded-xl bg-primary text-black font-semibold uppercase text-[10px] shadow-md"
                       >
                         <Camera className="w-4 h-4 mr-1.5" /> BUKA KAMERA
                       </Button>
@@ -1039,7 +1039,7 @@ export default function KycPage() {
                         type="button" 
                         onClick={() => ktpFileInputRef.current?.click()} 
                         variant="outline" 
-                        className="flex-1 h-12 rounded-xl border-border font-black uppercase text-[10px] italic hover:bg-muted"
+                        className="flex-1 h-12 rounded-xl border-[#DFDAD0] font-semibold uppercase text-[10px] hover:bg-muted"
                       >
                         <Upload className="w-4 h-4 mr-1.5" /> UNGGAH FOTO
                       </Button>
@@ -1060,22 +1060,22 @@ export default function KycPage() {
 
               {/* Editable Form Card (MOBILE) */}
               {previews.idCard && !isCameraActive && (
-                <Card className="p-6 rounded-[2rem] bg-card border border-border/60 space-y-5 shadow-lg animate-in slide-in-from-top-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-border/40">
+                <Card className="p-6 rounded-2xl bg-white border border-[#DFDAD0]/60 space-y-5 shadow-lg animate-in slide-in-from-top-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#DFDAD0]">
                     <div className="flex items-center gap-2">
-                      <Badge className="bg-primary/20 text-primary font-black text-[9px] uppercase px-2 h-5">
+                      <Badge className="bg-primary/20 text-primary font-semibold text-[9px] uppercase px-2 h-5">
                         Data e-KTP
                       </Badge>
-                      <span className="text-[10px] font-bold text-muted-foreground italic">Silakan periksa & koreksi</span>
+                      <span className="text-[10px] font-bold text-muted-foreground">Silakan periksa & koreksi</span>
                     </div>
                     {isOcrLoading ? (
                       <div className="flex items-center gap-1.5 text-primary text-[10px] font-bold">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" /> Membaca...
                       </div>
                     ) : isDuplicate ? (
-                      <Badge className="bg-rose-500 text-white font-black text-[8px] uppercase">Duplikat</Badge>
+                      <Badge className="bg-rose-500 text-white font-semibold text-[8px] uppercase">Duplikat</Badge>
                     ) : (
-                      <Badge className="bg-green-500/10 text-green-600 font-black text-[8px] uppercase flex items-center gap-1">
+                      <Badge className="bg-green-500/10 text-green-600 font-semibold text-[8px] uppercase flex items-center gap-1">
                         <Check className="w-3 h-3" /> Siap
                       </Badge>
                     )}
@@ -1085,9 +1085,9 @@ export default function KycPage() {
                     <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex gap-3">
                       <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                       <div className="space-y-0.5">
-                        <p className="text-[10px] font-black text-rose-600 uppercase">NIK SUDAH TERDAFTAR</p>
+                        <p className="text-[10px] font-semibold text-rose-600 uppercase">NIK SUDAH TERDAFTAR</p>
                         <p className="text-[10px] font-bold text-muted-foreground leading-relaxed">
-                          NIK ini telah diverifikasi oleh akun: <span className="text-rose-600 font-black">{linkedEmail}</span>. Silakan gunakan NIK Anda sendiri.
+                          NIK ini telah diverifikasi oleh akun: <span className="text-rose-600 font-semibold">{linkedEmail}</span>. Silakan gunakan NIK Anda sendiri.
                         </p>
                       </div>
                     </div>
@@ -1095,7 +1095,7 @@ export default function KycPage() {
 
                   <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black uppercase text-muted-foreground ml-1 flex items-center justify-between">
+                      <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1 flex items-center justify-between">
                         <span>NIK (16 Digit) *</span>
                         <span className="font-mono text-[9px]">{kycForm.nik.length}/16</span>
                       </label>
@@ -1111,84 +1111,84 @@ export default function KycPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Nama Lengkap Sesuai KTP *</label>
+                      <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Nama Lengkap Sesuai KTP *</label>
                       <Input 
                         value={kycForm.nama} 
                         onChange={(e) => setKycData({ ...kycForm, nama: e.target.value.toUpperCase() })} 
                         placeholder="Nama lengkap sesuai KTP" 
-                        className="h-12 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                        className="h-12 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Tempat/Tgl Lahir</label>
+                        <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Tempat/Tgl Lahir</label>
                         <Input 
                           value={kycForm.tempatTglLahir} 
                           onChange={(e) => setKycData({ ...kycForm, tempatTglLahir: e.target.value.toUpperCase() })} 
                           placeholder="KOTA, DD-MM-YYYY" 
-                          className="h-11 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                          className="h-11 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Jenis Kelamin</label>
+                        <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Jenis Kelamin</label>
                         <Input 
                           value={kycForm.jenisKelamin} 
                           onChange={(e) => setKycData({ ...kycForm, jenisKelamin: e.target.value.toUpperCase() })} 
                           placeholder="LAKI-LAKI / PEREMPUAN" 
-                          className="h-11 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                          className="h-11 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Alamat KTP</label>
+                      <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Alamat KTP</label>
                       <Input 
                         value={kycForm.alamat} 
                         onChange={(e) => setKycData({ ...kycForm, alamat: e.target.value.toUpperCase() })} 
                         placeholder="Jalan / Gang / No. Rumah" 
-                        className="h-11 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                        className="h-11 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">RT / RW</label>
+                        <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">RT / RW</label>
                         <Input 
                           value={kycForm.rtRw} 
                           onChange={(e) => setKycData({ ...kycForm, rtRw: e.target.value })} 
                           placeholder="001/002" 
-                          className="h-11 rounded-xl bg-muted/40 font-mono font-bold text-xs" 
+                          className="h-11 rounded-xl bg-[#FAF9F6] font-mono font-bold text-xs" 
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Kecamatan</label>
+                        <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Kecamatan</label>
                         <Input 
                           value={kycForm.kecamatan} 
                           onChange={(e) => setKycData({ ...kycForm, kecamatan: e.target.value.toUpperCase() })} 
                           placeholder="Kecamatan" 
-                          className="h-11 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                          className="h-11 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Agama</label>
+                        <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Agama</label>
                         <Input 
                           value={kycForm.agama} 
                           onChange={(e) => setKycData({ ...kycForm, agama: e.target.value.toUpperCase() })} 
                           placeholder="ISLAM / KRISTEN / DLL" 
-                          className="h-11 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                          className="h-11 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Pekerjaan</label>
+                        <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Pekerjaan</label>
                         <Input 
                           value={kycForm.pekerjaan} 
                           onChange={(e) => setKycData({ ...kycForm, pekerjaan: e.target.value.toUpperCase() })} 
                           placeholder="KARYAWAN / WIRASWASTA" 
-                          className="h-11 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                          className="h-11 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                         />
                       </div>
                     </div>
@@ -1203,7 +1203,7 @@ export default function KycPage() {
                         setPreviews(p => ({ ...p, idCard: "" }));
                         setOcrFailedNotice(false);
                       }} 
-                      className="flex-1 h-12 rounded-xl border-border font-black text-xs uppercase"
+                      className="flex-1 h-12 rounded-xl border-[#DFDAD0] font-semibold text-xs uppercase"
                     >
                       FOTO ULANG
                     </Button>
@@ -1211,7 +1211,7 @@ export default function KycPage() {
                       type="button"
                       disabled={isDuplicate || !kycForm.nik || kycForm.nik.length < 10 || !kycForm.nama || isOcrLoading} 
                       onClick={() => setStep(2)} 
-                      className="flex-[2] h-12 gold-gradient text-white rounded-xl font-black uppercase italic shadow-lg"
+                      className="flex-[2] h-12 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase shadow-lg"
                     >
                       LANJUTKAN <ChevronRight className="w-4 h-4 ml-1.5" />
                     </Button>
@@ -1225,48 +1225,48 @@ export default function KycPage() {
           {step === 2 && (
             <div className="space-y-6 animate-in fade-in duration-400">
               <div className="text-center space-y-1.5">
-                <h2 className="text-2xl font-black italic uppercase tracking-tight">Data Korespondensi</h2>
+                <h2 className="text-2xl font-serif font-bold tracking-tight">Data Korespondensi</h2>
                 <p className="text-xs font-bold text-muted-foreground uppercase leading-relaxed">
                   Informasi domisili dan nomor WhatsApp aktif untuk notifikasi perbankan.
                 </p>
               </div>
 
-              <Card className="p-6 rounded-[2rem] bg-card border border-border/60 space-y-4 shadow-lg">
+              <Card className="p-6 rounded-2xl bg-white border border-[#DFDAD0]/60 space-y-4 shadow-lg">
                 <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Provinsi Domisili Saat Ini *</label>
+                  <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Provinsi Domisili Saat Ini *</label>
                   <div className="relative">
                     <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
                       value={kycForm.province} 
                       onChange={(e) => setKycData({...kycForm, province: e.target.value.toUpperCase()})} 
                       placeholder="CONTOH: DKI JAKARTA / JAWA BARAT" 
-                      className="h-12 pl-10 rounded-xl bg-muted/40 font-bold uppercase text-xs" 
+                      className="h-12 pl-10 rounded-xl bg-[#FAF9F6] font-bold uppercase text-xs" 
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Kode Pos *</label>
+                  <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Kode Pos *</label>
                   <div className="relative">
                     <Hash className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input 
                       value={kycForm.postalCode} 
                       onChange={(e) => setKycData({...kycForm, postalCode: e.target.value.replace(/\D/g, '').slice(0, 5)})} 
                       placeholder="5 Digit Kode Pos (misal: 12340)" 
-                      className="h-12 pl-10 rounded-xl bg-muted/40 font-mono font-bold text-xs" 
+                      className="h-12 pl-10 rounded-xl bg-[#FAF9F6] font-mono font-bold text-xs" 
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[9px] font-black uppercase text-muted-foreground ml-1">Nomor WhatsApp Aktif *</label>
+                  <label className="text-[9px] font-semibold uppercase text-muted-foreground ml-1">Nomor WhatsApp Aktif *</label>
                   <div className="relative">
                     <Smartphone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                     <Input 
                       value={kycForm.whatsapp} 
                       onChange={(e) => setKycData({...kycForm, whatsapp: e.target.value.replace(/[^\d+]/g, '')})} 
                       placeholder="08xxxxxxxxxx" 
-                      className="h-12 pl-10 rounded-xl bg-muted/40 font-mono font-bold text-xs" 
+                      className="h-12 pl-10 rounded-xl bg-[#FAF9F6] font-mono font-bold text-xs" 
                     />
                   </div>
                   <p className="text-[9px] text-muted-foreground ml-1">Digunakan untuk konfirmasi verifikasi dan keamanan transaksi tingkat tinggi.</p>
@@ -1278,7 +1278,7 @@ export default function KycPage() {
                   type="button" 
                   variant="outline" 
                   onClick={() => setStep(1)} 
-                  className="flex-1 h-14 rounded-2xl font-black italic uppercase border-border text-xs"
+                  className="flex-1 h-14 rounded-2xl font-semibold uppercase border-[#DFDAD0] text-xs"
                 >
                   KEMBALI
                 </Button>
@@ -1286,7 +1286,7 @@ export default function KycPage() {
                   type="button"
                   disabled={!kycForm.province || !kycForm.postalCode || !kycForm.whatsapp} 
                   onClick={() => setStep(3)} 
-                  className="flex-[2] h-14 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl text-xs"
+                  className="flex-[2] h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl text-xs"
                 >
                   LANJUTKAN KE SELFIE <ChevronRight className="w-4 h-4 ml-1.5" />
                 </Button>
@@ -1298,19 +1298,19 @@ export default function KycPage() {
           {step === 3 && (
             <div className="space-y-6 animate-in fade-in duration-400">
               <div className="text-center space-y-1.5">
-                <h2 className="text-2xl font-black italic uppercase tracking-tight">Selfie Biometrik</h2>
+                <h2 className="text-2xl font-serif font-bold tracking-tight">Selfie Biometrik</h2>
                 <p className="text-xs font-bold text-muted-foreground uppercase leading-relaxed">
                   Pegang fisik KTP Anda di samping wajah untuk verifikasi kesesuaian identitas.
                 </p>
               </div>
 
               {/* Selfie Camera / Image Box */}
-              <div className="relative aspect-square max-w-[320px] mx-auto rounded-[2.5rem] border-2 border-dashed border-primary/30 bg-muted/60 overflow-hidden flex items-center justify-center shadow-2xl">
+              <div className="relative aspect-square max-w-[320px] mx-auto rounded-2xl border-2 border-dashed border-primary/30 bg-muted/60 overflow-hidden flex items-center justify-center shadow-2xl">
                 {isCameraActive && cameraMode === 'selfie' ? (
                   <>
                     <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 border-[30px] border-black/30 pointer-events-none rounded-[2.5rem]" />
-                    <div className="absolute top-3 bg-black/60 px-3 py-1 rounded-full text-[9px] font-black uppercase text-white flex items-center gap-1.5">
+                    <div className="absolute inset-0 border-[30px] border-black/30 pointer-events-none rounded-2xl" />
+                    <div className="absolute top-3 bg-black/60 px-3 py-1 rounded-full text-[9px] font-semibold uppercase text-white flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
                       Kamera Depan Aktif
                     </div>
@@ -1333,7 +1333,7 @@ export default function KycPage() {
                     <div className="absolute top-3 right-3 flex gap-2">
                       <button 
                         onClick={() => selfieFileInputRef.current?.click()} 
-                        className="px-3 py-1.5 rounded-xl bg-black/70 text-white text-[10px] font-black uppercase flex items-center gap-1.5 hover:bg-black backdrop-blur-sm"
+                        className="px-3 py-1.5 rounded-xl bg-black/70 text-white text-[10px] font-semibold uppercase flex items-center gap-1.5 hover:bg-black backdrop-blur-sm"
                       >
                         <Upload className="w-3.5 h-3.5" /> Ganti Foto
                       </button>
@@ -1351,14 +1351,14 @@ export default function KycPage() {
                       <User className="w-8 h-8" />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-xs font-black uppercase tracking-wide">Pilih Metode Foto Selfie</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide">Pilih Metode Foto Selfie</p>
                       <p className="text-[10px] text-muted-foreground">Kamera depan atau upload foto bersama KTP</p>
                     </div>
                     <div className="flex flex-col gap-2.5 w-full max-w-[220px]">
                       <Button 
                         type="button" 
                         onClick={() => startCamera('selfie')} 
-                        className="h-11 rounded-xl bg-primary text-black font-black uppercase text-[10px] italic shadow-md"
+                        className="h-11 rounded-xl bg-primary text-black font-semibold uppercase text-[10px] shadow-md"
                       >
                         <Camera className="w-4 h-4 mr-1.5" /> BUKA KAMERA DEPAN
                       </Button>
@@ -1366,7 +1366,7 @@ export default function KycPage() {
                         type="button" 
                         onClick={() => selfieFileInputRef.current?.click()} 
                         variant="outline" 
-                        className="h-11 rounded-xl border-border font-black uppercase text-[10px] italic hover:bg-muted"
+                        className="h-11 rounded-xl border-[#DFDAD0] font-semibold uppercase text-[10px] hover:bg-muted"
                       >
                         <Upload className="w-4 h-4 mr-1.5" /> UNGGAH DARI GALERI
                       </Button>
@@ -1376,7 +1376,7 @@ export default function KycPage() {
               </div>
 
               {/* Checklist summary */}
-              <Card className="p-4 rounded-2xl bg-card border-border/50 space-y-2">
+              <Card className="p-4 rounded-2xl bg-white border-[#DFDAD0]/50 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
@@ -1415,7 +1415,7 @@ export default function KycPage() {
                   type="button" 
                   variant="outline" 
                   onClick={() => { stopCamera(); setStep(2); }} 
-                  className="flex-1 h-14 rounded-2xl font-black italic uppercase border-border text-xs"
+                  className="flex-1 h-14 rounded-2xl font-semibold uppercase border-[#DFDAD0] text-xs"
                 >
                   KEMBALI
                 </Button>
@@ -1423,7 +1423,7 @@ export default function KycPage() {
                   type="button"
                   disabled={!selfieFile || isProcessing} 
                   onClick={handleSubmitKyc} 
-                  className="flex-[2] h-14 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl text-xs"
+                  className="flex-[2] h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl text-xs"
                 >
                   {isProcessing ? (
                     <span className="flex items-center justify-center gap-2">
@@ -1440,14 +1440,14 @@ export default function KycPage() {
           {/* STEP 4: SUCCESS CONFIRMATION (MOBILE) */}
           {step === 4 && (
             <div className="min-h-[55vh] flex flex-col items-center justify-center space-y-6 text-center animate-in zoom-in-95">
-              <div className="w-20 h-20 rounded-[2rem] bg-green-500/10 border border-green-500/30 flex items-center justify-center relative shadow-lg">
+              <div className="w-20 h-20 rounded-2xl bg-green-500/10 border border-green-500/30 flex items-center justify-center relative shadow-lg">
                 <CheckCircle2 className="w-10 h-10 text-green-500" />
               </div>
               <div className="space-y-2 px-2">
-                <Badge className="bg-amber-500 text-white font-black text-[9px] uppercase px-3 py-1">
+                <Badge className="bg-amber-500 text-white font-semibold text-[9px] uppercase px-3 py-1">
                   STATUS: SEDANG DITINJAU
                 </Badge>
-                <h2 className="text-2xl font-black italic uppercase tracking-tight">Pengajuan KYC Terkirim!</h2>
+                <h2 className="text-2xl font-serif font-bold tracking-tight">Pengajuan KYC Terkirim!</h2>
                 <p className="text-xs text-muted-foreground leading-relaxed max-w-sm mx-auto">
                   Dokumen identitas e-KTP dan selfie Anda telah berhasil dienkripsi dan masuk ke antrean verifikasi kepatuhan AliBank V3. Tim verifikator kami akan meninjau pengajuan ini dalam 1x24 jam.
                 </p>
@@ -1455,14 +1455,14 @@ export default function KycPage() {
               <div className="flex flex-col gap-3 w-full max-w-xs pt-4">
                 <Button 
                   onClick={() => router.push('/')} 
-                  className="h-14 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl text-xs"
+                  className="h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl text-xs"
                 >
                   KEMBALI KE DASHBOARD
                 </Button>
                 <Button 
                   onClick={() => { setViewMode('status'); setStep(1); }} 
                   variant="outline" 
-                  className="h-12 rounded-2xl border-border font-black uppercase text-xs"
+                  className="h-12 rounded-2xl border-[#DFDAD0] font-semibold uppercase text-xs"
                 >
                   LIHAT STATUS PENGAJUAN
                 </Button>
@@ -1503,7 +1503,7 @@ export default function KycPage() {
       {/* MAIN CONTAINER */}
       <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
         {/* HEADER */}
-        <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+        <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
           <div className="flex items-center gap-3">
             <h2 className="font-serif text-2xl font-bold text-[#111111] tracking-tight">Verifikasi Identitas KYC</h2>
             <span className="text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 bg-[#FAF9F6] border border-[#DFDAD0] text-[#666666] rounded-sm">

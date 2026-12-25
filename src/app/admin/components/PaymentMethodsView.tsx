@@ -228,7 +228,7 @@ export function PaymentMethodsView() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-black italic uppercase tracking-tight">
+          <h2 className="text-2xl font-serif font-bold tracking-tight">
             Metode Pembayaran
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
@@ -254,23 +254,23 @@ export function PaymentMethodsView() {
 
       {/* Summary Card */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-5 bg-card border border-border rounded-2xl">
-          <p className="text-xs font-black uppercase text-muted-foreground tracking-widest mb-2">
+        <Card className="p-5 bg-white border border-[#DFDAD0] rounded-2xl">
+          <p className="text-xs font-semibold uppercase text-muted-foreground tracking-widest mb-2">
             Total Metode
           </p>
-          <p className="text-3xl font-black">{totalCount}</p>
+          <p className="text-3xl font-semibold">{totalCount}</p>
         </Card>
-        <Card className="p-5 bg-card border border-border rounded-2xl">
-          <p className="text-xs font-black uppercase text-muted-foreground tracking-widest mb-2">
+        <Card className="p-5 bg-white border border-[#DFDAD0] rounded-2xl">
+          <p className="text-xs font-semibold uppercase text-muted-foreground tracking-widest mb-2">
             Aktif
           </p>
-          <p className="text-3xl font-black text-emerald-400">{enabledCount}</p>
+          <p className="text-3xl font-semibold text-emerald-400">{enabledCount}</p>
         </Card>
-        <Card className="p-5 bg-card border border-border rounded-2xl">
-          <p className="text-xs font-black uppercase text-muted-foreground tracking-widest mb-2">
+        <Card className="p-5 bg-white border border-[#DFDAD0] rounded-2xl">
+          <p className="text-xs font-semibold uppercase text-muted-foreground tracking-widest mb-2">
             Nonaktif
           </p>
-          <p className="text-3xl font-black text-rose-400">
+          <p className="text-3xl font-semibold text-rose-400">
             {totalCount - enabledCount}
           </p>
         </Card>
@@ -281,7 +281,7 @@ export function PaymentMethodsView() {
         <Card className="p-5 bg-rose-500/10 border border-rose-500/30 rounded-2xl flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-rose-400 mt-0.5 shrink-0" />
           <div>
-            <p className="text-sm font-black text-rose-400">Semua Metode Dinonaktifkan!</p>
+            <p className="text-sm font-semibold text-rose-400">Semua Metode Dinonaktifkan!</p>
             <p className="text-xs text-muted-foreground mt-1">
               Pengguna tidak dapat melakukan pembelian kripto saat ini. Aktifkan minimal satu metode pembayaran.
             </p>
@@ -336,7 +336,7 @@ export function PaymentMethodsView() {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-black">{method.name}</p>
+                      <p className="text-sm font-semibold">{method.name}</p>
                       <Badge
                         className={cn(
                           "text-[9px] font-black uppercase px-2 py-0.5 rounded-full border-0",
@@ -385,7 +385,7 @@ export function PaymentMethodsView() {
 
                 {/* Disabled notice */}
                 {!isEnabled && (
-                  <div className="mt-3 pt-3 border-t border-border/50 flex items-center gap-2">
+                  <div className="mt-3 pt-3 border-t border-[#DFDAD0] flex items-center gap-2">
                     <ShieldCheck className="w-3.5 h-3.5 text-muted-foreground/60" />
                     <p className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-widest">
                       Metode ini disembunyikan dari halaman pembelian
@@ -399,7 +399,7 @@ export function PaymentMethodsView() {
       )}
 
       {/* Footer info */}
-      <Card className="p-4 bg-muted/30 border border-border/50 rounded-2xl">
+      <Card className="p-4 bg-[#FAF9F6] border border-[#DFDAD0] rounded-2xl">
         <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest text-center">
           Terakhir diperbarui oleh: {storedConfig?.updatedBy || "—"} ·{" "}
           {storedConfig?.updatedAt

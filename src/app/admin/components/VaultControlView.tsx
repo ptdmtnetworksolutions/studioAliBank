@@ -182,7 +182,7 @@ export function VaultControlView({ auditLogs }: any) {
     <div className="animate-in slide-in-from-bottom-10 duration-700 space-y-10">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h2 className="text-3xl font-black italic uppercase tracking-tighter">Manajemen Brankas</h2>
+          <h2 className="text-3xl font-serif font-bold tracking-tight">Manajemen Brankas</h2>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Pusat Kliring Node & Brankas ETH Mainnet AliBank</p>
         </div>
         <div className="flex gap-2">
@@ -199,13 +199,13 @@ export function VaultControlView({ auditLogs }: any) {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <Card className="lg:col-span-4 border-none bg-[#1A1D1F] rounded-[3rem] p-10 text-white space-y-10 shadow-2xl relative overflow-hidden">
+        <Card className="lg:col-span-4 border-none bg-[#1A1D1F] rounded-2xl p-10 text-white space-y-10 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 p-8 opacity-5"><Wallet className="w-48 h-48" /></div>
           
           <div className="space-y-6 relative z-10">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-2">Total Likuiditas Terkelola</p>
-              <h3 className="text-5xl font-black italic tracking-tighter text-blue-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/40 mb-2">Total Likuiditas Terkelola</p>
+              <h3 className="text-5xl font-semibold tracking-tight text-blue-400">
                 {parseFloat(onChainEth).toFixed(6)} <span className="text-xl text-white/30">ETH</span>
               </h3>
               <p className="text-[10px] font-bold text-white/20 mt-2">≈ Rp {Math.round(parseFloat(onChainEth) * ethUsd * idrPerUsd).toLocaleString('id-ID')} (Nilai Kontrak @ ${ethUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })})</p>
@@ -213,7 +213,7 @@ export function VaultControlView({ auditLogs }: any) {
 
             <div className="space-y-4">
               <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                <p className="text-[8px] font-black uppercase text-white/40 mb-1 flex items-center gap-2">
+                <p className="text-[8px] font-semibold uppercase text-white/40 mb-1 flex items-center gap-2">
                   <ServerCog className="w-3 h-3" /> Alamat Kontrak
                 </p>
                 <div className="flex items-center justify-between">
@@ -223,36 +223,36 @@ export function VaultControlView({ auditLogs }: any) {
               </div>
               <div className="flex items-center gap-3 text-green-500 bg-green-500/5 p-3 rounded-xl border border-green-500/10">
                 <ShieldCheck className="w-5 h-5 animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Terverifikasi Tanda Tangan Pemilik</span>
+                <span className="text-[10px] font-semibold uppercase tracking-widest">Terverifikasi Tanda Tangan Pemilik</span>
               </div>
             </div>
           </div>
         </Card>
 
-        <Card className="lg:col-span-8 border-none bg-card rounded-[3rem] p-10 space-y-8 shadow-sm border border-border/50">
+        <Card className="lg:col-span-8 border-none bg-card rounded-2xl p-10 space-y-8 shadow-sm border border-[#DFDAD0]">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl gold-gradient flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-lg">
               <ArrowUpFromLine className="w-6 h-6 text-white" />
             </div>
-            <h4 className="text-xl font-black italic uppercase tracking-tight">Terminal Penarikan</h4>
+            <h4 className="text-xl font-semibold uppercase tracking-tight">Terminal Penarikan</h4>
           </div>
           
           <div className="grid grid-cols-1 gap-6">
             {nodeError && (
               <div className="p-4 rounded-xl bg-rose-600/10 border border-rose-600/20 flex gap-3 animate-in shake-in">
                 <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
-                <p className="text-[10px] font-black text-rose-600 uppercase italic leading-relaxed">
+                <p className="text-[10px] font-semibold text-rose-600 uppercase leading-relaxed">
                   {nodeError}
                 </p>
               </div>
             )}
 
-            <div className="p-6 rounded-[2rem] bg-rose-500/5 border border-rose-500/10 space-y-4">
+            <div className="p-6 rounded-2xl bg-rose-500/5 border border-rose-500/10 space-y-4">
               <div className="flex gap-4">
                 <AlertTriangle className="w-6 h-6 text-rose-500 shrink-0" />
                 <div className="space-y-1">
-                  <p className="text-[10px] font-black text-rose-600 uppercase italic">Persyaratan Saldo GAS</p>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+                  <p className="text-[10px] font-semibold text-rose-600 uppercase">Persyaratan Saldo GAS</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
                     Dompet MetaMask Anda WAJIB memiliki minimal 0.005 ETH untuk membayar biaya GAS Mainnet. Tanpa saldo Gas, transaksi akan gagal dengan pesan "insufficient funds".
                   </p>
                 </div>
@@ -260,7 +260,7 @@ export function VaultControlView({ auditLogs }: any) {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted-foreground ml-2">Alamat Dompet Penerima (Eksternal)</label>
+              <label className="text-[10px] font-semibold uppercase text-muted-foreground ml-2">Alamat Dompet Penerima (Eksternal)</label>
               <div className="relative">
                 <Wallet className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                 <Input 
@@ -268,13 +268,13 @@ export function VaultControlView({ auditLogs }: any) {
                   placeholder="Contoh: 0x... atau alamat MetaMask/TrustWallet Anda" 
                   value={recipient} 
                   onChange={(e) => setRecipient(e.target.value)}
-                  className="h-14 pl-12 bg-muted/50 border-none rounded-2xl font-bold text-xs focus:ring-2 focus:ring-primary/20" 
+                  className="h-14 pl-12 bg-[#FAF9F6] border-none rounded-2xl font-bold text-xs focus:ring-2 focus:ring-primary/20" 
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted-foreground ml-2">Jumlah untuk Ditarik (ETH)</label>
+              <label className="text-[10px] font-semibold uppercase text-muted-foreground ml-2">Jumlah untuk Ditarik (ETH)</label>
               <div className="relative">
                 <Zap className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                 <Input 
@@ -282,7 +282,7 @@ export function VaultControlView({ auditLogs }: any) {
                   placeholder="0.00" 
                   value={amount} 
                   onChange={(e) => setAmount(e.target.value)}
-                  className="h-14 pl-12 bg-muted/50 border-none rounded-2xl font-black italic text-lg focus:ring-2 focus:ring-primary/20" 
+                  className="h-14 pl-12 bg-[#FAF9F6] border-none rounded-2xl font-semibold text-lg focus:ring-2 focus:ring-primary/20" 
                 />
               </div>
             </div>
@@ -291,7 +291,7 @@ export function VaultControlView({ auditLogs }: any) {
           <Button 
             onClick={handleWithdraw} 
             disabled={isExecuting || !amount || !!nodeError}
-            className="w-full h-16 gold-gradient text-white rounded-2xl font-black italic uppercase tracking-widest shadow-xl border-none hover:scale-[1.01] transition-all"
+            className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase tracking-widest shadow-xl border-none hover:scale-[1.01] transition-all"
           >
             {isExecuting ? <Loader2 className="animate-spin" /> : (
               <span className="flex items-center gap-3">
@@ -303,26 +303,26 @@ export function VaultControlView({ auditLogs }: any) {
       </div>
 
       {/* PENGALIHAN KEPEMILIKAN SMART CONTRACT */}
-      <Card className="border-none bg-card rounded-[3rem] p-10 space-y-6 shadow-sm border border-border/50">
+      <Card className="border-none bg-card rounded-2xl p-10 space-y-6 shadow-sm border border-[#DFDAD0]">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 shadow-lg">
             <Lock className="w-6 h-6" />
           </div>
           <div>
-            <h4 className="text-xl font-black italic uppercase tracking-tight">Pengalihan Kepemilikan Brankas ETH</h4>
+            <h4 className="text-xl font-semibold uppercase tracking-tight">Pengalihan Kepemilikan Brankas ETH</h4>
             <p className="text-[10px] font-bold text-muted-foreground uppercase mt-0.5">Pengalihan hak akses Owner tertinggi di Ethereum Mainnet</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4 space-y-4">
-            <div className="p-5 rounded-2xl bg-muted/40 border border-border space-y-2">
-              <span className="text-[8px] font-black uppercase text-muted-foreground tracking-wider block">Alamat Owner Saat Ini</span>
+            <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] space-y-2">
+              <span className="text-[8px] font-semibold uppercase text-muted-foreground tracking-wider block">Alamat Owner Saat Ini</span>
               <p className="text-[10px] font-mono font-bold break-all opacity-80">{contractOwner || "Memuat..."}</p>
             </div>
             <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10 flex gap-3">
               <Info className="w-5 h-5 text-amber-500 shrink-0" />
-              <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+              <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">
                 Hati-hati! Pemindahan kepemilikan bersifat permanen. Hanya dompet pemilik saat ini yang dapat memanggil fungsi ini.
               </p>
             </div>
@@ -330,19 +330,19 @@ export function VaultControlView({ auditLogs }: any) {
 
           <div className="lg:col-span-8 space-y-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase text-muted-foreground ml-2">Alamat Dompet Pemilik Baru (newOwner)</label>
+              <label className="text-[10px] font-semibold uppercase text-muted-foreground ml-2">Alamat Dompet Pemilik Baru (newOwner)</label>
               <Input 
                 type="text" 
                 placeholder="Contoh: 0x... (Alamat MetaMask / Cold Wallet baru)" 
                 value={newOwnerInput} 
                 onChange={(e) => setNewOwnerInput(e.target.value)}
-                className="h-14 bg-muted/50 border-none rounded-2xl font-bold text-xs focus:ring-2 focus:ring-primary/20" 
+                className="h-14 bg-[#FAF9F6] border-none rounded-2xl font-bold text-xs focus:ring-2 focus:ring-primary/20" 
               />
             </div>
             <Button 
               onClick={handleTransferOwnership} 
               disabled={isTransferring || !newOwnerInput || !!nodeError}
-              className="w-full h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-black uppercase italic tracking-widest shadow-lg border-none active:scale-[0.98] transition-transform"
+              className="w-full h-14 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-semibold uppercase tracking-widest shadow-lg border-none active:scale-[0.98] transition-transform"
             >
               {isTransferring ? <Loader2 className="animate-spin" /> : "ALIHKAN KEPEMILIKAN"}
             </Button>
@@ -351,18 +351,18 @@ export function VaultControlView({ auditLogs }: any) {
       </Card>
 
       <section className="space-y-6">
-        <h3 className="text-sm font-black italic uppercase tracking-widest flex items-center gap-3">
+        <h3 className="text-sm font-semibold uppercase tracking-widest flex items-center gap-3">
           <History className="w-5 h-5 text-primary" /> Log Penyelesaian Real-Time
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {auditLogs?.filter((l:any) => l.category === "External Settlement" || l.txHash).slice(0, 6).map((log: any) => (
-            <Card key={log.id} className="p-6 rounded-3xl bg-card border border-border shadow-sm space-y-4 hover:border-primary/30 transition-all group">
-              <Badge className="bg-blue-100 text-blue-600 border-none text-[7px] font-black h-4 px-2 uppercase italic">Transaksi On-Chain</Badge>
-              <p className="text-[10px] font-black uppercase italic truncate text-accent">{log.description || log.category}</p>
-              <div className="flex justify-between items-end border-t border-border pt-4">
+            <Card key={log.id} className="p-6 rounded-3xl bg-white border border-[#DFDAD0] shadow-sm space-y-4 hover:border-primary/30 transition-all group">
+              <Badge className="bg-blue-100 text-blue-600 border-none text-[7px] font-semibold h-4 px-2 uppercase">Transaksi On-Chain</Badge>
+              <p className="text-[10px] font-semibold uppercase truncate text-accent">{log.description || log.category}</p>
+              <div className="flex justify-between items-end border-t border-[#DFDAD0] pt-4">
                 <div>
                   <p className="text-[8px] font-bold text-muted-foreground uppercase">Nilai</p>
-                  <p className="text-sm font-black italic text-foreground">Rp {log.amountIdr?.toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-foreground">Rp {log.amountIdr?.toLocaleString()}</p>
                 </div>
                 <CheckCircle2 className="w-4 h-4 text-green-600" />
               </div>

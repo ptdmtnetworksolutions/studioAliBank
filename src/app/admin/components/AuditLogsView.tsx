@@ -116,13 +116,13 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h2 className="text-3xl font-black italic uppercase tracking-tighter">Pusat Audit & Intelijen</h2>
-            <Badge className="bg-rose-600 text-white font-black text-[8px] h-5 uppercase italic animate-pulse px-3">Radar Anomali Aktif</Badge>
+            <h2 className="text-3xl font-serif font-bold tracking-tight">Pusat Audit & Intelijen</h2>
+            <Badge className="bg-rose-600 text-white font-semibold text-[8px] h-5 uppercase animate-pulse px-3">Radar Anomali Aktif</Badge>
           </div>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Audit Menyeluruh Lintas Nasabah & Deteksi Injeksi Saldo Ilegal</p>
         </div>
         <div className="flex gap-3">
-          <button className="h-11 px-6 rounded-xl gold-gradient text-white flex items-center gap-2 text-xs font-black uppercase italic shadow-lg hover:scale-[1.02] transition-transform">
+          <button className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-xs font-semibold uppercase shadow-lg hover:scale-[1.02] transition-transform">
             <Download className="w-4 h-4" /> Cetak Laporan AML
           </button>
         </div>
@@ -171,8 +171,8 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
         />
       </div>
 
-      <Card className="border-none bg-card rounded-[3rem] overflow-hidden shadow-sm relative">
-        <div className="p-8 border-b border-border bg-muted/30 flex flex-col md:flex-row justify-between items-center gap-6">
+      <Card className="border-none bg-card rounded-2xl overflow-hidden shadow-sm relative">
+        <div className="p-8 border-b border-[#DFDAD0] bg-[#FAF9F6] flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-4 w-full max-w-md">
             <div className="relative w-full">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -180,7 +180,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                 placeholder="Cari ID, Email Nasabah, atau Anomali..." 
                 value={searchTerm}
                 onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                className="h-12 pl-12 bg-background border-none rounded-2xl text-xs font-bold shadow-none focus:ring-2 focus:ring-primary/20" 
+                className="h-12 pl-12 bg-[#FAF9F6] border-none rounded-2xl text-xs font-bold shadow-none focus:ring-2 focus:ring-primary/20" 
               />
             </div>
             {activeFilter !== 'all' && (
@@ -191,7 +191,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" disabled={currentPage === 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))}><ChevronLeft className="w-4 h-4" /></Button>
-              <span className="text-[10px] font-black text-muted-foreground uppercase italic">Hal {currentPage} / {totalPages || 1}</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase">Hal {currentPage} / {totalPages || 1}</span>
               <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}><ChevronRight className="w-4 h-4" /></Button>
             </div>
           </div>
@@ -199,7 +199,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left min-w-[1000px]">
-            <thead className="bg-muted/50 text-[10px] font-black uppercase text-muted-foreground tracking-widest border-b border-border">
+            <thead className="bg-[#FAF9F6] text-[10px] font-semibold uppercase text-muted-foreground tracking-widest border-b border-[#DFDAD0]">
               <tr>
                 <th className="px-8 py-6">Status & Waktu</th>
                 <th className="px-8 py-6">Gateway / Node</th>
@@ -234,9 +234,9 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                           )}>
                             {log.category}
                           </Badge>
-                          {isAnomaly && <Badge className="bg-rose-600 text-white border-none text-[7px] font-black h-4 px-1.5 uppercase">UNVERIFIED</Badge>}
+                          {isAnomaly && <Badge className="bg-rose-600 text-white border-none text-[7px] font-semibold h-4 px-1.5 uppercase">UNVERIFIED</Badge>}
                         </div>
-                        <p className="text-[10px] font-bold text-muted-foreground font-mono italic">
+                        <p className="text-[10px] font-bold text-muted-foreground font-mono">
                           {log.timestamp?.toDate?.().toLocaleString('id-ID') || log.date || '---'}
                         </p>
                       </div>
@@ -250,7 +250,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                           {isAnomaly ? <ShieldAlert className="w-3.5 h-3.5" /> : <Zap className="w-3.5 h-3.5" />}
                         </div>
                         <div>
-                          <p className="text-[11px] font-black uppercase italic text-foreground">
+                          <p className="text-[11px] font-semibold uppercase text-foreground">
                             {log.gateway || (isClientOnly ? "Aplikasi Nasabah (Mobile/Web)" : "Sistem Node")}
                           </p>
                           <p className="text-[8px] font-bold text-muted-foreground uppercase max-w-[200px] truncate">{log.description}</p>
@@ -259,11 +259,11 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                     </td>
                     <td className="px-8 py-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center border border-border">
+                        <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center border border-[#DFDAD0]">
                           <User className="w-4 h-4 text-muted-foreground" />
                         </div>
                         <div>
-                          <p className="text-[10px] font-black italic uppercase text-foreground">{log.userEmail?.split('@')[0] || 'System'}</p>
+                          <p className="text-[10px] font-semibold uppercase text-foreground">{log.userEmail?.split('@')[0] || 'System'}</p>
                           <p className="text-[8px] font-bold text-muted-foreground uppercase">{log.userEmail || 'Internal Node'}</p>
                         </div>
                       </div>
@@ -272,17 +272,17 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                       {isAnomaly ? (
                         <div className="flex items-center gap-2 text-rose-600 animate-pulse">
                           <Skull className="w-4 h-4" />
-                          <span className="text-[10px] font-black uppercase italic">Ilegal / Anomali</span>
+                          <span className="text-[10px] font-semibold uppercase">Ilegal / Anomali</span>
                         </div>
                       ) : isClientOnly ? (
                         <div className="flex items-center gap-2 text-primary">
                           <ShieldCheck className="w-4 h-4" />
-                          <span className="text-[10px] font-black uppercase italic">Aplikasi Sah</span>
+                          <span className="text-[10px] font-semibold uppercase">Aplikasi Sah</span>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2 text-green-600">
                           <ShieldCheck className="w-4 h-4" />
-                          <span className="text-[10px] font-black uppercase italic">Tervalidasi</span>
+                          <span className="text-[10px] font-semibold uppercase">Tervalidasi</span>
                         </div>
                       )}
                     </td>
@@ -295,7 +295,7 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                           {amount > 0 ? `Rp ${amount.toLocaleString('id-ID')}` : '---'}
                         </p>
                         {log.cryptoCurrency && (
-                          <p className="text-[8px] font-bold text-primary uppercase italic">
+                          <p className="text-[8px] font-bold text-primary uppercase">
                             {log.cryptoAmount?.toFixed(6)} {log.cryptoCurrency}
                           </p>
                         )}
@@ -309,16 +309,16 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
         </div>
 
         {paginatedLogs.length === 0 && (
-          <div className="py-20 text-center space-y-4 opacity-20 italic">
+          <div className="py-20 text-center space-y-4 opacity-20">
             <Fingerprint className="w-16 h-16 mx-auto" />
-            <p className="text-sm font-black uppercase tracking-widest">Radar Bersih. Tidak Ada Log Audit Ditemukan.</p>
+            <p className="text-sm font-semibold uppercase tracking-widest">Radar Bersih. Tidak Ada Log Audit Ditemukan.</p>
           </div>
         )}
       </Card>
 
       {/* DETAILED LOG DIALOG */}
       <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
-        <DialogContent className="max-w-2xl rounded-[3rem] p-0 bg-background border-none shadow-2xl overflow-hidden">
+        <DialogContent className="max-w-2xl rounded-2xl p-0 bg-[#FAF9F6] border-none shadow-2xl overflow-hidden">
           <DialogHeader className="sr-only">
             <DialogTitle>Audit Forensic Trace: {selectedLog?.id}</DialogTitle>
           </DialogHeader>
@@ -331,16 +331,16 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
           <div className="p-10 space-y-8">
             <header className="flex justify-between items-start">
               <div className="space-y-1">
-                <Badge variant="outline" className="border-primary/20 text-primary font-black text-[8px] uppercase px-2 h-5 mb-2">Audit Forensic Trace</Badge>
-                <h2 className="text-2xl font-black italic uppercase tracking-tighter text-foreground">{selectedLog?.category}</h2>
+                <Badge variant="outline" className="border-primary/20 text-primary font-semibold text-[8px] uppercase px-2 h-5 mb-2">Audit Forensic Trace</Badge>
+                <h2 className="text-2xl font-serif font-bold tracking-tight text-foreground">{selectedLog?.category}</h2>
                 <p className="text-[10px] font-mono text-muted-foreground uppercase">Ref ID: {selectedLog?.id || 'NO-REF'}</p>
               </div>
               <div className="text-right">
-                <p className="text-[9px] font-black uppercase text-muted-foreground mb-1">Integritas Data</p>
+                <p className="text-[9px] font-semibold uppercase text-muted-foreground mb-1">Integritas Data</p>
                 {selectedLog?.source === 'client' && !LEGIT_CATEGORIES.has(selectedLog?.category) ? (
-                   <Badge className="bg-rose-600 text-white font-black text-[9px] px-3 h-6 uppercase italic animate-pulse">PHANTOM DATA</Badge>
+                   <Badge className="bg-rose-600 text-white font-semibold text-[9px] px-3 h-6 uppercase animate-pulse">PHANTOM DATA</Badge>
                 ) : (
-                   <Badge className="bg-green-500 text-white font-black text-[9px] px-3 h-6 uppercase italic">VERIFIED CORE</Badge>
+                   <Badge className="bg-green-500 text-white font-semibold text-[9px] px-3 h-6 uppercase">VERIFIED CORE</Badge>
                 )}
               </div>
             </header>
@@ -352,22 +352,22 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
                <LogDetailItem icon={Cpu} label="Status Kliring" value={selectedLog?.status || 'Selesai'} />
             </div>
 
-            <Card className="p-8 rounded-[2rem] bg-muted/30 border border-border shadow-inner text-center space-y-2">
-               <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Nilai Nominal Audit</p>
-               <h3 className="text-4xl font-black italic tracking-tighter text-foreground">
+            <Card className="p-8 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] shadow-inner text-center space-y-2">
+               <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest">Nilai Nominal Audit</p>
+               <h3 className="text-4xl font-semibold tracking-tight text-foreground">
                  {selectedLog?.amountIdr ? `Rp ${selectedLog.amountIdr.toLocaleString()}` : (selectedLog?.amount ? `Rp ${selectedLog.amount.toLocaleString()}` : '---')}
                </h3>
                {selectedLog?.cryptoCurrency && (
-                 <p className="text-xs font-black text-primary uppercase italic">
+                 <p className="text-xs font-semibold text-primary uppercase">
                    {selectedLog?.cryptoAmount?.toFixed(8)} {selectedLog?.cryptoCurrency}
                  </p>
                )}
             </Card>
 
             <div className="space-y-3">
-               <p className="text-[9px] font-black uppercase text-muted-foreground ml-2">Detail Bukti Aktivitas</p>
+               <p className="text-[9px] font-semibold uppercase text-muted-foreground ml-2">Detail Bukti Aktivitas</p>
                <div className="p-5 rounded-2xl bg-accent/5 border border-primary/10">
-                 <p className="text-xs font-bold text-foreground italic leading-relaxed uppercase">
+                 <p className="text-xs font-bold text-foreground leading-relaxed uppercase">
                    {selectedLog?.description || "Tidak ada rincian tambahan dari node."}
                  </p>
                </div>
@@ -376,13 +376,13 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
             {selectedLog?.source === 'client' && !LEGIT_CATEGORIES.has(selectedLog?.category) && (
               <div className="p-4 rounded-xl bg-rose-600/10 border border-rose-600/20 flex gap-3">
                  <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0" />
-                 <p className="text-[9px] font-black text-rose-600 leading-relaxed italic uppercase">
+                 <p className="text-[9px] font-semibold text-rose-600 leading-relaxed uppercase">
                    Peringatan: Transaksi ini HANYA ditemukan pada riwayat nasabah dan TIDAK memiliki rekaman di Audit Global Pusat. Indikasi kuat manipulasi saldo sisi klien.
                  </p>
               </div>
             )}
 
-            <Button onClick={() => setSelectedLog(null)} className="w-full h-14 rounded-2xl bg-foreground text-background font-black italic uppercase shadow-xl hover:scale-[1.01] transition-all">
+            <Button onClick={() => setSelectedLog(null)} className="w-full h-14 rounded-2xl bg-foreground text-background font-semibold uppercase shadow-xl hover:scale-[1.01] transition-all">
               TUTUP TERMINAL AUDIT
             </Button>
           </div>
@@ -390,21 +390,21 @@ export function AuditLogsView({ auditLogs, allUsers }: any) {
       </Dialog>
 
       {/* FOOTER WARNING */}
-      <div className="p-8 rounded-[2.5rem] bg-amber-500/5 border border-amber-500/10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="p-8 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-6">
           <div className="w-16 h-16 rounded-3xl bg-amber-500 flex items-center justify-center shrink-0 shadow-xl p-4">
             <ShieldAlert className="text-white w-full h-full" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-sm font-black uppercase italic tracking-tight text-amber-600">Protokol Keamanan Ali-Intelligence Node V3.5</h4>
-            <p className="text-[10px] font-medium text-muted-foreground leading-relaxed uppercase italic max-w-2xl">
+            <h4 className="text-sm font-semibold uppercase tracking-tight text-amber-600">Protokol Keamanan Ali-Intelligence Node V3.5</h4>
+            <p className="text-[10px] font-medium text-muted-foreground leading-relaxed uppercase max-w-2xl">
               Radar audit secara otomatis menandai anomali jika terdeteksi <span className="text-rose-600 font-bold">Dana Hantu (Phantom Funds)</span> yang muncul di riwayat transaksi klien namun tidak terdaftar di sistem kliring pusat AliBank. Gunakan data ini sebagai bukti sah pembekuan aset.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3 opacity-40 grayscale shrink-0">
           <LogoIcon className="w-8 h-8" />
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] italic">AliBank Forensic Unit</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">AliBank Forensic Unit</span>
         </div>
       </div>
     </div>
@@ -416,7 +416,7 @@ function ForensicCard({ icon: Icon, label, value, sub, color, status, onClick, a
     <Card 
       onClick={onClick}
       className={cn(
-        "border-none bg-card rounded-[2.5rem] p-8 shadow-sm h-44 flex flex-col justify-between hover:shadow-md transition-all group cursor-pointer border-2",
+        "border-none bg-card rounded-2xl p-8 shadow-sm h-44 flex flex-col justify-between hover:shadow-md transition-all group cursor-pointer border-2",
         active ? "border-primary bg-primary/[0.02]" : "border-border/50"
       )}
     >
@@ -424,12 +424,12 @@ function ForensicCard({ icon: Icon, label, value, sub, color, status, onClick, a
         <div className={cn("w-12 h-12 rounded-2xl bg-muted flex items-center justify-center transition-transform group-hover:scale-110", color)}>
           <Icon className="w-6 h-6" />
         </div>
-        <Badge variant="outline" className="border-border text-[7px] font-black uppercase tracking-widest px-2 h-5 italic">{status}</Badge>
+        <Badge variant="outline" className="border-[#DFDAD0] text-[7px] font-semibold uppercase tracking-widest px-2 h-5">{status}</Badge>
       </div>
       <div>
-        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1.5">{label}</p>
+        <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1.5">{label}</p>
         <p className={cn("text-2xl font-black italic tracking-tighter truncate", color)}>{value}</p>
-        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60 italic">{sub}</p>
+        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60">{sub}</p>
       </div>
     </Card>
   );
@@ -437,13 +437,13 @@ function ForensicCard({ icon: Icon, label, value, sub, color, status, onClick, a
 
 function LogDetailItem({ icon: Icon, label, value }: any) {
   return (
-    <div className="p-4 rounded-xl bg-muted/30 border border-border flex items-center gap-4">
-      <div className="w-9 h-9 rounded-lg bg-background flex items-center justify-center text-primary shadow-sm shrink-0">
+    <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center gap-4">
+      <div className="w-9 h-9 rounded-lg bg-[#FAF9F6] flex items-center justify-center text-primary shadow-sm shrink-0">
         <Icon className="w-4 h-4" />
       </div>
       <div className="min-w-0">
-        <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1">{label}</p>
-        <p className="text-[11px] font-bold uppercase truncate italic">{value || '---'}</p>
+        <p className="text-[8px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1">{label}</p>
+        <p className="text-[11px] font-bold uppercase truncate">{value || '---'}</p>
       </div>
     </div>
   );

@@ -72,9 +72,9 @@ export default function AliBankPayPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-body selection:bg-primary/30">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground flex flex-col font-body selection:bg-primary/30">
       {/* Header */}
-      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-background z-50">
+      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-[#FAF9F6] z-50">
         <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors">
           <ArrowLeft className="w-6 h-6" />
         </button>
@@ -87,7 +87,7 @@ export default function AliBankPayPage() {
       <main className="flex-1 px-5 pt-2 pb-10 space-y-8 overflow-y-auto no-scrollbar">
         {/* Title & ID */}
         <section className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tight">Pay</h1>
+          <h1 className="text-3xl font-serif font-bold tracking-tight">Pay</h1>
           <div className="flex items-center gap-2 text-muted-foreground" onClick={copyId}>
             <span className="text-xs font-bold uppercase tracking-widest">ID AliBank: {userData?.accountNumber || "--- --- ---"}</span>
             <Copy className="w-3.5 h-3.5 cursor-pointer active:scale-90 transition-transform" />
@@ -100,8 +100,8 @@ export default function AliBankPayPage() {
             onClick={() => router.push('/transfer')}
             className="bg-muted border-none p-5 rounded-2xl flex flex-col justify-between h-36 relative overflow-hidden group cursor-pointer hover:bg-muted/80 transition-colors shadow-sm"
           >
-            <Badge className="absolute top-3 right-3 bg-transparent text-primary font-black text-[8px] uppercase p-0">Bonus</Badge>
-            <p className="text-sm font-black leading-tight italic max-w-[80%]">Kirim kepada pengguna AliBank</p>
+            <Badge className="absolute top-3 right-3 bg-transparent text-primary font-semibold text-[8px] uppercase p-0">Bonus</Badge>
+            <p className="text-sm font-semibold leading-tight max-w-[80%]">Kirim kepada pengguna AliBank</p>
             <div className="self-end">
               <ArrowUpFromLine className="w-6 h-6 text-foreground" />
             </div>
@@ -111,8 +111,8 @@ export default function AliBankPayPage() {
             onClick={() => router.push('/crypto/send')}
             className="bg-muted border-none p-5 rounded-2xl flex items-center justify-between h-36 cursor-pointer hover:bg-muted/80 transition-colors shadow-sm"
           >
-            <p className="text-sm font-black leading-tight italic">Kirim On-Chain</p>
-            <div className="w-8 h-8 rounded-full border border-border flex items-center justify-center">
+            <p className="text-sm font-semibold leading-tight">Kirim On-Chain</p>
+            <div className="w-8 h-8 rounded-full border border-[#DFDAD0] flex items-center justify-center">
               <ArrowUpRight className="w-4 h-4 text-foreground" />
             </div>
           </Card>
@@ -126,7 +126,7 @@ export default function AliBankPayPage() {
               onClick={() => action.href !== "#" && router.push(action.href)}
               className="flex flex-col items-center gap-3 cursor-pointer group active:scale-95 transition-transform"
             >
-              <div className="relative w-12 h-12 rounded-xl bg-muted flex items-center justify-center border border-border shadow-sm group-hover:bg-muted/80">
+              <div className="relative w-12 h-12 rounded-xl bg-muted flex items-center justify-center border border-[#DFDAD0] shadow-sm group-hover:bg-muted/80">
                 <action.icon className="w-5 h-5 text-foreground" />
                 {action.badge && (
                   <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-background" />
@@ -147,7 +147,7 @@ export default function AliBankPayPage() {
         {/* Rewards Section */}
         <section className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-black tracking-tight italic">Dapatkan Reward!</h2>
+            <h2 className="text-lg font-serif font-bold tracking-tight">Dapatkan Reward!</h2>
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
               <span className="text-lg">🤖</span>
             </div>
@@ -155,13 +155,13 @@ export default function AliBankPayPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <Card className="bg-muted border-none p-5 rounded-2xl flex items-center justify-between h-24 cursor-pointer group hover:bg-muted/80 transition-colors shadow-sm">
-              <span className="text-xs font-black italic">Kampanye Pay</span>
+              <span className="text-xs font-semibold">Kampanye Pay</span>
               <div className="w-10 h-10 bg-rose-500 rounded-lg flex items-center justify-center shadow-lg transform group-hover:rotate-12 transition-transform">
                 <Mail className="w-5 h-5 text-white" />
               </div>
             </Card>
             <Card className="bg-muted border-none p-5 rounded-2xl flex items-center justify-between h-24 cursor-pointer group hover:bg-muted/80 transition-colors shadow-sm">
-              <span className="text-xs font-black italic">Hot Deals</span>
+              <span className="text-xs font-semibold">Hot Deals</span>
               <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Flame className="w-6 h-6 text-orange-500" />
               </div>
@@ -172,7 +172,7 @@ export default function AliBankPayPage() {
         {/* Transactions Section */}
         <section className="space-y-6">
           <div className="flex items-center justify-between cursor-pointer" onClick={() => router.push('/transactions')}>
-            <h2 className="text-lg font-black tracking-tight italic">Transaksi</h2>
+            <h2 className="text-lg font-serif font-bold tracking-tight">Transaksi</h2>
             <ChevronRight className="w-5 h-5 text-muted-foreground/30" />
           </div>
 
@@ -185,7 +185,7 @@ export default function AliBankPayPage() {
               transactions.map((tx: any) => (
                 <div key={tx.id} className="flex justify-between items-center group">
                   <div className="space-y-1">
-                    <p className="text-sm font-black italic text-foreground uppercase tracking-tight">{tx.description}</p>
+                    <p className="text-sm font-semibold text-foreground uppercase tracking-tight">{tx.description}</p>
                     <p className="text-[10px] font-bold text-muted-foreground">
                       {tx.timestamp?.toDate ? tx.timestamp.toDate().toLocaleString('id-ID') : tx.date}
                     </p>

@@ -329,12 +329,12 @@ export default function SettingsHubPage() {
   return (
     <>
       {isMobile ? (
-        <div className="min-h-screen bg-background text-foreground pb-20 flex flex-col font-body transition-colors duration-300">
-          <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-background z-50 border-b border-border/50">
+        <div className="min-h-screen bg-[#FAF9F6] text-foreground pb-20 flex flex-col font-body transition-colors duration-300">
+          <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-[#FAF9F6] z-50 border-b border-[#DFDAD0]">
             <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors">
               <ArrowLeft className="w-6 h-6" />
             </button>
-            <h1 className="text-lg font-black italic uppercase tracking-tighter">Pengaturan</h1>
+            <h1 className="text-lg font-serif font-bold tracking-tight">Pengaturan</h1>
             <div className="w-10" />
           </header>
 
@@ -342,7 +342,7 @@ export default function SettingsHubPage() {
             {/* PROFILE SECTION */}
             <section className="space-y-4">
               <div className="flex items-center justify-between px-1">
-                <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest">Akun & Profil</h2>
+                <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest">Akun & Profil</h2>
                 <Badge className={cn(
                   "text-[8px] font-black uppercase px-2 h-5 border-none",
                   userData?.kycStatus === 'verified' ? "bg-green-500/10 text-green-600" : 
@@ -356,7 +356,7 @@ export default function SettingsHubPage() {
                 </Badge>
               </div>
               
-              <Card className="p-0 border-none bg-muted/30 overflow-hidden rounded-[1.5rem]">
+              <Card className="p-0 border-none bg-[#FAF9F6] overflow-hidden rounded-[1.5rem]">
                 <SettingsItem 
                   icon={User} 
                   label="Informasi Pribadi" 
@@ -386,10 +386,10 @@ export default function SettingsHubPage() {
             {/* WITHDRAWAL METHODS SECTION */}
             <section className="space-y-4">
               <div className="flex items-center justify-between px-1">
-                <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest italic">Metode Penerimaan Dana</h2>
+                <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest">Metode Penerimaan Dana</h2>
                 <button 
                   onClick={() => setIsAddMethodOpen(true)}
-                  className="text-[10px] font-black text-primary uppercase italic flex items-center gap-1"
+                  className="text-[10px] font-semibold text-primary uppercase flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" /> Tambah
                 </button>
@@ -397,13 +397,13 @@ export default function SettingsHubPage() {
 
               <div className="space-y-3">
                 {userData?.withdrawalMethods?.map((method: any) => (
-                  <div key={method.id} className="p-5 rounded-2xl bg-card border border-border flex items-center justify-between group">
+                  <div key={method.id} className="p-5 rounded-2xl bg-white border border-[#DFDAD0] flex items-center justify-between group">
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                         {method.type === 'bank' ? <Landmark className="w-5 h-5" /> : <Smartphone className="w-5 h-5" />}
                       </div>
                       <div>
-                        <p className="text-sm font-black italic uppercase leading-none">{method.provider}</p>
+                        <p className="text-sm font-semibold uppercase leading-none">{method.provider}</p>
                         <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase">{method.accountNumber}</p>
                       </div>
                     </div>
@@ -413,9 +413,9 @@ export default function SettingsHubPage() {
                   </div>
                 ))}
                 {(!userData?.withdrawalMethods || userData.withdrawalMethods.length === 0) && (
-                  <Card className="p-8 border-dashed border-2 border-border bg-transparent text-center space-y-3 rounded-2xl">
+                  <Card className="p-8 border-dashed border-2 border-[#DFDAD0] bg-transparent text-center space-y-3 rounded-2xl">
                     <AlertCircle className="w-8 h-8 text-muted-foreground/30 mx-auto" />
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
                       Belum ada rekening atau e-wallet terdaftar. Tambahkan sekarang untuk dapat mencairkan aset Anda.
                     </p>
                   </Card>
@@ -425,8 +425,8 @@ export default function SettingsHubPage() {
 
             {/* APP PREFERENCES */}
             <section className="space-y-4">
-              <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Aplikasi</h2>
-              <Card className="p-0 border-none bg-muted/30 overflow-hidden rounded-[1.5rem]">
+              <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Aplikasi</h2>
+              <Card className="p-0 border-none bg-[#FAF9F6] overflow-hidden rounded-[1.5rem]">
                 <SettingsItem icon={Globe} label="Bahasa" value="Bahasa Indonesia" onClick={() => {}} />
                 <div className="h-px bg-border mx-4" />
                 <SettingsItem icon={Moon} label="Tampilan Tema" value="Otomatis" onClick={() => {}} />
@@ -437,15 +437,15 @@ export default function SettingsHubPage() {
 
             {hasAndroidBridge && (
               <section className="space-y-4">
-                <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1 italic">Keamanan APK Mobile</h2>
-                <Card className="p-0 border-none bg-muted/30 overflow-hidden rounded-[1.5rem]">
-                  <div className="flex items-center justify-between p-5 hover:bg-muted/50 transition-all cursor-pointer group">
+                <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Keamanan APK Mobile</h2>
+                <Card className="p-0 border-none bg-[#FAF9F6] overflow-hidden rounded-[1.5rem]">
+                  <div className="flex items-center justify-between p-5 hover:bg-[#FAF9F6] transition-all cursor-pointer group">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-background border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                      <div className="w-10 h-10 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
                         <Lock className="w-5 h-5" />
                       </div>
                       <div>
-                        <span className="text-sm font-black italic uppercase text-foreground block">Kunci PIN 6-Digit</span>
+                        <span className="text-sm font-semibold uppercase text-foreground block">Kunci PIN 6-Digit</span>
                         <span className="text-[9px] text-muted-foreground font-bold uppercase mt-0.5 block">Wajib PIN saat membuka aplikasi</span>
                       </div>
                     </div>
@@ -466,13 +466,13 @@ export default function SettingsHubPage() {
                   {apkBiometricAvailable && (
                     <>
                       <div className="h-px bg-border mx-4" />
-                      <div className="flex items-center justify-between p-5 hover:bg-muted/50 transition-all cursor-pointer group">
+                      <div className="flex items-center justify-between p-5 hover:bg-[#FAF9F6] transition-all cursor-pointer group">
                         <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-background border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+                          <div className="w-10 h-10 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
                             <ShieldCheck className="w-5 h-5" />
                           </div>
                           <div>
-                            <span className="text-sm font-black italic uppercase text-foreground block">Autentikasi Biometrik</span>
+                            <span className="text-sm font-semibold uppercase text-foreground block">Autentikasi Biometrik</span>
                             <span className="text-[9px] text-muted-foreground font-bold uppercase mt-0.5 block">Sidik jari atau Wajah</span>
                           </div>
                         </div>
@@ -497,8 +497,8 @@ export default function SettingsHubPage() {
 
             {/* ABOUT */}
             <section className="space-y-4">
-              <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Tentang</h2>
-              <Card className="p-0 border-none bg-muted/30 overflow-hidden rounded-[1.5rem]">
+              <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Tentang</h2>
+              <Card className="p-0 border-none bg-[#FAF9F6] overflow-hidden rounded-[1.5rem]">
                 <SettingsItem icon={Info} label="Versi Aplikasi" value="v3.5.2-stable" onClick={() => {}} />
                 <div className="h-px bg-border mx-4" />
                 <SettingsItem icon={ShieldCheck} label="Kebijakan Privasi" onClick={() => {}} />
@@ -508,25 +508,25 @@ export default function SettingsHubPage() {
             <footer className="py-10 text-center space-y-4 opacity-30 grayscale">
               <div className="flex items-center justify-center gap-2">
                 <LogoIcon className="w-5 h-5" />
-                <span className="text-[10px] font-black uppercase tracking-widest italic">AliBank V3 Global Node</span>
+                <span className="text-[10px] font-semibold uppercase tracking-widest">AliBank V3 Global Node</span>
               </div>
             </footer>
           </main>
         </div>
       ) : (
-        <div className="min-h-screen bg-background text-foreground flex font-body selection:bg-primary/30 w-full">
+        <div className="min-h-screen bg-[#FAF9F6] text-foreground flex font-body selection:bg-primary/30 w-full">
           {/* SIDEBAR NAVIGATION */}
           <Sidebar />
 
           {/* MAIN CONTAINER */}
           <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
             {/* HEADER */}
-            <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+            <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
               <div className="flex items-center gap-4">
-                <h2 className="text-xl font-black text-foreground uppercase italic tracking-tight">Pengaturan</h2>
+                <h2 className="text-xl font-serif font-bold text-foreground tracking-tight">Pengaturan</h2>
               </div>
               <div className="flex items-center gap-6">
-                <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-border shrink-0">
+                <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-[#DFDAD0] shrink-0">
                   <UserAvatar avatarUrl={userData?.avatarUrl} photoURL={user?.photoURL} name={userData?.name} email={user?.email} size={32} />
                 </div>
               </div>
@@ -573,21 +573,21 @@ export default function SettingsHubPage() {
                 {/* RIGHT ACTIVE TAB PANEL */}
                 <div className="md:col-span-3 space-y-6">
                   {activeTab === 'account' && (
-                    <Card className="rounded-[2.5rem] bg-card border border-border p-8 shadow-sm space-y-8 relative overflow-hidden">
+                    <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-8 shadow-sm space-y-8 relative overflow-hidden">
                       <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] -mr-20 -mt-20 pointer-events-none" />
                       
-                      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-border/50 pb-6">
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 border-b border-[#DFDAD0] pb-6">
                         <div className="flex items-center gap-4">
-                          <div className="w-20 h-20 rounded-3xl bg-muted border border-border flex items-center justify-center overflow-hidden relative shadow-lg shrink-0">
+                          <div className="w-20 h-20 rounded-3xl bg-muted border border-[#DFDAD0] flex items-center justify-center overflow-hidden relative shadow-lg shrink-0">
                             <UserAvatar avatarUrl={userData?.avatarUrl} photoURL={user?.photoURL} name={userData?.name} email={user?.email} size={80} />
                             {isUploading && (
-                              <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
+                              <div className="absolute inset-0 bg-[#FAF9F6]/80 flex items-center justify-center">
                                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
                               </div>
                             )}
                           </div>
                           <div>
-                            <h3 className="text-lg font-black tracking-tight">{userData?.name || "Nasabah AliBank"}</h3>
+                            <h3 className="text-lg font-semibold tracking-tight">{userData?.name || "Nasabah AliBank"}</h3>
                             <p className="text-xs text-muted-foreground font-mono">{user?.email}</p>
                           </div>
                         </div>
@@ -596,14 +596,14 @@ export default function SettingsHubPage() {
                           <Button 
                             variant="outline" 
                             onClick={() => fileInputRef.current?.click()}
-                            className="h-10 rounded-xl border-border hover:bg-muted font-bold text-xs"
+                            className="h-10 rounded-xl border-[#DFDAD0] hover:bg-muted font-bold text-xs"
                           >
                             Ganti Foto
                           </Button>
                           <input type="file" ref={fileInputRef} onChange={handleAvatarUpload} accept="image/*" className="hidden" />
                           <Button 
                             onClick={() => setIsPersonalInfoOpen(true)}
-                            className="h-10 gold-gradient text-white rounded-xl font-black italic uppercase text-xs"
+                            className="h-10 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase text-xs"
                           >
                             Edit Profil
                           </Button>
@@ -619,10 +619,10 @@ export default function SettingsHubPage() {
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-black uppercase italic text-foreground">
+                                <h4 className="text-sm font-semibold uppercase text-foreground">
                                   Verifikasi Identitas Nasabah (KYC)
                                 </h4>
-                                <Badge className="bg-amber-500 text-white text-[8px] font-black px-1.5 h-4 uppercase border-none">
+                                <Badge className="bg-amber-500 text-white text-[8px] font-semibold px-1.5 h-4 uppercase border-none">
                                   {userData?.kycStatus === 'pending' ? 'Sedang Ditinjau' : 'Wajib'}
                                 </Badge>
                               </div>
@@ -635,7 +635,7 @@ export default function SettingsHubPage() {
                           </div>
                           <Button 
                             onClick={() => router.push('/settings/kyc')}
-                            className="gold-gradient text-white font-black uppercase italic text-xs h-10 px-5 rounded-xl shadow-lg shrink-0 flex items-center gap-2"
+                            className="bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase text-xs h-10 px-5 rounded-xl shadow-lg shrink-0 flex items-center gap-2"
                           >
                             <ShieldCheck className="w-4 h-4" />
                             {userData?.kycStatus === 'pending' ? 'Cek Status KYC' : 'Mulai Verifikasi KYC'}
@@ -667,8 +667,8 @@ export default function SettingsHubPage() {
                                 size="sm"
                                 variant="outline"
                                 className={cn(
-                                  "h-7 text-[10px] font-black uppercase italic rounded-lg px-2.5 border-border hover:bg-muted",
-                                  userData?.kycStatus !== 'verified' && "gold-gradient text-white border-none shadow-sm hover:opacity-90"
+                                  "h-7 text-[10px] font-semibold uppercase rounded-lg px-2.5 border-border hover:bg-muted",
+                                  userData?.kycStatus !== 'verified' && "bg-[#111111] hover:bg-[#222222] text-white border-none shadow-sm hover:opacity-90"
                                 )}
                               >
                                 <ShieldCheck className="w-3.5 h-3.5 mr-1" />
@@ -679,12 +679,12 @@ export default function SettingsHubPage() {
                         />
                       </div>
 
-                      <div className="pt-6 border-t border-border/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <div className="pt-6 border-t border-[#DFDAD0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
-                          <h4 className="text-sm font-black uppercase italic">Keamanan Akun</h4>
+                          <h4 className="text-sm font-semibold uppercase">Keamanan Akun</h4>
                           <p className="text-xs text-muted-foreground mt-0.5">Perbarui kata sandi Anda secara berkala untuk menjaga keamanan aset.</p>
                         </div>
-                        <Button variant="outline" className="h-10 rounded-xl border-border text-foreground hover:bg-muted font-bold text-xs shrink-0" onClick={() => setIsChangePasswordOpen(true)}>
+                        <Button variant="outline" className="h-10 rounded-xl border-[#DFDAD0] text-foreground hover:bg-muted font-bold text-xs shrink-0" onClick={() => setIsChangePasswordOpen(true)}>
                           Ubah Kata Sandi
                         </Button>
                       </div>
@@ -692,15 +692,15 @@ export default function SettingsHubPage() {
                   )}
 
                   {activeTab === 'payment' && (
-                    <Card className="rounded-[2.5rem] bg-card border border-border p-8 shadow-sm space-y-6">
+                    <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-8 shadow-sm space-y-6">
                       <div className="flex items-center justify-between">
                         <div>
-                          <h3 className="text-base font-black uppercase italic">Metode Penerimaan Dana</h3>
+                          <h3 className="text-base font-semibold uppercase">Metode Penerimaan Dana</h3>
                           <p className="text-xs text-muted-foreground mt-0.5">Rekening bank atau e-wallet terdaftar untuk penarikan dana.</p>
                         </div>
                         <Button 
                           onClick={() => setIsAddMethodOpen(true)}
-                          className="h-10 px-4 gold-gradient text-white rounded-xl font-black italic uppercase text-xs flex items-center gap-1.5"
+                          className="h-10 px-4 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase text-xs flex items-center gap-1.5"
                         >
                           <Plus className="w-4 h-4" /> Tambah Rekening
                         </Button>
@@ -708,13 +708,13 @@ export default function SettingsHubPage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {userData?.withdrawalMethods?.map((method: any) => (
-                          <div key={method.id} className="p-5 rounded-2xl bg-muted/30 border border-border/50 flex items-center justify-between group">
+                          <div key={method.id} className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between group">
                             <div className="flex items-center gap-4">
                               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0 shadow-inner">
                                 {method.type === 'bank' ? <Landmark className="w-5 h-5" /> : <Smartphone className="w-5 h-5" />}
                               </div>
                               <div>
-                                <p className="text-sm font-black italic uppercase leading-none">{method.provider}</p>
+                                <p className="text-sm font-semibold uppercase leading-none">{method.provider}</p>
                                 <p className="text-[10px] font-bold font-mono text-muted-foreground mt-1.5 uppercase">{method.accountNumber}</p>
                                 <p className="text-[9px] font-bold text-primary mt-0.5 uppercase tracking-wide">{method.accountName}</p>
                               </div>
@@ -726,11 +726,11 @@ export default function SettingsHubPage() {
                         ))}
                         
                         {(!userData?.withdrawalMethods || userData.withdrawalMethods.length === 0) && (
-                          <Card className="col-span-2 p-12 border-dashed border-2 border-border bg-transparent text-center space-y-4 rounded-[2rem]">
+                          <Card className="col-span-2 p-12 border-dashed border-2 border-[#DFDAD0] bg-transparent text-center space-y-4 rounded-2xl">
                             <AlertCircle className="w-10 h-10 text-muted-foreground/30 mx-auto" />
                             <div className="space-y-1">
-                              <p className="text-xs font-black uppercase italic">Belum Ada Rekening Terdaftar</p>
-                              <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed max-w-md mx-auto italic">
+                              <p className="text-xs font-semibold uppercase">Belum Ada Rekening Terdaftar</p>
+                              <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed max-w-md mx-auto">
                                 Silakan tambahkan nomor rekening bank lokal atau nomor akun e-wallet Anda untuk mempermudah proses pencairan saldo tunai.
                               </p>
                             </div>
@@ -741,9 +741,9 @@ export default function SettingsHubPage() {
                   )}
 
                   {activeTab === 'preferences' && (
-                    <Card className="rounded-[2.5rem] bg-card border border-border p-8 shadow-sm space-y-6">
+                    <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-8 shadow-sm space-y-6">
                       <div>
-                        <h3 className="text-base font-black uppercase italic">Preferensi Aplikasi</h3>
+                        <h3 className="text-base font-semibold uppercase">Preferensi Aplikasi</h3>
                         <p className="text-xs text-muted-foreground mt-0.5">Atur opsi bahasa, tema visual, dan notifikasi perbankan Anda.</p>
                       </div>
                       
@@ -756,11 +756,11 @@ export default function SettingsHubPage() {
                           <>
                             <div className="flex items-center justify-between py-4 group">
                               <div className="flex items-center gap-4">
-                                <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors shrink-0">
+                                <div className="w-10 h-10 rounded-xl bg-muted border border-[#DFDAD0] flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors shrink-0">
                                   <Lock className="w-5 h-5" />
                                 </div>
                                 <div>
-                                  <p className="text-sm font-black uppercase italic leading-none text-foreground">Kunci PIN APK Mobile</p>
+                                  <p className="text-sm font-semibold uppercase leading-none text-foreground">Kunci PIN APK Mobile</p>
                                   <span className="text-[10px] font-medium text-muted-foreground mt-1 block uppercase">Wajib PIN 6-digit saat membuka aplikasi POS.</span>
                                 </div>
                               </div>
@@ -779,11 +779,11 @@ export default function SettingsHubPage() {
                             {apkBiometricAvailable && (
                               <div className="flex items-center justify-between py-4 group">
                                 <div className="flex items-center gap-4">
-                                  <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors shrink-0">
+                                  <div className="w-10 h-10 rounded-xl bg-muted border border-[#DFDAD0] flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors shrink-0">
                                     <ShieldCheck className="w-5 h-5" />
                                   </div>
                                   <div>
-                                    <p className="text-sm font-black uppercase italic leading-none text-foreground">Autentikasi Biometrik APK</p>
+                                    <p className="text-sm font-semibold uppercase leading-none text-foreground">Autentikasi Biometrik APK</p>
                                     <span className="text-[10px] font-medium text-muted-foreground mt-1 block uppercase">Gunakan Sidik Jari atau Wajah untuk membuka aplikasi.</span>
                                   </div>
                                 </div>
@@ -806,34 +806,34 @@ export default function SettingsHubPage() {
                   )}
 
                   {activeTab === 'about' && (
-                    <Card className="rounded-[2.5rem] bg-card border border-border p-8 shadow-sm flex flex-col justify-between min-h-[300px] relative overflow-hidden">
+                    <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-8 shadow-sm flex flex-col justify-between min-h-[300px] relative overflow-hidden">
                       <div className="absolute inset-0 bg-primary/5 opacity-5" />
                       <div className="space-y-6">
                         <div>
-                          <h3 className="text-base font-black uppercase italic">Tentang AliBank V3</h3>
+                          <h3 className="text-base font-semibold uppercase">Tentang AliBank V3</h3>
                           <p className="text-xs text-muted-foreground mt-0.5">Informasi sistem, lisensi, dan kebijakan layanan perbankan kripto elit.</p>
                         </div>
 
                         <div className="space-y-4">
-                          <div className="flex justify-between items-center py-3 border-b border-border/50">
+                          <div className="flex justify-between items-center py-3 border-b border-[#DFDAD0]">
                             <span className="text-xs font-bold text-muted-foreground uppercase">Versi Core</span>
                             <Badge variant="outline" className="font-mono font-bold text-[10px] border-primary/20 text-primary">v3.5.2-stable</Badge>
                           </div>
-                          <div className="flex justify-between items-center py-3 border-b border-border/50 cursor-pointer hover:text-primary transition-colors group">
+                          <div className="flex justify-between items-center py-3 border-b border-[#DFDAD0] cursor-pointer hover:text-primary transition-colors group">
                             <span className="text-xs font-bold text-muted-foreground uppercase group-hover:text-foreground transition-colors">Kebijakan Privasi</span>
                             <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:translate-x-1 transition-transform" />
                           </div>
-                          <div className="flex justify-between items-center py-3 border-b border-border/50 cursor-pointer hover:text-primary transition-colors group">
+                          <div className="flex justify-between items-center py-3 border-b border-[#DFDAD0] cursor-pointer hover:text-primary transition-colors group">
                             <span className="text-xs font-bold text-muted-foreground uppercase group-hover:text-foreground transition-colors">Syarat & Ketentuan</span>
                             <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:translate-x-1 transition-transform" />
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 pt-6 border-t border-border/50">
+                      <div className="flex items-center gap-3 pt-6 border-t border-[#DFDAD0]">
                         <LogoIcon className="w-10 h-10 text-muted-foreground" />
                         <div>
-                          <p className="text-xs font-black uppercase italic leading-none text-foreground">AliBank Client Core</p>
+                          <p className="text-xs font-semibold uppercase leading-none text-foreground">AliBank Client Core</p>
                           <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1 block">Autonomous Node V3</span>
                         </div>
                       </div>
@@ -849,8 +849,8 @@ export default function SettingsHubPage() {
 
       {/* DIALOG INFORMASI PRIBADI */}
       <Dialog open={isPersonalInfoOpen} onOpenChange={setIsPersonalInfoOpen}>
-        <DialogContent className="max-w-md rounded-[2.5rem] bg-background border-none p-8 shadow-2xl overflow-hidden">
-          <div className="gold-gradient h-2 w-full absolute top-0 left-0" />
+        <DialogContent className="max-w-md rounded-2xl bg-[#FAF9F6] border-none p-8 shadow-2xl overflow-hidden">
+          <div className="bg-[#111111] hover:bg-[#222222] text-white h-2 w-full absolute top-0 left-0" />
           <DialogHeader className="text-center space-y-2 pt-4">
             <div className="relative w-20 h-20 mx-auto mb-4 group">
               <div className="w-20 h-20 rounded-3xl bg-muted border-4 border-background shadow-xl overflow-hidden flex items-center justify-center">
@@ -862,66 +862,66 @@ export default function SettingsHubPage() {
               </div>
               <button 
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute -bottom-2 -right-2 w-8 h-8 rounded-xl gold-gradient text-white flex items-center justify-center shadow-lg border-2 border-background active:scale-90 transition-transform"
+                className="absolute -bottom-2 -right-2 w-8 h-8 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-lg border-2 border-background active:scale-90 transition-transform"
               >
                 <Camera className="w-4 h-4" />
               </button>
               <input type="file" ref={fileInputRef} onChange={handleAvatarUpload} accept="image/*" className="hidden" />
             </div>
             
-            <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter">Informasi Pribadi</DialogTitle>
-            <DialogDescription className="text-[10px] font-bold uppercase tracking-widest italic">Detail identitas nasabah AliBank V3.</DialogDescription>
+            <DialogTitle className="text-2xl font-semibold uppercase tracking-tight">Informasi Pribadi</DialogTitle>
+            <DialogDescription className="text-[10px] font-bold uppercase tracking-widest">Detail identitas nasabah AliBank V3.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6 pt-6">
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   <User className="w-3 h-3" /> Nama Lengkap (Sesuai ID)
                 </label>
                 <Input 
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   placeholder="Nama Lengkap"
-                  className="h-12 rounded-xl bg-muted/50 border-none font-bold" 
+                  className="h-12 rounded-xl bg-[#FAF9F6] border-none font-bold" 
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   <Mail className="w-3 h-3" /> Alamat Email (Permanen)
                 </label>
-                <div className="h-12 flex items-center px-4 rounded-xl bg-muted/20 border border-border/50 text-muted-foreground font-medium text-sm">
+                <div className="h-12 flex items-center px-4 rounded-xl bg-muted/20 border border-[#DFDAD0] text-muted-foreground font-medium text-sm">
                   {userData?.email}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   <Phone className="w-3 h-3" /> Nomor Telepon
                 </label>
                 <Input 
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
                   placeholder="0812xxxx"
-                  className="h-12 rounded-xl bg-muted/50 border-none font-bold" 
+                  className="h-12 rounded-xl bg-[#FAF9F6] border-none font-bold" 
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   <Hash className="w-3 h-3" /> ID Rekening (UID)
                 </label>
-                <div className="h-12 flex items-center justify-between px-4 rounded-xl bg-muted/20 border border-border/50">
+                <div className="h-12 flex items-center justify-between px-4 rounded-xl bg-muted/20 border border-[#DFDAD0]">
                   <span className="font-mono font-bold text-xs text-accent">{userData?.accountNumber}</span>
-                  <Badge variant="outline" className="border-primary/20 text-primary text-[7px] font-black h-4 px-1.5">NATIVE</Badge>
+                  <Badge variant="outline" className="border-primary/20 text-primary text-[7px] font-semibold h-4 px-1.5">NATIVE</Badge>
                 </div>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 flex gap-3">
               <Info className="w-4 h-4 text-blue-500 shrink-0" />
-              <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+              <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed">
                 Pastikan nama sesuai dengan ID pemerintah untuk kelancaran proses KYC dan pencairan dana riil.
               </p>
             </div>
@@ -929,7 +929,7 @@ export default function SettingsHubPage() {
             <Button 
               onClick={handleUpdateProfile} 
               disabled={isProcessing || !editName}
-              className="w-full h-14 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl"
+              className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl"
             >
               {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : (
                 <span className="flex items-center gap-2">
@@ -943,18 +943,18 @@ export default function SettingsHubPage() {
 
       {/* DIALOG UBAH KATA SANDI */}
       <Dialog open={isChangePasswordOpen} onOpenChange={setIsChangePasswordOpen}>
-        <DialogContent className="max-w-md rounded-[2.5rem] bg-background border-none p-8 shadow-2xl overflow-hidden">
-          <div className="gold-gradient h-2 w-full absolute top-0 left-0" />
+        <DialogContent className="max-w-md rounded-2xl bg-[#FAF9F6] border-none p-8 shadow-2xl overflow-hidden">
+          <div className="bg-[#111111] hover:bg-[#222222] text-white h-2 w-full absolute top-0 left-0" />
           <DialogHeader className="text-center space-y-2 pt-4">
-            <div className="w-14 h-14 rounded-2xl gold-gradient mx-auto flex items-center justify-center shadow-xl p-3.5 mb-2"><Lock className="text-white w-full h-full" /></div>
-            <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter">Ubah Kata Sandi</DialogTitle>
-            <DialogDescription className="text-[10px] font-bold uppercase tracking-widest italic">Perbarui kredensial keamanan Anda.</DialogDescription>
+            <div className="w-14 h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white mx-auto flex items-center justify-center shadow-xl p-3.5 mb-2"><Lock className="text-white w-full h-full" /></div>
+            <DialogTitle className="text-2xl font-semibold uppercase tracking-tight">Ubah Kata Sandi</DialogTitle>
+            <DialogDescription className="text-[10px] font-bold uppercase tracking-widest">Perbarui kredensial keamanan Anda.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6 pt-6">
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   <Lock className="w-3 h-3" /> Kata Sandi Baru
                 </label>
                 <Input 
@@ -962,11 +962,11 @@ export default function SettingsHubPage() {
                   placeholder="Min. 6 karakter" 
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="h-12 rounded-xl bg-muted/50 border-none font-bold" 
+                  className="h-12 rounded-xl bg-[#FAF9F6] border-none font-bold" 
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   <CheckCircle2 className="w-3 h-3" /> Konfirmasi Kata Sandi
                 </label>
                 <Input 
@@ -974,14 +974,14 @@ export default function SettingsHubPage() {
                   placeholder="Ulangi kata sandi baru" 
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="h-12 rounded-xl bg-muted/50 border-none font-bold" 
+                  className="h-12 rounded-xl bg-[#FAF9F6] border-none font-bold" 
                 />
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10 flex gap-3">
               <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-              <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+              <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed">
                 Peringatan: Jika sesi Anda sudah terlalu lama, Anda mungkin perlu masuk kembali untuk melakukan perubahan ini.
               </p>
             </div>
@@ -989,7 +989,7 @@ export default function SettingsHubPage() {
             <Button 
               onClick={handleChangePassword} 
               disabled={isProcessing || !newPassword || !confirmPassword}
-              className="w-full h-14 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl"
+              className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl"
             >
               {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "PERBARUI KATA SANDI"}
             </Button>
@@ -999,15 +999,15 @@ export default function SettingsHubPage() {
 
       {/* DIALOG TAMBAH METODE */}
       <Dialog open={isAddMethodOpen} onOpenChange={setIsAddMethodOpen}>
-        <DialogContent className="max-w-md rounded-[2.5rem] bg-background border-none p-0 overflow-hidden shadow-2xl">
-          <div className="gold-gradient h-2 w-full" />
+        <DialogContent className="max-w-md rounded-2xl bg-[#FAF9F6] border-none p-0 overflow-hidden shadow-2xl">
+          <div className="bg-[#111111] hover:bg-[#222222] text-white h-2 w-full" />
           <div className="p-8 space-y-8">
             <DialogHeader className="text-center space-y-2">
-              <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter">Tambah Rekening</DialogTitle>
-              <DialogDescription className="text-[10px] font-bold uppercase tracking-widest italic">Daftarkan Bank atau e-Wallet penerima dana.</DialogDescription>
+              <DialogTitle className="text-2xl font-semibold uppercase tracking-tight">Tambah Rekening</DialogTitle>
+              <DialogDescription className="text-[10px] font-bold uppercase tracking-widest">Daftarkan Bank atau e-Wallet penerima dana.</DialogDescription>
             </DialogHeader>
 
-            <div className="bg-muted/30 p-1 rounded-2xl flex gap-1 h-14 border border-border">
+            <div className="bg-[#FAF9F6] p-1 rounded-2xl flex gap-1 h-14 border border-[#DFDAD0]">
               <button 
                 onClick={() => setNewMethod({...newMethod, type: 'bank', provider: ''})}
                 className={cn(
@@ -1032,31 +1032,31 @@ export default function SettingsHubPage() {
               {newMethod.type === 'bank' ? (
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-black text-muted-foreground uppercase ml-1">Nama Provider Bank (BCA, Mandiri, dll)</label>
+                    <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1">Nama Provider Bank (BCA, Mandiri, dll)</label>
                     <div className="relative">
                       <Landmark className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
                       <Input 
                         placeholder="Contoh: BCA" 
                         value={newMethod.provider}
                         onChange={(e) => setNewMethod({...newMethod, provider: e.target.value})}
-                        className="h-14 pl-12 rounded-2xl bg-muted/50 border-none font-bold italic" 
+                        className="h-14 pl-12 rounded-2xl bg-[#FAF9F6] border-none font-bold" 
                       />
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-black text-muted-foreground uppercase ml-1">Nomor Rekening Bank</label>
+                    <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1">Nomor Rekening Bank</label>
                     <Input 
                       placeholder="0000000000" 
                       value={newMethod.accountNumber}
                       onChange={(e) => setNewMethod({...newMethod, accountNumber: e.target.value})}
-                      className="h-14 rounded-2xl bg-muted/50 border-none font-mono font-bold italic" 
+                      className="h-14 rounded-2xl bg-[#FAF9F6] border-none font-mono font-bold" 
                     />
                   </div>
                 </div>
               ) : (
                 <div className="space-y-6">
                   <div className="space-y-3">
-                    <label className="text-[9px] font-black text-muted-foreground uppercase ml-1">Pilih Provider e-Wallet</label>
+                    <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1">Pilih Provider e-Wallet</label>
                     <div className="grid grid-cols-4 gap-3">
                       {EWALLETS.map((ew) => (
                         <button
@@ -1070,7 +1070,7 @@ export default function SettingsHubPage() {
                           <div className={cn("w-10 h-10 rounded-full flex items-center justify-center text-white font-black shadow-lg", ew.color)}>
                             {ew.logo}
                           </div>
-                          <span className="text-[8px] font-black uppercase">{ew.name}</span>
+                          <span className="text-[8px] font-semibold uppercase">{ew.name}</span>
                           {newMethod.provider === ew.name && (
                             <div className="absolute -top-1 -right-1 bg-primary rounded-full p-0.5 shadow-sm">
                               <Check className="w-2.5 h-2.5 text-primary-foreground" />
@@ -1082,14 +1082,14 @@ export default function SettingsHubPage() {
                   </div>
                   
                   <div className="space-y-1.5">
-                    <label className="text-[9px] font-black text-muted-foreground uppercase ml-1">Nomor HP Terdaftar ({newMethod.provider})</label>
+                    <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1">Nomor HP Terdaftar ({newMethod.provider})</label>
                     <div className="relative">
                       <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/40" />
                       <Input 
                         placeholder="0812xxxxxxxx" 
                         value={newMethod.accountNumber}
                         onChange={(e) => setNewMethod({...newMethod, accountNumber: e.target.value})}
-                        className="h-14 pl-12 rounded-2xl bg-muted/50 border-none font-mono font-bold italic" 
+                        className="h-14 pl-12 rounded-2xl bg-[#FAF9F6] border-none font-mono font-bold" 
                       />
                     </div>
                   </div>
@@ -1097,18 +1097,18 @@ export default function SettingsHubPage() {
               )}
 
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1">Nama Pemilik Akun (Sesuai ID/Profil)</label>
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1">Nama Pemilik Akun (Sesuai ID/Profil)</label>
                 <Input 
                   placeholder="Contoh: Alex Thompson" 
                   value={newMethod.accountName}
                   onChange={(e) => setNewMethod({...newMethod, accountName: e.target.value})}
-                  className="h-14 rounded-2xl bg-muted/50 border-none font-bold italic" 
+                  className="h-14 rounded-2xl bg-[#FAF9F6] border-none font-bold" 
                 />
               </div>
 
               <div className="p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 flex gap-3">
                 <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />
-                <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+                <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed">
                   Informasi rekening akan diverifikasi saat Anda melakukan penjualan aset pertama kali. Pastikan data akurat.
                 </p>
               </div>
@@ -1116,7 +1116,7 @@ export default function SettingsHubPage() {
               <Button 
                 onClick={handleAddMethod} 
                 disabled={isProcessing || !newMethod.provider || !newMethod.accountNumber || !newMethod.accountName}
-                className="w-full h-16 gold-gradient text-white rounded-[2rem] font-black italic uppercase shadow-xl tracking-widest"
+                className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl tracking-widest"
               >
                 {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "SIMPAN METODE"}
               </Button>
@@ -1127,20 +1127,20 @@ export default function SettingsHubPage() {
 
       {/* DIALOG SETUP PIN MOBILE APK */}
       <Dialog open={isPinSetupOpen} onOpenChange={setIsPinSetupOpen}>
-        <DialogContent className="max-w-md rounded-[2.5rem] bg-background border-none p-8 shadow-2xl overflow-hidden">
-          <div className="gold-gradient h-2 w-full absolute top-0 left-0" />
+        <DialogContent className="max-w-md rounded-2xl bg-[#FAF9F6] border-none p-8 shadow-2xl overflow-hidden">
+          <div className="bg-[#111111] hover:bg-[#222222] text-white h-2 w-full absolute top-0 left-0" />
           <DialogHeader className="text-center space-y-2 pt-4">
-            <div className="w-14 h-14 rounded-2xl gold-gradient mx-auto flex items-center justify-center shadow-xl p-3.5 mb-2">
+            <div className="w-14 h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white mx-auto flex items-center justify-center shadow-xl p-3.5 mb-2">
               <Lock className="text-white w-full h-full" />
             </div>
-            <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter">Atur PIN Keamanan</DialogTitle>
-            <DialogDescription className="text-[10px] font-bold uppercase tracking-widest italic">PIN 6-digit untuk membuka aplikasi POS.</DialogDescription>
+            <DialogTitle className="text-2xl font-semibold uppercase tracking-tight">Atur PIN Keamanan</DialogTitle>
+            <DialogDescription className="text-[10px] font-bold uppercase tracking-widest">PIN 6-digit untuk membuka aplikasi POS.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-6 pt-6">
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   Masukkan PIN Baru (6 Angka)
                 </label>
                 <Input 
@@ -1151,11 +1151,11 @@ export default function SettingsHubPage() {
                   placeholder="------" 
                   value={setupPinValue}
                   onChange={(e) => setSetupPinValue(e.target.value.replace(/\D/g, ''))}
-                  className="h-14 rounded-2xl bg-muted/50 border-none font-mono text-center text-2xl font-bold tracking-widest italic" 
+                  className="h-14 rounded-2xl bg-[#FAF9F6] border-none font-mono text-center text-2xl font-bold tracking-widest" 
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black text-muted-foreground uppercase ml-1 flex items-center gap-2">
+                <label className="text-[9px] font-semibold text-muted-foreground uppercase ml-1 flex items-center gap-2">
                   Ulangi PIN Baru
                 </label>
                 <Input 
@@ -1166,7 +1166,7 @@ export default function SettingsHubPage() {
                   placeholder="------" 
                   value={setupPinConfirm}
                   onChange={(e) => setSetupPinConfirm(e.target.value.replace(/\D/g, ''))}
-                  className="h-14 rounded-2xl bg-muted/50 border-none font-mono text-center text-2xl font-bold tracking-widest italic" 
+                  className="h-14 rounded-2xl bg-[#FAF9F6] border-none font-mono text-center text-2xl font-bold tracking-widest" 
                 />
               </div>
             </div>
@@ -1174,7 +1174,7 @@ export default function SettingsHubPage() {
             <Button 
               onClick={handleSaveApkPin} 
               disabled={setupPinValue.length !== 6 || setupPinConfirm.length !== 6}
-              className="w-full h-14 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl tracking-wider"
+              className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl tracking-wider"
             >
               SIMPAN PIN KEAMANAN
             </Button>
@@ -1189,16 +1189,16 @@ function SettingsItem({ icon: Icon, label, value, onClick }: any) {
   return (
     <div 
       onClick={onClick}
-      className="flex items-center justify-between p-5 hover:bg-muted/50 transition-all cursor-pointer group"
+      className="flex items-center justify-between p-5 hover:bg-[#FAF9F6] transition-all cursor-pointer group"
     >
       <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-background border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
+        <div className="w-10 h-10 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
           <Icon className="w-5 h-5" />
         </div>
-        <span className="text-sm font-black italic uppercase text-foreground">{label}</span>
+        <span className="text-sm font-semibold uppercase text-foreground">{label}</span>
       </div>
       <div className="flex items-center gap-2">
-        {value && <span className="text-[10px] font-bold text-muted-foreground uppercase italic truncate max-w-[120px]">{value}</span>}
+        {value && <span className="text-[10px] font-bold text-muted-foreground uppercase truncate max-w-[120px]">{value}</span>}
         <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:translate-x-1 transition-transform" />
       </div>
     </div>
@@ -1234,8 +1234,8 @@ function DetailBlock({ label, value, customValue, isMono = false, copyable = fal
   };
 
   return (
-    <div className="space-y-1.5 p-4 rounded-2xl bg-muted/20 border border-border/50">
-      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{label}</p>
+    <div className="space-y-1.5 p-4 rounded-2xl bg-muted/20 border border-[#DFDAD0]">
+      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
       {customValue ? customValue : (
         <div className="flex items-center justify-between gap-2">
           <span className={cn("text-sm font-bold text-foreground", isMono && "font-mono")}>
@@ -1256,16 +1256,16 @@ function PreferenceItem({ icon: Icon, label, desc, value, onClick }: any) {
   return (
     <div onClick={onClick} className={cn("flex items-center justify-between py-4 group", onClick && "cursor-pointer hover:text-primary transition-colors")}>
       <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-muted border border-[#DFDAD0] flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors shrink-0">
           <Icon className="w-5 h-5" />
         </div>
         <div>
-          <p className="text-sm font-black uppercase italic leading-none text-foreground">{label}</p>
+          <p className="text-sm font-semibold uppercase leading-none text-foreground">{label}</p>
           <span className="text-[10px] font-medium text-muted-foreground mt-1 block uppercase">{desc}</span>
         </div>
       </div>
       <div className="flex items-center gap-2">
-        {value && <span className="text-xs font-bold text-muted-foreground uppercase italic">{value}</span>}
+        {value && <span className="text-xs font-bold text-muted-foreground uppercase">{value}</span>}
         {onClick && <ChevronRight className="w-4 h-4 text-muted-foreground/30 group-hover:translate-x-1 transition-transform" />}
       </div>
     </div>

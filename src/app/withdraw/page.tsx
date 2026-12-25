@@ -351,7 +351,7 @@ export default function WithdrawPage() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
@@ -360,19 +360,19 @@ export default function WithdrawPage() {
   // ─── MOBILE RENDERING ──────────────────────────────────────────────────────
   if (isMobile) {
     if (step === 'success') return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 animate-in zoom-in duration-500">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6] p-4 animate-in zoom-in duration-500">
         <div className="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center mb-6">
           <Clock className="w-12 h-12 text-amber-600 animate-pulse" />
         </div>
-        <h2 className="text-3xl font-black italic uppercase text-accent text-center tracking-tighter mb-2">Sedang Diproses</h2>
-        <Card className="w-full max-w-sm liquid-glass border-none rounded-[2rem] p-8 mb-8 text-center">
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status: Pending Verification</p>
-          <p className="text-3xl font-black text-primary italic">Rp {parseFloat(amount).toLocaleString('id-ID')}</p>
-          <div className="mt-4 pt-4 border-t border-primary/5 text-[10px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+        <h2 className="text-3xl font-serif font-bold text-accent text-center tracking-tight mb-2">Sedang Diproses</h2>
+        <Card className="w-full max-w-sm liquid-glass border-none rounded-2xl p-8 mb-8 text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Status: Pending Verification</p>
+          <p className="text-3xl font-semibold text-primary">Rp {parseFloat(amount).toLocaleString('id-ID')}</p>
+          <div className="mt-4 pt-4 border-t border-primary/5 text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
             Dana akan masuk ke rekening {targetBank.toUpperCase()} ({accountNumber}) setelah diverifikasi oleh AliBank V3 Node (Estimasi 5-15 menit).
           </div>
         </Card>
-        <Button className="w-full max-w-sm h-14 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl animate-bounce" onClick={() => router.push('/')}>
+        <Button className="w-full max-w-sm h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl animate-bounce" onClick={() => router.push('/')}>
           Kembali ke Dashboard
         </Button>
       </div>
@@ -380,17 +380,17 @@ export default function WithdrawPage() {
 
     return (
       <TooltipProvider>
-        <div className="min-h-screen pb-32 bg-background">
+        <div className="min-h-screen pb-32 bg-[#FAF9F6]">
           <Navbar />
           
           <main className="container mx-auto px-4 max-w-4xl pt-4">
             <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl gold-gradient flex items-center justify-center shadow-xl p-3">
+                <div className="w-14 h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-xl p-3">
                   <ArrowDownToLine className="text-white w-8 h-8" />
                 </div>
                 <div>
-                  <h1 className="text-3xl font-black text-accent italic uppercase tracking-tighter">Withdraw Assets</h1>
+                  <h1 className="text-3xl font-serif font-bold text-accent tracking-tight">Withdraw Assets</h1>
                   <p className="text-muted-foreground text-sm font-medium">Cairkan likuiditas IDR ke rekening bank riil Anda.</p>
                 </div>
               </div>
@@ -401,14 +401,14 @@ export default function WithdrawPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-8 space-y-6">
-                <Card className="liquid-glass border-none rounded-[2.5rem] p-8 space-y-8 shadow-2xl">
+                <Card className="liquid-glass border-none rounded-2xl p-8 space-y-8 shadow-2xl">
                   {step === 'form' ? (
                     <>
                       {userData?.isSuspended && (
                         <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3">
                           <Lock className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-xs font-black uppercase text-rose-500 tracking-tight">Akun Dibekukan Sementara</p>
+                            <p className="text-xs font-semibold uppercase text-rose-500 tracking-tight">Akun Dibekukan Sementara</p>
                             <p className="text-[10px] text-muted-foreground font-bold mt-0.5">
                               {userData.securityLockReason || "Akun Anda sedang ditangguhkan oleh sistem keamanan AliBank (Audit Forensik / Rekonsiliasi). Penarikan dana dibekukan."}
                             </p>
@@ -421,7 +421,7 @@ export default function WithdrawPage() {
                           <div className="flex items-start gap-3">
                             <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                             <div>
-                              <p className="text-xs font-black uppercase text-amber-500 tracking-tight">Verifikasi KYC Diperlukan</p>
+                              <p className="text-xs font-semibold uppercase text-amber-500 tracking-tight">Verifikasi KYC Diperlukan</p>
                               <p className="text-[10px] text-muted-foreground font-bold mt-0.5">
                                 Sesuai regulasi perbankan, penarikan dana mewajibkan verifikasi identitas (KTP).
                               </p>
@@ -430,7 +430,7 @@ export default function WithdrawPage() {
                           <Button
                             size="sm"
                             onClick={() => router.push('/settings/kyc')}
-                            className="h-8 px-3 rounded-xl gold-gradient text-white text-[9px] font-black uppercase italic shrink-0"
+                            className="h-8 px-3 rounded-xl bg-[#111111] hover:bg-[#222222] text-white text-[9px] font-semibold uppercase shrink-0"
                           >
                             Verifikasi
                           </Button>
@@ -440,7 +440,7 @@ export default function WithdrawPage() {
                       <div className="space-y-6">
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Pilih Bank Tujuan</label>
+                            <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Pilih Bank Tujuan</label>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <HelpCircle className="w-3.5 h-3.5 text-muted-foreground/40 cursor-help" />
@@ -464,28 +464,28 @@ export default function WithdrawPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Nomor Rekening / E-Wallet</label>
+                            <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Nomor Rekening / E-Wallet</label>
                             <Input 
                               placeholder="0000000000"
                               value={accountNumber}
                               onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))}
-                              className="h-14 rounded-2xl liquid-glass border-none font-black italic"
+                              className="h-14 rounded-2xl liquid-glass border-none font-semibold"
                             />
                           </div>
                           <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Nama Pemilik Rekening</label>
+                            <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Nama Pemilik Rekening</label>
                             <Input 
                               placeholder="Sesuai Buku Tabungan"
                               value={accountName}
                               onChange={(e) => setAccountName(e.target.value)}
-                              className="h-14 rounded-2xl liquid-glass border-none font-black italic"
+                              className="h-14 rounded-2xl liquid-glass border-none font-semibold"
                             />
                           </div>
                         </div>
 
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Jumlah Penarikan (IDR)</label>
+                            <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Jumlah Penarikan (IDR)</label>
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <HelpCircle className="w-3.5 h-3.5 text-muted-foreground/40 cursor-help" />
@@ -496,13 +496,13 @@ export default function WithdrawPage() {
                             </Tooltip>
                           </div>
                           <div className="relative">
-                            <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-black text-primary/30">Rp</span>
+                            <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-primary/30">Rp</span>
                             <Input 
                               type="number" 
                               placeholder="0"
                               value={amount}
                               onChange={(e) => setAmount(e.target.value)}
-                              className="h-20 pl-16 text-3xl font-black italic rounded-3xl liquid-glass border-none focus:ring-primary/20"
+                              className="h-20 pl-16 text-3xl font-semibold rounded-3xl liquid-glass border-none focus:ring-primary/20"
                             />
                           </div>
                           <div className="flex flex-wrap gap-2 pt-1">
@@ -511,18 +511,18 @@ export default function WithdrawPage() {
                                 key={preset}
                                 type="button"
                                 onClick={() => setAmount(String(preset))}
-                                className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[9px] font-black uppercase tracking-wider transition-colors"
+                                className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[9px] font-semibold uppercase tracking-wider transition-colors"
                               >
                                 Rp {(preset / 1000).toLocaleString("id-ID")}rb
                               </button>
                             ))}
                           </div>
                           <div className="flex justify-between px-1 pt-1">
-                            <p className="text-[9px] font-black text-muted-foreground uppercase">Saldo Tersedia: Rp {userData?.totalBalance?.toLocaleString('id-ID') || "0"}</p>
+                            <p className="text-[9px] font-semibold text-muted-foreground uppercase">Saldo Tersedia: Rp {userData?.totalBalance?.toLocaleString('id-ID') || "0"}</p>
                             <button 
                               type="button"
                               onClick={() => setAmount(userData?.totalBalance?.toString() || "0")}
-                              className="text-[9px] font-black text-primary uppercase hover:underline"
+                              className="text-[9px] font-semibold text-primary uppercase hover:underline"
                             >
                               Tarik Semua
                             </button>
@@ -533,7 +533,7 @@ export default function WithdrawPage() {
                       <Button 
                         onClick={handleReviewWithdraw}
                         disabled={!amount || !targetBank || !accountNumber || !accountName}
-                        className="w-full h-16 gold-gradient text-white text-lg font-black italic uppercase rounded-3xl shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95"
+                        className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white text-lg font-semibold uppercase rounded-3xl shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95"
                       >
                         REVIEW PENARIKAN <ChevronRight className="w-5 h-5" />
                       </Button>
@@ -541,26 +541,26 @@ export default function WithdrawPage() {
                   ) : (
                     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
                       <div className="text-center space-y-2">
-                        <h3 className="text-xl font-black italic uppercase text-accent">Konfirmasi Penarikan</h3>
+                        <h3 className="text-xl font-semibold uppercase text-accent">Konfirmasi Penarikan</h3>
                         <p className="text-xs text-muted-foreground font-medium">Pastikan data berikut sudah benar sebelum eksekusi.</p>
                       </div>
 
-                      <div className="space-y-4 p-6 rounded-[2rem] bg-primary/5 border border-primary/10">
+                      <div className="space-y-4 p-6 rounded-2xl bg-primary/5 border border-primary/10">
                         <div className="flex justify-between py-2 border-b border-primary/5">
-                          <span className="text-[10px] font-black uppercase text-muted-foreground">Bank Tujuan</span>
-                          <span className="text-sm font-black text-accent">{selectedBankName}</span>
+                          <span className="text-[10px] font-semibold uppercase text-muted-foreground">Bank Tujuan</span>
+                          <span className="text-sm font-semibold text-accent">{selectedBankName}</span>
                         </div>
                         <div className="flex justify-between py-2 border-b border-primary/5">
-                          <span className="text-[10px] font-black uppercase text-muted-foreground">No. Rekening</span>
-                          <span className="text-sm font-black text-accent">{accountNumber}</span>
+                          <span className="text-[10px] font-semibold uppercase text-muted-foreground">No. Rekening</span>
+                          <span className="text-sm font-semibold text-accent">{accountNumber}</span>
                         </div>
                         <div className="flex justify-between py-2 border-b border-primary/5">
-                          <span className="text-[10px] font-black uppercase text-muted-foreground">Atas Nama</span>
-                          <span className="text-sm font-black text-accent">{accountName}</span>
+                          <span className="text-[10px] font-semibold uppercase text-muted-foreground">Atas Nama</span>
+                          <span className="text-sm font-semibold text-accent">{accountName}</span>
                         </div>
                         <div className="flex justify-between py-4">
-                          <span className="text-sm font-black uppercase text-accent">Total Dicairkan</span>
-                          <span className="text-2xl font-black text-primary italic">Rp {parseFloat(amount).toLocaleString('id-ID')}</span>
+                          <span className="text-sm font-semibold uppercase text-accent">Total Dicairkan</span>
+                          <span className="text-2xl font-semibold text-primary">Rp {parseFloat(amount).toLocaleString('id-ID')}</span>
                         </div>
                       </div>
 
@@ -575,7 +575,7 @@ export default function WithdrawPage() {
                         <Button 
                           onClick={handleWithdraw}
                           disabled={isProcessing}
-                          className="flex-[2] h-14 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-lg"
+                          className="flex-[2] h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-lg"
                         >
                           {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "KONFIRMASI PENARIKAN"}
                         </Button>
@@ -585,34 +585,34 @@ export default function WithdrawPage() {
                 </Card>
 
                 {withdrawHistory.length > 0 && (
-                  <Card className="liquid-glass border-none rounded-[2.5rem] p-6 space-y-4 shadow-xl">
+                  <Card className="liquid-glass border-none rounded-2xl p-6 space-y-4 shadow-xl">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <History className="w-4 h-4 text-primary" />
-                        <h4 className="text-xs font-black uppercase italic tracking-wider text-accent">Riwayat & Status Penarikan</h4>
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-accent">Riwayat & Status Penarikan</h4>
                       </div>
-                      <Badge variant="outline" className="text-[8px] font-black uppercase border-primary/20 text-primary">
+                      <Badge variant="outline" className="text-[8px] font-semibold uppercase border-primary/20 text-primary">
                         Real-time Kliring
                       </Badge>
                     </div>
                     <div className="space-y-3">
                       {withdrawHistory.map((tx: any) => (
-                        <div key={tx.id} className="p-4 rounded-2xl bg-background/60 border border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div key={tx.id} className="p-4 rounded-2xl bg-[#FAF9F6]/60 border border-[#DFDAD0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="space-y-1">
-                            <p className="text-xs font-black italic uppercase text-foreground">{tx.description}</p>
+                            <p className="text-xs font-semibold uppercase text-foreground">{tx.description}</p>
                             <p className="text-[10px] font-bold text-muted-foreground">
                               {tx.date ? new Date(tx.date).toLocaleString("id-ID") : "Baru saja"}
                             </p>
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-3">
                             <div className="text-right">
-                              <p className="text-sm font-black italic text-primary">Rp {(Number(tx.amount) || 0).toLocaleString("id-ID")}</p>
+                              <p className="text-sm font-semibold text-primary">Rp {(Number(tx.amount) || 0).toLocaleString("id-ID")}</p>
                               {tx.status === "pending" ? (
-                                <Badge className="bg-amber-500/15 text-amber-500 border-none text-[8px] font-black uppercase">Menunggu Kliring</Badge>
+                                <Badge className="bg-amber-500/15 text-amber-500 border-none text-[8px] font-semibold uppercase">Menunggu Kliring</Badge>
                               ) : tx.status === "rejected" ? (
-                                <Badge className="bg-rose-500/15 text-rose-500 border-none text-[8px] font-black uppercase">Dibatalkan / Refunded</Badge>
+                                <Badge className="bg-rose-500/15 text-rose-500 border-none text-[8px] font-semibold uppercase">Dibatalkan / Refunded</Badge>
                               ) : (
-                                <Badge className="bg-emerald-500/15 text-emerald-500 border-none text-[8px] font-black uppercase">Dicairkan</Badge>
+                                <Badge className="bg-emerald-500/15 text-emerald-500 border-none text-[8px] font-semibold uppercase">Dicairkan</Badge>
                               )}
                             </div>
                             {tx.status === "pending" && (
@@ -621,7 +621,7 @@ export default function WithdrawPage() {
                                 variant="outline"
                                 disabled={cancellingId === tx.id}
                                 onClick={() => handleCancelPendingWithdraw(tx)}
-                                className="h-9 px-3 rounded-xl text-[9px] font-black uppercase border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
+                                className="h-9 px-3 rounded-xl text-[9px] font-semibold uppercase border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
                               >
                                 {cancellingId === tx.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <><RotateCcw className="w-3 h-3 mr-1" /> Batalkan</>}
                               </Button>
@@ -635,33 +635,33 @@ export default function WithdrawPage() {
               </div>
 
               <div className="lg:col-span-4 space-y-6">
-                <Card className="liquid-glass-dark rounded-[2.5rem] p-8 text-white border-none shadow-2xl">
+                <Card className="bg-white border border-[#DFDAD0] text-[#111111] shadow-sm rounded-2xl p-8 text-white border-none shadow-2xl">
                   <div className="flex items-center gap-2 mb-6">
                     <ShieldCheck className="w-6 h-6 text-primary" />
-                    <h4 className="text-sm font-black uppercase italic tracking-tighter">Withdraw Policy</h4>
+                    <h4 className="text-sm font-semibold uppercase tracking-tight">Withdraw Policy</h4>
                   </div>
                   <ul className="space-y-4">
                     <li className="flex gap-3">
                       <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                      <p className="text-[10px] font-bold text-white/70 leading-relaxed italic uppercase">
+                      <p className="text-[10px] font-bold text-white/70 leading-relaxed uppercase">
                         SETIAP PENARIKAN HARUS MELEWATI VERIFIKASI ALI-NODE V3 UNTUK KEAMANAN ASET.
                       </p>
                     </li>
                     <li className="flex gap-3">
                       <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                      <p className="text-[10px] font-bold text-white/70 leading-relaxed italic uppercase">
+                      <p className="text-[10px] font-bold text-white/70 leading-relaxed uppercase">
                         BIAYA PENARIKAN: **GRATIS (0%)**. ESTIMASI MASUK KE BANK: 5-15 MENIT.
                       </p>
                     </li>
                   </ul>
                 </Card>
 
-                <Card className="liquid-glass rounded-[2rem] p-6 space-y-4 border-primary/10">
+                <Card className="liquid-glass rounded-2xl p-6 space-y-4 border-primary/10">
                   <div className="flex items-center gap-3 text-accent">
                     <AlertCircle className="w-5 h-5 text-primary" />
-                    <h4 className="text-[10px] font-black uppercase tracking-widest">Informasi Riil</h4>
+                    <h4 className="text-[10px] font-semibold uppercase tracking-widest">Informasi Riil</h4>
                   </div>
-                  <p className="text-[9px] text-muted-foreground font-medium italic leading-relaxed">
+                  <p className="text-[9px] text-muted-foreground font-medium leading-relaxed">
                     Untuk pengiriman dana **secara riil** ke rekening bank fisik, sistem memerlukan koneksi ke Payment Gateway API (seperti Xendit/Midtrans). Saat ini transaksi Anda masuk ke antrean verifikasi Admin.
                   </p>
                 </Card>
@@ -683,9 +683,9 @@ export default function WithdrawPage() {
         {/* MAIN CONTAINER */}
         <main className="lg:ml-64 flex-1 flex flex-col min-w-0 bg-[#FAF9F6] text-[#111111]">
           {/* HEADER */}
-          <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+          <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
             <div className="flex items-center gap-4">
-              <h2 className="text-xl font-black text-foreground uppercase italic tracking-tight">Tarik Tunai</h2>
+              <h2 className="text-xl font-serif font-bold text-foreground tracking-tight">Tarik Tunai</h2>
               <Badge className="bg-primary/10 text-primary border-primary/20 px-3 h-5 rounded-full font-bold uppercase tracking-widest text-[8px]">
                 Layanan Perbankan
               </Badge>
@@ -694,8 +694,8 @@ export default function WithdrawPage() {
               <button className="p-2 hover:bg-muted rounded-full relative" onClick={() => router.back()}>
                 <ChevronLeft className="w-5 h-5 text-muted-foreground" />
               </button>
-              <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-border">
-                <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-black italic text-[10px] uppercase">
+              <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-[#DFDAD0]">
+                <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-semibold text-[10px] uppercase">
                   {userData?.name?.[0] || user?.email?.[0] || "U"}
                 </div>
               </div>
@@ -709,29 +709,29 @@ export default function WithdrawPage() {
                 <div className="w-24 h-24 rounded-full bg-amber-500/10 flex items-center justify-center mb-6">
                   <Clock className="w-12 h-12 text-amber-500 animate-pulse" />
                 </div>
-                <h2 className="text-3xl font-black italic uppercase text-foreground text-center tracking-tighter mb-2">Sedang Diproses</h2>
-                <Card className="w-full bg-card border border-border rounded-[2rem] p-8 mb-8 text-center">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Status: Pending Verification</p>
-                  <p className="text-3xl font-black text-primary italic">Rp {parseFloat(amount).toLocaleString('id-ID')}</p>
-                  <div className="mt-4 pt-4 border-t border-border text-[10px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+                <h2 className="text-3xl font-serif font-bold text-foreground text-center tracking-tight mb-2">Sedang Diproses</h2>
+                <Card className="w-full bg-white border border-[#DFDAD0] rounded-2xl p-8 mb-8 text-center">
+                  <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Status: Pending Verification</p>
+                  <p className="text-3xl font-semibold text-primary">Rp {parseFloat(amount).toLocaleString('id-ID')}</p>
+                  <div className="mt-4 pt-4 border-t border-[#DFDAD0] text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
                     Dana akan masuk ke rekening {targetBank.toUpperCase()} ({accountNumber}) setelah diverifikasi oleh AliBank V3 Node (Estimasi 5-15 menit).
                   </div>
                 </Card>
-                <Button className="w-full h-14 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl" onClick={() => router.push('/')}>
+                <Button className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl" onClick={() => router.push('/')}>
                   Kembali ke Dashboard
                 </Button>
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div className="lg:col-span-8 space-y-6">
-                  <Card className="bg-card border border-border rounded-[2.5rem] p-8 space-y-8 shadow-sm">
+                  <Card className="bg-white border border-[#DFDAD0] rounded-2xl p-8 space-y-8 shadow-sm">
                     {step === 'form' ? (
                       <>
                         {userData?.isSuspended && (
                           <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3">
                             <Lock className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
                             <div>
-                              <p className="text-xs font-black uppercase text-rose-500 tracking-tight">Akun Dibekukan Sementara</p>
+                              <p className="text-xs font-semibold uppercase text-rose-500 tracking-tight">Akun Dibekukan Sementara</p>
                               <p className="text-[10px] text-muted-foreground font-bold mt-0.5">
                                 {userData.securityLockReason || "Akun Anda sedang ditangguhkan oleh sistem keamanan AliBank (Audit Forensik / Rekonsiliasi). Penarikan dana dibekukan."}
                               </p>
@@ -744,7 +744,7 @@ export default function WithdrawPage() {
                             <div className="flex items-start gap-3">
                               <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                               <div>
-                                <p className="text-xs font-black uppercase text-amber-500 tracking-tight">Verifikasi KYC Diperlukan</p>
+                                <p className="text-xs font-semibold uppercase text-amber-500 tracking-tight">Verifikasi KYC Diperlukan</p>
                                 <p className="text-[10px] text-muted-foreground font-bold mt-0.5">
                                   Sesuai regulasi perbankan, penarikan dana mewajibkan verifikasi identitas (KTP).
                                 </p>
@@ -753,7 +753,7 @@ export default function WithdrawPage() {
                             <Button
                               size="sm"
                               onClick={() => router.push('/settings/kyc')}
-                              className="h-8 px-3 rounded-xl gold-gradient text-white text-[9px] font-black uppercase italic shrink-0"
+                              className="h-8 px-3 rounded-xl bg-[#111111] hover:bg-[#222222] text-white text-[9px] font-semibold uppercase shrink-0"
                             >
                               Verifikasi
                             </Button>
@@ -763,12 +763,12 @@ export default function WithdrawPage() {
                         <div className="space-y-6">
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Pilih Bank Tujuan</label>
+                              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Pilih Bank Tujuan</label>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <HelpCircle className="w-3.5 h-3.5 text-muted-foreground/40 cursor-help" />
                                 </TooltipTrigger>
-                                <TooltipContent className="bg-card border border-border text-foreground p-3 rounded-xl max-w-xs">
+                                <TooltipContent className="bg-white border border-[#DFDAD0] text-foreground p-3 rounded-xl max-w-xs">
                                   <p className="text-[10px] font-bold">Pilih institusi perbankan tempat dana Anda akan dikirimkan.</p>
                                 </TooltipContent>
                               </Tooltip>
@@ -777,7 +777,7 @@ export default function WithdrawPage() {
                               <SelectTrigger className="h-14 rounded-2xl bg-muted border-none font-bold text-sm text-foreground">
                                 <SelectValue placeholder="Pilih Bank..." />
                               </SelectTrigger>
-                              <SelectContent className="rounded-2xl border border-border bg-card">
+                              <SelectContent className="rounded-2xl border border-[#DFDAD0] bg-card">
                                 {availableBanks.map((bank) => (
                                   <SelectItem key={bank.id} value={bank.id} className="font-bold text-xs uppercase">{bank.name}</SelectItem>
                                 ))}
@@ -787,45 +787,45 @@ export default function WithdrawPage() {
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Nomor Rekening / E-Wallet</label>
+                              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Nomor Rekening / E-Wallet</label>
                               <Input 
                                 placeholder="0000000000"
                                 value={accountNumber}
                                 onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))}
-                                className="h-14 rounded-2xl bg-muted border-none font-black italic text-foreground"
+                                className="h-14 rounded-2xl bg-muted border-none font-semibold text-foreground"
                               />
                             </div>
                             <div className="space-y-2">
-                              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Nama Pemilik Rekening</label>
+                              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Nama Pemilik Rekening</label>
                               <Input 
                                 placeholder="Sesuai Buku Tabungan"
                                 value={accountName}
                                 onChange={(e) => setAccountName(e.target.value)}
-                                className="h-14 rounded-2xl bg-muted border-none font-black italic text-foreground"
+                                className="h-14 rounded-2xl bg-muted border-none font-semibold text-foreground"
                               />
                             </div>
                           </div>
 
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Jumlah Penarikan (IDR)</label>
+                              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Jumlah Penarikan (IDR)</label>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <HelpCircle className="w-3.5 h-3.5 text-muted-foreground/40 cursor-help" />
                                 </TooltipTrigger>
-                                <TooltipContent className="bg-card border border-border text-foreground p-3 rounded-xl max-w-xs">
+                                <TooltipContent className="bg-white border border-[#DFDAD0] text-foreground p-3 rounded-xl max-w-xs">
                                   <p className="text-[10px] font-bold">Masukkan jumlah nominal yang ingin Anda tarik. Minimum penarikan adalah Rp 50.000.</p>
                                 </TooltipContent>
                               </Tooltip>
                             </div>
                             <div className="relative">
-                              <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-black text-primary/30">Rp</span>
+                              <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-semibold text-primary/30">Rp</span>
                               <Input 
                                 type="number" 
                                 placeholder="0"
                                 value={amount}
                                 onChange={(e) => setAmount(e.target.value)}
-                                className="h-20 pl-16 text-3xl font-black italic rounded-3xl bg-muted border-none text-foreground focus:ring-primary/20"
+                                className="h-20 pl-16 text-3xl font-semibold rounded-3xl bg-muted border-none text-foreground focus:ring-primary/20"
                               />
                             </div>
                             <div className="flex flex-wrap gap-2 pt-1">
@@ -834,18 +834,18 @@ export default function WithdrawPage() {
                                   key={preset}
                                   type="button"
                                   onClick={() => setAmount(String(preset))}
-                                  className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[9px] font-black uppercase tracking-wider transition-colors"
+                                  className="px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[9px] font-semibold uppercase tracking-wider transition-colors"
                                 >
                                   Rp {(preset / 1000).toLocaleString("id-ID")}rb
                                 </button>
                               ))}
                             </div>
                             <div className="flex justify-between px-1 pt-1">
-                              <p className="text-[9px] font-black text-muted-foreground uppercase">Saldo Tersedia: Rp {userData?.totalBalance?.toLocaleString('id-ID') || "0"}</p>
+                              <p className="text-[9px] font-semibold text-muted-foreground uppercase">Saldo Tersedia: Rp {userData?.totalBalance?.toLocaleString('id-ID') || "0"}</p>
                               <button 
                                 type="button"
                                 onClick={() => setAmount(userData?.totalBalance?.toString() || "0")}
-                                className="text-[9px] font-black text-primary uppercase hover:underline"
+                                className="text-[9px] font-semibold text-primary uppercase hover:underline"
                               >
                                 Tarik Semua
                               </button>
@@ -856,7 +856,7 @@ export default function WithdrawPage() {
                         <Button 
                           onClick={handleReviewWithdraw}
                           disabled={!amount || !targetBank || !accountNumber || !accountName}
-                          className="w-full h-16 gold-gradient text-white text-lg font-black italic uppercase rounded-3xl shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95 border-none"
+                          className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white text-lg font-semibold uppercase rounded-3xl shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95 border-none"
                         >
                           REVIEW PENARIKAN <ChevronRight className="w-5 h-5" />
                         </Button>
@@ -864,26 +864,26 @@ export default function WithdrawPage() {
                     ) : (
                       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
                         <div className="text-center space-y-2">
-                          <h3 className="text-xl font-black italic uppercase text-foreground">Konfirmasi Penarikan</h3>
+                          <h3 className="text-xl font-semibold uppercase text-foreground">Konfirmasi Penarikan</h3>
                           <p className="text-xs text-muted-foreground font-medium">Pastikan data berikut sudah benar sebelum eksekusi.</p>
                         </div>
 
-                        <div className="space-y-4 p-6 rounded-[2rem] bg-card border border-border">
-                          <div className="flex justify-between py-2 border-b border-border">
-                            <span className="text-[10px] font-black uppercase text-muted-foreground">Bank Tujuan</span>
-                            <span className="text-sm font-black text-foreground">{selectedBankName}</span>
+                        <div className="space-y-4 p-6 rounded-2xl bg-white border border-[#DFDAD0]">
+                          <div className="flex justify-between py-2 border-b border-[#DFDAD0]">
+                            <span className="text-[10px] font-semibold uppercase text-muted-foreground">Bank Tujuan</span>
+                            <span className="text-sm font-semibold text-foreground">{selectedBankName}</span>
                           </div>
-                          <div className="flex justify-between py-2 border-b border-border">
-                            <span className="text-[10px] font-black uppercase text-muted-foreground">No. Rekening</span>
-                            <span className="text-sm font-black text-foreground">{accountNumber}</span>
+                          <div className="flex justify-between py-2 border-b border-[#DFDAD0]">
+                            <span className="text-[10px] font-semibold uppercase text-muted-foreground">No. Rekening</span>
+                            <span className="text-sm font-semibold text-foreground">{accountNumber}</span>
                           </div>
-                          <div className="flex justify-between py-2 border-b border-border">
-                            <span className="text-[10px] font-black uppercase text-muted-foreground">Atas Nama</span>
-                            <span className="text-sm font-black text-foreground">{accountName}</span>
+                          <div className="flex justify-between py-2 border-b border-[#DFDAD0]">
+                            <span className="text-[10px] font-semibold uppercase text-muted-foreground">Atas Nama</span>
+                            <span className="text-sm font-semibold text-foreground">{accountName}</span>
                           </div>
                           <div className="flex justify-between py-4">
-                            <span className="text-sm font-black uppercase text-foreground">Total Dicairkan</span>
-                            <span className="text-2xl font-black text-primary italic">Rp {parseFloat(amount).toLocaleString('id-ID')}</span>
+                            <span className="text-sm font-semibold uppercase text-foreground">Total Dicairkan</span>
+                            <span className="text-2xl font-semibold text-primary">Rp {parseFloat(amount).toLocaleString('id-ID')}</span>
                           </div>
                         </div>
 
@@ -898,7 +898,7 @@ export default function WithdrawPage() {
                           <Button 
                             onClick={handleWithdraw}
                             disabled={isProcessing}
-                            className="flex-[2] h-14 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-lg border-none"
+                            className="flex-[2] h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-lg border-none"
                           >
                             {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : "KONFIRMASI PENARIKAN"}
                           </Button>
@@ -908,34 +908,34 @@ export default function WithdrawPage() {
                   </Card>
 
                   {withdrawHistory.length > 0 && (
-                    <Card className="bg-card border border-border rounded-[2.5rem] p-8 space-y-5 shadow-sm">
+                    <Card className="bg-white border border-[#DFDAD0] rounded-2xl p-8 space-y-5 shadow-sm">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
                           <History className="w-5 h-5 text-primary" />
-                          <h4 className="text-sm font-black uppercase italic tracking-wider text-foreground">Riwayat & Status Penarikan Terakhir</h4>
+                          <h4 className="text-sm font-semibold uppercase tracking-wider text-foreground">Riwayat & Status Penarikan Terakhir</h4>
                         </div>
-                        <Badge variant="outline" className="text-[9px] font-black uppercase border-primary/20 text-primary">
+                        <Badge variant="outline" className="text-[9px] font-semibold uppercase border-primary/20 text-primary">
                           Real-time Kliring
                         </Badge>
                       </div>
                       <div className="space-y-3">
                         {withdrawHistory.map((tx: any) => (
-                          <div key={tx.id} className="p-4 rounded-2xl bg-muted/40 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div key={tx.id} className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="space-y-1">
-                              <p className="text-xs font-black italic uppercase text-foreground">{tx.description}</p>
+                              <p className="text-xs font-semibold uppercase text-foreground">{tx.description}</p>
                               <p className="text-[10px] font-bold text-muted-foreground">
                                 {tx.date ? new Date(tx.date).toLocaleString("id-ID") : "Baru saja"}
                               </p>
                             </div>
                             <div className="flex items-center justify-between sm:justify-end gap-4">
                               <div className="text-right">
-                                <p className="text-sm font-black italic text-primary">Rp {(Number(tx.amount) || 0).toLocaleString("id-ID")}</p>
+                                <p className="text-sm font-semibold text-primary">Rp {(Number(tx.amount) || 0).toLocaleString("id-ID")}</p>
                                 {tx.status === "pending" ? (
-                                  <Badge className="bg-amber-500/15 text-amber-500 border-none text-[8px] font-black uppercase mt-1">Menunggu Kliring Admin</Badge>
+                                  <Badge className="bg-amber-500/15 text-amber-500 border-none text-[8px] font-semibold uppercase mt-1">Menunggu Kliring Admin</Badge>
                                 ) : tx.status === "rejected" ? (
-                                  <Badge className="bg-rose-500/15 text-rose-500 border-none text-[8px] font-black uppercase mt-1">Dibatalkan / Dana Dikembalikan</Badge>
+                                  <Badge className="bg-rose-500/15 text-rose-500 border-none text-[8px] font-semibold uppercase mt-1">Dibatalkan / Dana Dikembalikan</Badge>
                                 ) : (
-                                  <Badge className="bg-emerald-500/15 text-emerald-500 border-none text-[8px] font-black uppercase mt-1">Berhasil Dicairkan</Badge>
+                                  <Badge className="bg-emerald-500/15 text-emerald-500 border-none text-[8px] font-semibold uppercase mt-1">Berhasil Dicairkan</Badge>
                                 )}
                               </div>
                               {tx.status === "pending" && (
@@ -944,7 +944,7 @@ export default function WithdrawPage() {
                                   variant="outline"
                                   disabled={cancellingId === tx.id}
                                   onClick={() => handleCancelPendingWithdraw(tx)}
-                                  className="h-9 px-3 rounded-xl text-[9px] font-black uppercase border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
+                                  className="h-9 px-3 rounded-xl text-[9px] font-semibold uppercase border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
                                 >
                                   {cancellingId === tx.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <><RotateCcw className="w-3 h-3 mr-1" /> Batalkan & Refund</>}
                                 </Button>
@@ -958,33 +958,33 @@ export default function WithdrawPage() {
                 </div>
 
                 <div className="lg:col-span-4 space-y-6">
-                  <Card className="bg-card rounded-[2.5rem] p-8 text-foreground border border-border shadow-sm">
+                  <Card className="bg-card rounded-2xl p-8 text-foreground border border-[#DFDAD0] shadow-sm">
                     <div className="flex items-center gap-2 mb-6">
                       <ShieldCheck className="w-6 h-6 text-primary" />
-                      <h4 className="text-sm font-black uppercase italic tracking-tighter">Withdraw Policy</h4>
+                      <h4 className="text-sm font-semibold uppercase tracking-tight">Withdraw Policy</h4>
                     </div>
                     <ul className="space-y-4">
                       <li className="flex gap-3">
                         <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                        <p className="text-[10px] font-bold text-muted-foreground leading-relaxed italic uppercase">
+                        <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase">
                           SETIAP PENARIKAN HARUS MELEWATI VERIFIKASI ALI-NODE V3 UNTUK KEAMANAN ASET.
                         </p>
                       </li>
                       <li className="flex gap-3">
                         <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                        <p className="text-[10px] font-bold text-muted-foreground leading-relaxed italic uppercase">
+                        <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase">
                           BIAYA PENARIKAN: **GRATIS (0%)**. ESTIMASI MASUK KE BANK: 5-15 MENIT.
                         </p>
                       </li>
                     </ul>
                   </Card>
 
-                  <Card className="bg-card rounded-[2rem] p-6 space-y-4 border border-border shadow-sm">
+                  <Card className="bg-card rounded-2xl p-6 space-y-4 border border-[#DFDAD0] shadow-sm">
                     <div className="flex items-center gap-3 text-foreground">
                       <AlertCircle className="w-5 h-5 text-primary" />
-                      <h4 className="text-[10px] font-black uppercase tracking-widest">Informasi Riil</h4>
+                      <h4 className="text-[10px] font-semibold uppercase tracking-widest">Informasi Riil</h4>
                     </div>
-                    <p className="text-[9px] text-muted-foreground font-medium italic leading-relaxed">
+                    <p className="text-[9px] text-muted-foreground font-medium leading-relaxed">
                       Untuk pengiriman dana **secara riil** ke rekening bank fisik, sistem memerlukan koneksi ke Payment Gateway API (seperti Xendit/Midtrans). Saat ini transaksi Anda masuk ke antrean verifikasi Admin.
                     </p>
                   </Card>

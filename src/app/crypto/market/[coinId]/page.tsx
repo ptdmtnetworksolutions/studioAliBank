@@ -465,7 +465,7 @@ export default function MarketDetailPage() {
       <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
         
         {/* DESKTOP INSTITUTIONAL TOPBAR (lg:flex) */}
-        <header className="hidden lg:flex h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] items-center justify-between px-8 sticky top-0 z-40">
+        <header className="hidden lg:flex h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] items-center justify-between px-8 sticky top-0 z-40">
           <div className="flex items-center gap-4">
             <button 
               onClick={() => router.push('/crypto')} 
@@ -586,7 +586,7 @@ export default function MarketDetailPage() {
               <div className={cn("w-6 h-6 rounded-full flex items-center justify-center overflow-hidden", isAlix ? "bg-[#F4B728] p-1" : "bg-[#EDE9E3]")}>
                 {isAlix ? <LogoIcon className="text-black" /> : <span className="font-bold text-[8px]">{symbol[0]}</span>}
               </div>
-              <h1 className="font-serif text-base font-bold text-[#111111] uppercase">{displayPair}</h1>
+              <h1 className="font-serif text-base font-bold text-[#111111]">{displayPair}</h1>
               <ChevronDown className="w-3.5 h-3.5 text-[#888888]" />
             </div>
           </div>

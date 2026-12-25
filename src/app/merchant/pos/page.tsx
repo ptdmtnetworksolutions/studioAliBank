@@ -611,7 +611,7 @@ export default function PosTerminalPage() {
             <div className="flex items-center gap-2">
               <LogoIcon className="h-7 w-7" />
               <div>
-                <h1 className="text-sm font-bold tracking-tight text-[#111111]">AliBank All-in-One EDC</h1>
+                <h1 className="font-serif text-sm font-bold tracking-tight text-[#111111]">AliBank All-in-One EDC</h1>
                 <p className="text-[11px] text-[#666666]">
                   TID: {edcConfig.terminalId} • {hasAndroidBridge ? "Android EDC Aktif" : "Web POS Mode"}
                 </p>
@@ -814,7 +814,7 @@ export default function PosTerminalPage() {
                     <Badge className="bg-[#F4B728]/20 text-emerald-700 border-[#F4B728]/50 mb-1">
                       {getEntryModeLabel(selectedMode)}
                     </Badge>
-                    <h2 className="text-lg font-bold text-[#111111]">{formatRupiah(Number(amount || 0))}</h2>
+                    <h2 className="font-serif text-lg font-bold text-[#111111]">{formatRupiah(Number(amount || 0))}</h2>
                   </div>
                   <Button
                     variant="ghost"
@@ -947,7 +947,7 @@ export default function PosTerminalPage() {
                     <Badge className="bg-amber-50 text-amber-800 border-amber-300">
                       Menunggu Pembayaran • {activeTx.entryModeLabel}
                     </Badge>
-                    <h2 className="text-2xl font-bold text-[#111111] mt-1">
+                    <h2 className="font-serif text-2xl font-bold text-[#111111] mt-1">
                       {formatRupiah(activeTx.amountIdr)}
                     </h2>
                     <p className="text-xs font-mono text-[#666666]">{activeTx.orderId}</p>
@@ -1088,7 +1088,7 @@ export default function PosTerminalPage() {
                   <div className="mx-auto w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center">
                     <CheckCircle2 className="h-8 w-8 text-emerald-700" />
                   </div>
-                  <h2 className="text-xl font-bold text-[#111111]">Pembayaran Disetujui</h2>
+                  <h2 className="font-serif text-xl font-bold text-[#111111]">Pembayaran Disetujui</h2>
                   <p className="text-2xl font-mono font-bold text-emerald-700">
                     {formatRupiah(activeTx.amountIdr)}
                   </p>
@@ -1168,7 +1168,7 @@ export default function PosTerminalPage() {
             <Card className="bg-white border-[#DFDAD0] p-4 rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-bold text-[#111111]">Ringkasan Shift Hari Ini</h2>
+                  <h2 className="font-serif text-sm font-bold text-[#111111]">Ringkasan Shift Hari Ini</h2>
                   <p className="text-xs text-[#666666]">{summary?.date || new Date().toISOString().slice(0, 10)}</p>
                 </div>
                 <Button
@@ -1283,7 +1283,7 @@ export default function PosTerminalPage() {
           <Card className="bg-white border-[#DFDAD0] p-5 rounded-2xl space-y-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-emerald-700" />
-              <h2 className="text-sm font-bold text-[#111111]">Profil Terminal & Kepatuhan Acquirer</h2>
+              <h2 className="font-serif text-sm font-bold text-[#111111]">Profil Terminal & Kepatuhan Acquirer</h2>
             </div>
 
             <div className="space-y-3 text-sm">

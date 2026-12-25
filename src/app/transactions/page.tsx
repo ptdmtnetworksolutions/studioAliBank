@@ -365,7 +365,7 @@ export default function AssetsPage() {
         {/* MAIN CONTAINER */}
         <main className={cn("flex-1 flex flex-col min-w-0 bg-[#FAF9F6] text-[#111111]", "lg:ml-64")}>
           {/* HEADER */}
-          <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-6 sm:px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+          <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-6 sm:px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
             <div className="flex items-center gap-3">
               <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#111111] tracking-tight">Portofolio & Riwayat Aktivitas</h2>
               <span className="text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 bg-[#FAF9F6] border border-[#DFDAD0] text-[#666666] rounded-sm hidden sm:inline">

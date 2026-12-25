@@ -392,28 +392,28 @@ export default function CryptoSendPage() {
   };
 
   if (step === 'success') return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 animate-in zoom-in duration-500">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6] p-4 animate-in zoom-in duration-500">
       <div className="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center mb-6">
         <ShieldCheck className="w-12 h-12 text-green-600" />
       </div>
-      <h2 className="text-3xl font-black italic uppercase text-foreground text-center tracking-tighter mb-2">PENGIRIMAN BERHASIL</h2>
-      <p className="text-[10px] font-black text-muted-foreground uppercase mb-8 tracking-widest">Tervalidasi oleh Infrastruktur AliBank V3</p>
+      <h2 className="text-3xl font-serif font-bold text-foreground text-center tracking-tight mb-2">PENGIRIMAN BERHASIL</h2>
+      <p className="text-[10px] font-semibold text-muted-foreground uppercase mb-8 tracking-widest">Tervalidasi oleh Infrastruktur AliBank V3</p>
       
-      <Card className="w-full max-w-sm liquid-glass rounded-[2.5rem] p-8 mb-8 text-center space-y-4 shadow-2xl">
+      <Card className="w-full max-w-sm liquid-glass rounded-2xl p-8 mb-8 text-center space-y-4 shadow-2xl">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Jumlah Yang Dikirim</p>
-          <p className="text-3xl font-black text-foreground dark:text-primary italic">{amount} {assetType}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Jumlah Yang Dikirim</p>
+          <p className="text-3xl font-semibold text-foreground dark:text-primary">{amount} {assetType}</p>
         </div>
         <div className="pt-4 border-t border-primary/5 space-y-2">
           <p className="text-[8px] font-bold text-muted-foreground uppercase break-all">Alamat Tujuan: {recipientAddress}</p>
           {txHash && (
-            <div className="p-3 rounded-2xl bg-muted/50 border border-border/40 text-left space-y-1">
+            <div className="p-3 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] text-left space-y-1">
               <p className="text-[8px] font-bold text-muted-foreground uppercase">
                 {txHash.startsWith('0x') && txHash.length === 66
                   ? "TRANSACTION HASH (ON-CHAIN):"
                   : "ID REFERENSI KLIRING INTERNAL:"}
               </p>
-              <p className="text-[9px] font-black text-slate-800 dark:text-primary break-all font-mono select-all">{txHash}</p>
+              <p className="text-[9px] font-semibold text-slate-800 dark:text-primary break-all font-mono select-all">{txHash}</p>
               
               {/* On-chain Polygon / Ethereum verification */}
               {txHash.startsWith('0x') && txHash.length === 66 && (
@@ -425,7 +425,7 @@ export default function CryptoSendPage() {
                   } 
                   target="_blank" 
                   rel="noreferrer"
-                  className="text-[9px] font-black text-blue-500 uppercase underline mt-2 block"
+                  className="text-[9px] font-semibold text-blue-500 uppercase underline mt-2 block"
                 >
                   Lihat di Penjelajah Blok (On-Chain) ↗
                 </a>
@@ -437,7 +437,7 @@ export default function CryptoSendPage() {
                   href={`https://mempool.space/tx/${txHash}`} 
                   target="_blank" 
                   rel="noreferrer"
-                  className="text-[9px] font-black text-blue-500 uppercase underline mt-2 block"
+                  className="text-[9px] font-semibold text-blue-500 uppercase underline mt-2 block"
                 >
                   Lihat di Mempool.space (On-Chain) ↗
                 </a>
@@ -454,35 +454,35 @@ export default function CryptoSendPage() {
         </div>
       </Card>
       
-      <Button className="w-full max-w-sm h-14 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl" onClick={() => router.push('/crypto')}>
+      <Button className="w-full max-w-sm h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl" onClick={() => router.push('/crypto')}>
         Kembali ke Pusat Kripto
       </Button>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-[#FAF9F6] pb-20">
       <Navbar />
       <main className="container mx-auto px-4 max-w-lg pt-4">
         <header className="mb-8">
-          <button onClick={() => router.back()} className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground hover:text-amber-500 dark:hover:text-primary transition-colors mb-6">
+          <button onClick={() => router.back()} className="flex items-center gap-2 text-[10px] font-semibold uppercase text-muted-foreground hover:text-amber-500 dark:hover:text-primary transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" /> Kembali
           </button>
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl gold-gradient flex items-center justify-center shadow-xl p-3">
+            <div className="w-14 h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-xl p-3">
               <Send className="text-white w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-foreground italic uppercase tracking-tighter">Transfer Kripto</h1>
+              <h1 className="text-3xl font-serif font-bold text-foreground tracking-tight">Transfer Kripto</h1>
               <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest">Hub Pengiriman Aset Mandiri.</p>
             </div>
           </div>
         </header>
 
-        <Card className="liquid-glass rounded-[2.5rem] p-8 space-y-8 shadow-2xl">
+        <Card className="liquid-glass rounded-2xl p-8 space-y-8 shadow-2xl">
           <div className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Pilih Jaringan & Aset</label>
+              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Pilih Jaringan & Aset</label>
               <div className="grid grid-cols-6 gap-1.5">
                 {[
                   { id: 'ALX', icon: Zap, color: 'text-yellow-500', network: 'Polygon' },
@@ -504,7 +504,7 @@ export default function CryptoSendPage() {
                   >
                     <asset.icon className={cn("w-5 h-5", assetType === asset.id ? asset.color : "text-muted-foreground")} />
                     <div className="text-center">
-                      <p className="text-[10px] font-black uppercase leading-none">{asset.id}</p>
+                      <p className="text-[10px] font-semibold uppercase leading-none">{asset.id}</p>
                       <p className="text-[6px] font-bold text-muted-foreground uppercase mt-1">{asset.network}</p>
                     </div>
                   </button>
@@ -517,7 +517,7 @@ export default function CryptoSendPage() {
               <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-2">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span className="text-[10px] font-black uppercase text-amber-600 dark:text-amber-400">Informasi Jaringan Bitcoin (L1)</span>
+                  <span className="text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">Informasi Jaringan Bitcoin (L1)</span>
                 </div>
                 <p className="text-[9px] font-bold text-muted-foreground leading-relaxed">
                   Penarikan langsung on-chain ke alamat Bitcoin Mainnet (SegWit <code className="font-mono text-foreground">bc1q...</code>) memerlukan minimal <strong>0.0005 BTC</strong> (~Rp 500.000) karena ketentuan biaya penambang (miner fee sat/vB) jaringan Bitcoin.
@@ -527,7 +527,7 @@ export default function CryptoSendPage() {
                   <button 
                     type="button"
                     onClick={() => router.push('/crypto/convert?from=BTC&to=POL')}
-                    className="text-[9px] font-black uppercase text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
+                    className="text-[9px] font-semibold uppercase text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1"
                   >
                     <span>Swap BTC ke POL (Bebas Gas)</span>
                     <ArrowRightLeft className="w-3 h-3" />
@@ -539,13 +539,13 @@ export default function CryptoSendPage() {
             {/* SEND MODE SWITCHER (ONLY FOR ETH) */}
             {assetType === 'ETH' && (
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Metode Pengiriman</label>
+                <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Metode Pengiriman</label>
                 <div className="flex bg-muted/60 p-1 rounded-xl">
                   <button
                     type="button"
                     onClick={() => setSendMode("custodial")}
                     className={cn(
-                      "flex-1 py-2 text-[9px] font-black uppercase italic rounded-lg transition-all",
+                      "flex-1 py-2 text-[9px] font-semibold uppercase rounded-lg transition-all",
                       sendMode === "custodial" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"
                     )}
                   >
@@ -555,7 +555,7 @@ export default function CryptoSendPage() {
                     type="button"
                     onClick={() => setSendMode("self-custodial")}
                     className={cn(
-                      "flex-1 py-2 text-[9px] font-black uppercase italic rounded-lg transition-all",
+                      "flex-1 py-2 text-[9px] font-semibold uppercase rounded-lg transition-all",
                       sendMode === "self-custodial" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"
                     )}
                   >
@@ -566,7 +566,7 @@ export default function CryptoSendPage() {
             )}
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Alamat Wallet Tujuan atau UID Nasabah AliBank</label>
+              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Alamat Wallet Tujuan atau UID Nasabah AliBank</label>
               <div className="relative">
                 <Input 
                   placeholder={assetType === 'BTC' ? "Contoh: 1FSj..., alamat BTC, atau UID 88..." : "Contoh: 0x... (Wallet Eksternal) atau UID 88... (Nasabah AliBank)"} 
@@ -579,18 +579,18 @@ export default function CryptoSendPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Jumlah Pengiriman ({assetType})</label>
+              <label className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">Jumlah Pengiriman ({assetType})</label>
               <div className="relative">
                 <Input 
                   type="number" 
                   placeholder="0.00" 
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="h-16 rounded-2xl liquid-glass font-black italic text-xl" 
+                  className="h-16 rounded-2xl liquid-glass font-semibold text-xl" 
                 />
                 <button 
                   onClick={handleMaxAmount}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-amber-600 dark:text-primary uppercase bg-primary/15 dark:bg-primary/10 px-2 py-1 rounded-md"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-amber-600 dark:text-primary uppercase bg-primary/15 dark:bg-primary/10 px-2 py-1 rounded-md"
                 >
                   MAX
                 </button>
@@ -599,7 +599,7 @@ export default function CryptoSendPage() {
                 <p className="text-[8px] font-bold text-muted-foreground uppercase">
                   Tersedia: {sendMode === 'self-custodial' ? parseFloat(onChainBal).toFixed(8) : (userData?.cryptoBalances?.[assetType] || 0)} {assetType}
                 </p>
-                <div className="flex items-center gap-1 text-[7px] font-black text-amber-600 dark:text-primary uppercase">
+                <div className="flex items-center gap-1 text-[7px] font-semibold text-amber-600 dark:text-primary uppercase">
                   <Flame className={cn("w-2.5 h-2.5", gasInfo && "animate-pulse text-orange-500")} /> 
                   {sendMode === 'self-custodial' ? (gasInfo ? `Gas: ${gasInfo.standard.toFixed(1)} Gwei` : 'Auto Gas') : 'Biaya: Gratis'}
                 </div>
@@ -610,14 +610,14 @@ export default function CryptoSendPage() {
               <div className="p-6 rounded-2xl bg-destructive/5 border border-destructive/20 space-y-4 animate-in fade-in zoom-in">
                 <div className="flex gap-3">
                   <AlertCircle className="w-5 h-5 text-destructive shrink-0" />
-                  <p className="text-[10px] font-bold text-destructive uppercase leading-relaxed italic">
+                  <p className="text-[10px] font-bold text-destructive uppercase leading-relaxed">
                     DOMPET ANDA BELUM MEMILIKI TANDA TANGAN MANDIRI (NATIVE SIGNATURE). AKTIFKAN SEKARANG UNTUK EKSEKUSI RIIL.
                   </p>
                 </div>
                 <Button 
                   onClick={handleActivateSignature} 
                   disabled={isActivating}
-                  className="w-full h-12 bg-destructive text-white rounded-xl font-black uppercase italic text-[10px]"
+                  className="w-full h-12 bg-destructive text-white rounded-xl font-semibold uppercase text-[10px]"
                 >
                   {isActivating ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Key className="w-4 h-4 mr-2" />} 
                   AKTIFKAN SIGNATURE RESMI
@@ -626,7 +626,7 @@ export default function CryptoSendPage() {
             ) : (
               <div className="p-4 rounded-2xl bg-blue-500/5 border border-blue-500/10 flex gap-3">
                 {sendMode === 'self-custodial' ? <Lock className="w-5 h-5 text-blue-600 shrink-0" /> : <ArrowRightLeft className="w-5 h-5 text-blue-600 shrink-0" />}
-                <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed italic">
+                <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">
                   {sendMode === 'self-custodial' 
                     ? "Informasi: Transaksi ETH akan langsung dikirimkan ke jaringan Mainnet secara instan menggunakan estimasi Gas dari Infura API."
                     : `Informasi: Transaksi ${assetType} akan dikirimkan secara on-chain dari Brankas Likuiditas AliBank ke alamat tujuan secara instan.`}
@@ -637,7 +637,7 @@ export default function CryptoSendPage() {
             <Button 
               onClick={handleSendNative}
               disabled={isProcessing || !amount || !recipientAddress || (sendMode === 'self-custodial' && !hasPrivateKey)}
-              className="w-full h-16 gold-gradient text-white text-lg font-black italic uppercase rounded-[2rem] shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95"
+              className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white text-lg font-semibold uppercase rounded-2xl shadow-xl flex items-center justify-center gap-3 transition-all active:scale-95"
             >
               {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : (
                 <>

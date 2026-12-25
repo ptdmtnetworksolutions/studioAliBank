@@ -278,8 +278,8 @@ export default function TradePage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-body select-none transition-colors duration-300">
-      <header className="px-4 h-14 flex items-center justify-between border-b border-border sticky top-0 bg-background z-50">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground flex flex-col font-body select-none transition-colors duration-300">
+      <header className="px-4 h-14 flex items-center justify-between border-b border-[#DFDAD0] sticky top-0 bg-[#FAF9F6] z-50">
         <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
           {['Beli/Jual', 'Spot', 'P2P', 'Alpha'].map((tab) => (
             <button
@@ -318,7 +318,7 @@ export default function TradePage() {
                 ))}
               </div>
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-primary/20 text-primary text-[8px] font-black italic uppercase">Markup +2% Active</Badge>
+                <Badge variant="outline" className="border-primary/20 text-primary text-[8px] font-semibold uppercase">Markup +2% Active</Badge>
                 <FileClock className="w-5 h-5 text-muted-foreground cursor-pointer" />
               </div>
             </div>
@@ -332,13 +332,13 @@ export default function TradePage() {
                   {parseFloat(amount).toLocaleString('id-ID')}
                 </span>
                 <div className="flex items-center gap-1 cursor-pointer hover:bg-muted p-1 px-2 rounded-lg transition-colors">
-                  <span className="text-xl font-black italic">IDR</span>
+                  <span className="text-xl font-semibold">IDR</span>
                   <ChevronDown className="w-5 h-5 text-muted-foreground" />
                 </div>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground font-bold">
                 <ArrowUpDown className="w-4 h-4 text-primary" />
-                <span className="text-sm italic">
+                <span className="text-sm">
                   {tradeType === 'jual' ? 'Menjual' : 'Estimasi'}: {isLoading ? "..." : formatCryptoAmount(estimatedCryptoAmount)} {symbol}
                 </span>
               </div>
@@ -348,18 +348,18 @@ export default function TradePage() {
               <div className="flex items-center justify-between group cursor-pointer">
                 <div className="flex items-center gap-4">
                   <div className={cn("w-10 h-10 rounded-full flex items-center justify-center p-2 shadow-sm", isAlix ? "gold-gradient" : "bg-teal-600")}>
-                    {isAlix ? <LogoIcon className="text-white" /> : <span className="text-white font-black text-xs">{symbol[0]}</span>}
+                    {isAlix ? <LogoIcon className="text-white" /> : <span className="text-white font-semibold text-xs">{symbol[0]}</span>}
                   </div>
                   <div>
-                    <p className="text-sm font-black italic">{tradeType === 'beli' ? 'Beli' : 'Jual'}</p>
+                    <p className="text-sm font-semibold">{tradeType === 'beli' ? 'Beli' : 'Jual'}</p>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-muted-foreground">{symbol}</span>
-                      {!isAlix && <Badge className="bg-primary/10 text-primary text-[7px] font-black h-4 px-1.5 border-none uppercase">Ali-Premium</Badge>}
+                      {!isAlix && <Badge className="bg-primary/10 text-primary text-[7px] font-semibold h-4 px-1.5 border-none uppercase">Ali-Premium</Badge>}
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-black text-foreground italic">Harga Satuan</p>
+                  <p className="text-[10px] font-semibold text-foreground">Harga Satuan</p>
                   <p className="text-xs font-bold text-muted-foreground">Rp{Math.round(unitPriceIdr).toLocaleString('id-ID')}</p>
                 </div>
               </div>
@@ -368,11 +368,11 @@ export default function TradePage() {
 
               <div className="flex items-center justify-between group cursor-pointer">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground">
+                  <div className="w-10 h-10 rounded-xl bg-muted border border-[#DFDAD0] flex items-center justify-center text-muted-foreground">
                     <Globe className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-black italic">Metode pembayaran</p>
+                    <p className="text-sm font-semibold">Metode pembayaran</p>
                     <p className="text-xs font-bold text-muted-foreground">Saldo Dompet AliBank</p>
                   </div>
                 </div>
@@ -381,9 +381,9 @@ export default function TradePage() {
             </div>
 
             <div className="grid grid-cols-3 gap-3 pt-4">
-              <Button onClick={() => setAmount("100000")} variant="outline" className="h-12 rounded-xl border-border font-black text-xs bg-muted/30 hover:bg-muted shadow-none italic">Rp100rb</Button>
-              <Button onClick={() => setAmount("500000")} variant="outline" className="h-12 rounded-xl border-border font-black text-xs bg-muted/30 hover:bg-muted shadow-none italic">Rp500rb</Button>
-              <Button onClick={() => setAmount((userData?.totalBalance ?? 0).toString())} variant="outline" className="h-12 rounded-xl border-border font-black text-xs bg-muted/30 hover:bg-muted shadow-none uppercase italic">Maks</Button>
+              <Button onClick={() => setAmount("100000")} variant="outline" className="h-12 rounded-xl border-[#DFDAD0] font-semibold text-xs bg-[#FAF9F6] hover:bg-muted shadow-none">Rp100rb</Button>
+              <Button onClick={() => setAmount("500000")} variant="outline" className="h-12 rounded-xl border-[#DFDAD0] font-semibold text-xs bg-[#FAF9F6] hover:bg-muted shadow-none">Rp500rb</Button>
+              <Button onClick={() => setAmount((userData?.totalBalance ?? 0).toString())} variant="outline" className="h-12 rounded-xl border-[#DFDAD0] font-semibold text-xs bg-[#FAF9F6] hover:bg-muted shadow-none uppercase">Maks</Button>
             </div>
           </div>
 
@@ -391,25 +391,25 @@ export default function TradePage() {
             <Button 
               disabled={amount === "0" || isProcessing}
               onClick={executeTrade}
-              className="w-full h-16 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl shadow-primary/20 text-lg tracking-widest"
+              className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl shadow-primary/20 text-lg tracking-widest"
             >
               {isProcessing ? <Loader2 className="animate-spin w-6 h-6" /> : `EKSEKUSI ${tradeType.toUpperCase()} ${symbol}`}
             </Button>
           </div>
 
-          <div className="bg-background border-t border-border grid grid-cols-3 gap-y-1 pb-safe pt-4 animate-in slide-in-from-bottom-10 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
+          <div className="bg-[#FAF9F6] border-t border-[#DFDAD0] grid grid-cols-3 gap-y-1 pb-safe pt-4 animate-in slide-in-from-bottom-10 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <button key={n} onClick={() => handleKeyPress(n.toString())} className="text-3xl font-black italic active:bg-muted py-3 transition-colors">{n}</button>
+              <button key={n} onClick={() => handleKeyPress(n.toString())} className="text-3xl font-semibold active:bg-muted py-3 transition-colors">{n}</button>
             ))}
-            <button onClick={() => handleKeyPress(",")} className="text-3xl font-black italic active:bg-muted py-3 transition-colors">,</button>
-            <button onClick={() => handleKeyPress("0")} className="text-3xl font-black italic active:bg-muted py-3 transition-colors">0</button>
+            <button onClick={() => handleKeyPress(",")} className="text-3xl font-semibold active:bg-muted py-3 transition-colors">,</button>
+            <button onClick={() => handleKeyPress("0")} className="text-3xl font-semibold active:bg-muted py-3 transition-colors">0</button>
             <button onClick={handleDelete} className="flex items-center justify-center active:bg-muted py-3 transition-colors">
               <Delete className="w-7 h-7 text-foreground" />
             </button>
           </div>
         </main>
       ) : (
-        <div className="flex-1 flex items-center justify-center opacity-30 italic font-black uppercase tracking-widest">
+        <div className="flex-1 flex items-center justify-center opacity-30 font-semibold uppercase tracking-widest">
           Coming Soon: Advanced {activeTopTab} Terminal
         </div>
       )}

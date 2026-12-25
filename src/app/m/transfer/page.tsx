@@ -183,47 +183,47 @@ export default function MobileTransferPage() {
       <button onClick={onBack} className="w-10 h-10 rounded-2xl bg-muted flex items-center justify-center">
         <ArrowLeft className="w-5 h-5" />
       </button>
-      <h1 className="text-base font-black italic uppercase tracking-tight">{title}</h1>
+      <h1 className="text-base font-serif font-bold tracking-tight">{title}</h1>
     </div>
   );
 
   // ── SUCCESS ───────────────────────────────────────────────────────────────────
   if (step === 'success') return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 animate-in zoom-in duration-500">
+    <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center p-6 animate-in zoom-in duration-500">
       <div className="w-28 h-28 rounded-full bg-green-500/15 flex items-center justify-center mb-6 animate-in spin-in-90 duration-700">
         <CheckCircle2 className="w-16 h-16 text-green-500" />
       </div>
-      <h2 className="text-3xl font-black italic uppercase tracking-tighter text-center mb-2">Terkirim!</h2>
+      <h2 className="text-3xl font-serif font-bold tracking-tight text-center mb-2">Terkirim!</h2>
       <p className="text-muted-foreground text-xs font-bold text-center mb-8">ID: {transferId}</p>
-      <div className="w-full max-w-xs bg-muted/40 rounded-[2rem] p-6 space-y-4 mb-8">
+      <div className="w-full max-w-xs bg-[#FAF9F6] rounded-2xl p-6 space-y-4 mb-8">
         <div className="text-center">
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Jumlah Terkirim</p>
-          <p className="text-3xl font-black text-primary italic">{formatDisplay(selectedAsset, numAmount)}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Jumlah Terkirim</p>
+          <p className="text-3xl font-semibold text-primary">{formatDisplay(selectedAsset, numAmount)}</p>
         </div>
-        <div className="border-t border-border/50 pt-4 space-y-2">
+        <div className="border-t border-[#DFDAD0] pt-4 space-y-2">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground font-bold uppercase">Penerima</span>
-            <span className="font-black">{recipient?.name}</span>
+            <span className="font-semibold">{recipient?.name}</span>
           </div>
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground font-bold uppercase">Biaya</span>
-            <span className="font-black text-green-500">Gratis</span>
+            <span className="font-semibold text-green-500">Gratis</span>
           </div>
           {note && (
             <div className="flex justify-between text-xs">
               <span className="text-muted-foreground font-bold uppercase">Catatan</span>
-              <span className="font-bold italic">{note}</span>
+              <span className="font-bold">{note}</span>
             </div>
           )}
         </div>
       </div>
       <div className="w-full max-w-xs space-y-3">
         <button onClick={() => { setStep('asset'); setAmountStr('0'); setRecipient(null); setNote(''); }}
-          className="w-full h-14 rounded-2xl bg-muted font-black uppercase text-sm">
+          className="w-full h-14 rounded-2xl bg-muted font-semibold uppercase text-sm">
           Transfer Lagi
         </button>
         <button onClick={() => router.push('/m/home')}
-          className="w-full h-14 rounded-2xl gold-gradient text-white font-black italic uppercase text-sm shadow-xl">
+          className="w-full h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase text-sm shadow-xl">
           Kembali ke Beranda
         </button>
       </div>
@@ -232,16 +232,16 @@ export default function MobileTransferPage() {
 
   // ── CONFIRM ───────────────────────────────────────────────────────────────────
   if (step === 'confirm') return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] flex flex-col">
       <Header title="Konfirmasi" onBack={() => setStep('amount')} />
       <div className="flex-1 p-4 space-y-4">
         {/* Summary card */}
-        <div className="bg-muted/40 rounded-[2rem] p-6 space-y-4">
+        <div className="bg-[#FAF9F6] rounded-2xl p-6 space-y-4">
           <div className="text-center">
-            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-2">Mengirim</p>
-            <p className="text-4xl font-black text-primary italic">{formatDisplay(selectedAsset, numAmount)}</p>
+            <p className="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">Mengirim</p>
+            <p className="text-4xl font-semibold text-primary">{formatDisplay(selectedAsset, numAmount)}</p>
           </div>
-          <div className="border-t border-border/50 pt-4 space-y-3">
+          <div className="border-t border-[#DFDAD0] pt-4 space-y-3">
             {[
               { label: "Kepada", val: recipient?.name },
               { label: "Rekening", val: recipient?.accountNumber || '-' },
@@ -264,7 +264,7 @@ export default function MobileTransferPage() {
       </div>
       <div className="p-4 pb-safe space-y-3">
         <button onClick={handleExecute} disabled={isProcessing}
-          className="w-full h-16 rounded-[2rem] gold-gradient text-white text-base font-black italic uppercase shadow-xl disabled:opacity-70 flex items-center justify-center gap-2">
+          className="w-full h-16 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white text-base font-semibold uppercase shadow-xl disabled:opacity-70 flex items-center justify-center gap-2">
           {isProcessing ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Send className="w-5 h-5" /> Kirim Sekarang</>}
         </button>
       </div>
@@ -273,16 +273,16 @@ export default function MobileTransferPage() {
 
   // ── AMOUNT INPUT ──────────────────────────────────────────────────────────────
   if (step === 'amount') return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] flex flex-col">
       <Header title="Jumlah Transfer" onBack={() => setStep('recipient')} />
       {/* Recipient badge */}
       <div className="mx-4 mb-2">
         <div className="flex items-center gap-3 bg-muted/60 rounded-2xl px-4 py-3">
-          <div className="w-8 h-8 rounded-full bg-primary/10 text-primary font-black text-sm flex items-center justify-center">
+          <div className="w-8 h-8 rounded-full bg-primary/10 text-primary font-semibold text-sm flex items-center justify-center">
             {(recipient?.name || 'U')[0]}
           </div>
           <div className="flex-1">
-            <p className="text-xs font-black">{recipient?.name}</p>
+            <p className="text-xs font-semibold">{recipient?.name}</p>
             <p className="text-[9px] text-muted-foreground font-bold uppercase">AliBank · {recipient?.accountNumber}</p>
           </div>
           <button onClick={() => setStep('recipient')} className="p-1 rounded-lg bg-muted">
@@ -299,12 +299,12 @@ export default function MobileTransferPage() {
           {cfg.label} <ChevronDown className="w-3 h-3" />
         </button>
         <div className="flex items-baseline gap-2 mb-2">
-          <span className="text-4xl font-black text-muted-foreground">{cfg.prefix}</span>
+          <span className="text-4xl font-semibold text-muted-foreground">{cfg.prefix}</span>
           <span className={cn("font-black italic tracking-tighter transition-all", numAmount > 0 ? "text-foreground" : "text-muted-foreground",
             amountStr.length > 8 ? "text-4xl" : "text-6xl")}>
             {amountStr}
           </span>
-          {selectedAsset !== 'IDR' && <span className="text-xl font-black text-muted-foreground">{selectedAsset}</span>}
+          {selectedAsset !== 'IDR' && <span className="text-xl font-semibold text-muted-foreground">{selectedAsset}</span>}
         </div>
         <p className="text-[10px] font-bold text-muted-foreground uppercase">
           Saldo: {formatDisplay(selectedAsset, balances[selectedAsset])}
@@ -316,7 +316,7 @@ export default function MobileTransferPage() {
         <div className="flex gap-3 mt-6">
           {[25, 50, 75, 100].map(pct => (
             <button key={pct} onClick={() => setAmountStr((balances[selectedAsset] * pct / 100).toFixed(cfg.decimals === 0 ? 0 : cfg.decimals))}
-              className="px-4 py-2 rounded-full bg-muted text-[9px] font-black uppercase text-muted-foreground hover:bg-muted/80">
+              className="px-4 py-2 rounded-full bg-muted text-[9px] font-semibold uppercase text-muted-foreground hover:bg-muted/80">
               {pct}%
             </button>
           ))}
@@ -326,7 +326,7 @@ export default function MobileTransferPage() {
           placeholder="Catatan (opsional)"
           value={note}
           onChange={e => setNote(e.target.value)}
-          className="mt-4 w-full text-center bg-transparent text-xs font-medium text-muted-foreground placeholder:text-muted-foreground/50 border-b border-border/40 pb-2 outline-none"
+          className="mt-4 w-full text-center bg-transparent text-xs font-medium text-muted-foreground placeholder:text-muted-foreground/50 border-b border-[#DFDAD0] pb-2 outline-none"
         />
       </div>
 
@@ -350,7 +350,7 @@ export default function MobileTransferPage() {
         <button
           onClick={() => setStep('confirm')}
           disabled={numAmount <= 0 || numAmount > balances[selectedAsset]}
-          className="w-full h-14 rounded-2xl gold-gradient text-white font-black italic uppercase text-sm shadow-xl disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2">
+          className="w-full h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase text-sm shadow-xl disabled:opacity-50 transition-all active:scale-95 flex items-center justify-center gap-2">
           <Send className="w-4 h-4" /> Konfirmasi Transfer
         </button>
       </div>
@@ -359,7 +359,7 @@ export default function MobileTransferPage() {
 
   // ── RECIPIENT ────────────────────────────────────────────────────────────────
   if (step === 'recipient') return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] flex flex-col">
       <Header title="Pilih Penerima" onBack={() => setStep('asset')} />
       <div className="p-4 space-y-6">
         {/* Search bar */}
@@ -372,7 +372,7 @@ export default function MobileTransferPage() {
             className="flex-1 h-12 rounded-2xl bg-muted px-4 text-sm font-bold border-none outline-none placeholder:text-muted-foreground"
           />
           <button onClick={handleSearch} disabled={isSearching || searchQuery.length < 3}
-            className="w-12 h-12 rounded-2xl gold-gradient text-white flex items-center justify-center disabled:opacity-50">
+            className="w-12 h-12 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center disabled:opacity-50">
             {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           </button>
         </div>
@@ -380,16 +380,16 @@ export default function MobileTransferPage() {
         {/* Recent recipients */}
         {recentRecipients.length > 0 && (
           <div>
-            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-3">Terakhir Dikirim</p>
+            <p className="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Terakhir Dikirim</p>
             <div className="space-y-2">
               {recentRecipients.map((r, i) => (
                 <button key={i} onClick={() => { setRecipient(r); setStep('amount'); }}
                   className="w-full flex items-center gap-4 p-4 rounded-2xl bg-muted hover:bg-muted/80 transition-all">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary font-black text-sm flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary font-semibold text-sm flex items-center justify-center">
                     {(r.name || 'U')[0]}
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="text-sm font-black">{r.name}</p>
+                    <p className="text-sm font-semibold">{r.name}</p>
                     <p className="text-[9px] text-muted-foreground font-bold uppercase">AliBank</p>
                   </div>
                   <ChevronDown className="w-4 h-4 text-muted-foreground rotate-[-90deg]" />
@@ -404,7 +404,7 @@ export default function MobileTransferPage() {
 
   // ── ASSET SELECTION ───────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F6] flex flex-col">
       <Header title="Transfer Aset" onBack={() => router.push('/m/home')} />
       <div className="p-4 space-y-3">
         {/* EXTERNAL WALLET TRANSFER SHORTCUT */}
@@ -413,11 +413,11 @@ export default function MobileTransferPage() {
           className="w-full p-4 rounded-2xl bg-primary/10 hover:bg-primary/15 border-2 border-primary/20 flex items-center justify-between transition-all mb-4 text-left group active:scale-[0.99]"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-white shrink-0 shadow-md">
+            <div className="w-10 h-10 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center text-white shrink-0 shadow-md">
               <Send className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-xs font-black uppercase italic text-foreground">Kirim Ke Dompet Eksternal</p>
+              <p className="text-xs font-semibold uppercase text-foreground">Kirim Ke Dompet Eksternal</p>
               <p className="text-[8px] font-bold text-muted-foreground uppercase leading-tight mt-0.5">
                 MetaMask, TrustWallet, Indodax, Pintu
               </p>
@@ -426,7 +426,7 @@ export default function MobileTransferPage() {
           <ChevronRight className="w-4 h-4 text-primary group-hover:translate-x-0.5 transition-transform" />
         </button>
 
-        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-3 pl-1">Atau kirim ke sesama pengguna AliBank:</p>
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-3 pl-1">Atau kirim ke sesama pengguna AliBank:</p>
         {(Object.keys(ASSET_CONFIG) as AssetKey[]).map(asset => {
           const c = ASSET_CONFIG[asset];
           const bal = balances[asset];
@@ -437,11 +437,11 @@ export default function MobileTransferPage() {
                 <AssetIcon asset={asset} className="text-white" />
               </div>
               <div className="flex-1 text-left">
-                <p className="text-sm font-black uppercase">{asset}</p>
+                <p className="text-sm font-semibold uppercase">{asset}</p>
                 <p className="text-[10px] text-muted-foreground font-bold">{c.label}</p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-black">
+                <p className="text-sm font-semibold">
                   {asset === 'IDR'
                     ? `Rp${bal.toLocaleString('id-ID', { maximumFractionDigits: 0 })}`
                     : `${bal.toFixed(c.decimals)}`}

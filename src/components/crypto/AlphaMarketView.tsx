@@ -41,15 +41,15 @@ export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
       {/* Alpha Intelligence Summary */}
       <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg gold-gradient flex items-center justify-center p-1.5 shadow-lg">
+          <div className="w-8 h-8 rounded-lg bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center p-1.5 shadow-lg">
             <Cpu className="text-white w-full h-full" />
           </div>
           <div>
-            <p className="text-[10px] font-black text-primary uppercase tracking-widest leading-none">Alpha Intelligence</p>
+            <p className="text-[10px] font-semibold text-primary uppercase tracking-widest leading-none">Alpha Intelligence</p>
             <p className="text-xs font-bold text-foreground mt-1">4 Sinyal Aktif Terdeteksi</p>
           </div>
         </div>
-        <Badge className="bg-green-500 text-white border-none text-[8px] font-black uppercase italic animate-pulse">Live Analysis</Badge>
+        <Badge className="bg-green-500 text-white border-none text-[8px] font-semibold uppercase animate-pulse">Live Analysis</Badge>
       </div>
 
       {/* Signals List */}
@@ -74,7 +74,7 @@ export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-black italic uppercase">{sig.pair}</h4>
+                      <h4 className="text-sm font-semibold uppercase">{sig.pair}</h4>
                       {sig.pair.startsWith("ALX") && <LogoIcon className="w-3 h-3 text-primary" />}
                     </div>
                     <p className="text-[10px] font-bold text-muted-foreground uppercase">{sig.trend}</p>
@@ -88,18 +88,18 @@ export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 py-3 border-y border-border/50">
+              <div className="grid grid-cols-3 gap-2 py-3 border-y border-[#DFDAD0]">
                 <div>
                   <p className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Entry</p>
-                  <p className="text-xs font-black italic text-foreground">{sig.entry}</p>
+                  <p className="text-xs font-semibold text-foreground">{sig.entry}</p>
                 </div>
-                <div className="text-center border-x border-border/50 px-2">
+                <div className="text-center border-x border-[#DFDAD0] px-2">
                   <p className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Target</p>
-                  <p className="text-xs font-black text-green-500 italic">{sig.target}</p>
+                  <p className="text-xs font-semibold text-green-500">{sig.target}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Current</p>
-                  <p className="text-xs font-black text-primary italic">
+                  <p className="text-xs font-semibold text-primary">
                     {currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                 </div>
@@ -109,14 +109,14 @@ export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1">
                     <Clock className="w-3 h-3 text-muted-foreground" />
-                    <span className="text-[8px] font-bold text-muted-foreground uppercase italic">Aktif 5m lalu</span>
+                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Aktif 5m lalu</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3 text-primary" />
-                    <span className="text-[8px] font-bold text-muted-foreground uppercase italic">Verified</span>
+                    <span className="text-[8px] font-bold text-muted-foreground uppercase">Verified</span>
                   </div>
                 </div>
-                <button className="flex items-center gap-1 text-[10px] font-black text-primary uppercase italic hover:underline">
+                <button className="flex items-center gap-1 text-[10px] font-semibold text-primary uppercase hover:underline">
                   Execute <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
@@ -126,10 +126,10 @@ export function AlphaMarketView({ marketCoins }: { marketCoins: any[] }) {
       </div>
 
       {/* Alpha Performance Info */}
-      <div className="p-4 rounded-2xl bg-muted/30 border border-border flex gap-3 italic">
+      <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex gap-3">
         <Activity className="w-5 h-5 text-primary shrink-0" />
         <p className="text-[9px] font-medium text-muted-foreground leading-relaxed uppercase">
-          Sinyal Alpha didukung oleh <span className="text-foreground font-black">Ali-Intelligence Node</span> yang memproses data likuiditas global dan volatilitas pasar secara riil.
+          Sinyal Alpha didukung oleh <span className="text-foreground font-semibold">Ali-Intelligence Node</span> yang memproses data likuiditas global dan volatilitas pasar secara riil.
         </p>
       </div>
     </div>

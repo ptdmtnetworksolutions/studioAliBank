@@ -60,15 +60,15 @@ export function InventoryView({ marketplaceProducts }: any) {
     <div className="animate-in slide-in-from-right-10 duration-700 space-y-10">
       <header className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-black italic uppercase tracking-tighter">Pusat Inventaris</h2>
+          <h2 className="text-3xl font-serif font-bold tracking-tight">Pusat Inventaris</h2>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Manajemen Katalog Produk Marketplace</p>
         </div>
-        <Button className="rounded-xl gold-gradient text-white font-black h-12 px-6 italic uppercase shadow-lg"><PackagePlus className="w-4 h-4 mr-2" /> Katalog Baru</Button>
+        <Button className="rounded-xl bg-[#111111] hover:bg-[#222222] text-white font-semibold h-12 px-6 uppercase shadow-lg"><PackagePlus className="w-4 h-4 mr-2" /> Katalog Baru</Button>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <Card className="lg:col-span-4 border-none bg-card rounded-[2.5rem] p-8 space-y-6 shadow-sm h-fit">
-          <h4 className="text-sm font-black italic uppercase">Tambah Produk</h4>
+        <Card className="lg:col-span-4 border-none bg-card rounded-2xl p-8 space-y-6 shadow-sm h-fit">
+          <h4 className="text-sm font-semibold uppercase">Tambah Produk</h4>
           <div className="space-y-4">
             <Input placeholder="Nama Produk" value={name} onChange={(e) => setName(e.target.value)} className="h-12 bg-muted border-none rounded-xl text-xs font-bold" />
             <Input type="number" placeholder="Harga (IDR)" value={price} onChange={(e) => setPrice(e.target.value)} className="h-12 bg-muted border-none rounded-xl text-xs font-bold" />
@@ -78,19 +78,19 @@ export function InventoryView({ marketplaceProducts }: any) {
               <option>Infrastructure</option>
               <option>Layanan Seluler</option>
             </select>
-            <Button onClick={handleAdd} disabled={isAdding} className="w-full h-12 gold-gradient text-white rounded-xl font-black uppercase italic text-xs shadow-md">
+            <Button onClick={handleAdd} disabled={isAdding} className="w-full h-12 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase text-xs shadow-md">
               {isAdding ? <Loader2 className="animate-spin" /> : "Deploy ke Pasar"}
             </Button>
           </div>
         </Card>
 
         <div className="lg:col-span-8 space-y-4">
-          <h4 className="text-sm font-black italic uppercase ml-2">Listing Pasar</h4>
+          <h4 className="text-sm font-semibold uppercase ml-2">Listing Pasar</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {marketplaceProducts?.map((p: any) => (
-              <Card key={p.id} className="p-6 rounded-[2rem] bg-card border border-border shadow-sm group">
+              <Card key={p.id} className="p-6 rounded-2xl bg-white border border-[#DFDAD0] shadow-sm group">
                 <div className="flex justify-between items-start mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center text-primary border border-border">
+                  <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center text-primary border border-[#DFDAD0]">
                     {p.category === 'Infrastructure' ? <Layers className="w-6 h-6" /> : <ShoppingBag className="w-6 h-6" />}
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -99,9 +99,9 @@ export function InventoryView({ marketplaceProducts }: any) {
                   </div>
                 </div>
                 <div>
-                  <Badge className="bg-muted text-muted-foreground border-none text-[7px] font-black h-4 px-1.5 uppercase mb-2">{p.category}</Badge>
-                  <h5 className="text-sm font-black uppercase italic leading-none">{p.name}</h5>
-                  <p className="text-[11px] font-black italic text-primary mt-2">Rp {p.priceIdr?.toLocaleString()}</p>
+                  <Badge className="bg-muted text-muted-foreground border-none text-[7px] font-semibold h-4 px-1.5 uppercase mb-2">{p.category}</Badge>
+                  <h5 className="text-sm font-semibold uppercase leading-none">{p.name}</h5>
+                  <p className="text-[11px] font-semibold text-primary mt-2">Rp {p.priceIdr?.toLocaleString()}</p>
                 </div>
               </Card>
             ))}

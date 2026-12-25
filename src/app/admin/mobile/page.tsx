@@ -103,7 +103,7 @@ const ALX_PRICE_IDR = Math.round(ALX_PRICE_USD_FALLBACK * IDR_RATE_FALLBACK);
 
 export default function AdminMobilePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin text-primary w-8 h-8" /></div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]"><Loader2 className="animate-spin text-primary w-8 h-8" /></div>}>
       <AdminMobileContent />
     </Suspense>
   );
@@ -301,18 +301,18 @@ function AdminMobileContent() {
     }
   }, [user, userLoading, router, syncVault]);
 
-  if (userLoading || !user || !isAuthorized) return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="animate-spin text-primary w-8 h-8" /></div>;
+  if (userLoading || !user || !isAuthorized) return <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center"><Loader2 className="animate-spin text-primary w-8 h-8" /></div>;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-body">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground flex flex-col font-body">
       {/* Header Mobile */}
-      <header className="h-16 px-6 flex items-center justify-between sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
+      <header className="h-16 px-6 flex items-center justify-between sticky top-0 z-50 bg-[#FAF9F6]/80 backdrop-blur-lg border-b border-[#DFDAD0]">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg gold-gradient p-1.5 shadow-lg">
+          <div className="w-8 h-8 rounded-lg bg-[#111111] hover:bg-[#222222] text-white p-1.5 shadow-lg">
             <LogoIcon className="text-white" />
           </div>
           <div>
-            <h1 className="text-sm font-black italic uppercase tracking-tighter leading-none">Super Admin</h1>
+            <h1 className="text-sm font-serif font-bold tracking-tight leading-none">Super Admin</h1>
             <span className="text-[8px] font-bold text-primary uppercase tracking-widest mt-1">Mobile Terminal V3</span>
           </div>
         </div>
@@ -352,7 +352,7 @@ function AdminMobileContent() {
       </main>
 
       {/* Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 h-20 bg-card border-t border-border flex items-center justify-around px-2 pb-safe z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
+      <nav className="fixed bottom-0 left-0 right-0 h-20 bg-card border-t border-[#DFDAD0] flex items-center justify-around px-2 pb-safe z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
         <NavButton icon={LayoutGrid} label="Panel" active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
         <NavButton icon={Users} label="Clients" active={activeTab === 'users'} onClick={() => setActiveTab('users')} />
         <NavButton icon={Wallet} label="Vault" active={activeTab === 'vault'} onClick={() => setActiveTab('vault')} />
@@ -361,34 +361,34 @@ function AdminMobileContent() {
 
       {/* USER MANAGEMENT DIALOG MOBILE */}
       <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
-        <DialogContent className="max-w-[95vw] rounded-[2rem] p-0 bg-background border-none shadow-2xl overflow-hidden overflow-y-auto max-h-[90vh] no-scrollbar">
+        <DialogContent className="max-w-[95vw] rounded-2xl p-0 bg-[#FAF9F6] border-none shadow-2xl overflow-hidden overflow-y-auto max-h-[90vh] no-scrollbar">
           <DialogHeader className="sr-only">
             <DialogTitle>Manajemen Nasabah: {selectedUser?.name}</DialogTitle>
             <DialogDescription>Terminal kontrol penuh untuk profil, finansial, dan dompet nasabah AliBank.</DialogDescription>
           </DialogHeader>
           
-          <div className="gold-gradient h-24 w-full relative">
-            <div className="absolute -bottom-8 left-6 w-16 h-16 rounded-2xl bg-background border-4 border-background flex items-center justify-center overflow-hidden shadow-xl">
+          <div className="bg-[#111111] hover:bg-[#222222] text-white h-24 w-full relative">
+            <div className="absolute -bottom-8 left-6 w-16 h-16 rounded-2xl bg-[#FAF9F6] border-4 border-background flex items-center justify-center overflow-hidden shadow-xl">
               <img src={`https://picsum.photos/seed/${selectedUser?.uid}/100/100`} alt="client" className="object-cover" />
             </div>
           </div>
 
           <div className="pt-10 px-6 pb-8 space-y-6">
             <header className="space-y-1">
-              <h2 className="text-xl font-black italic uppercase tracking-tight">{selectedUser?.name}</h2>
+              <h2 className="text-xl font-serif font-bold tracking-tight">{selectedUser?.name}</h2>
               <p className="text-[10px] font-bold text-muted-foreground uppercase">{selectedUser?.email}</p>
               <div className="flex gap-2 pt-2">
-                <Button onClick={handleResetPassword} variant="outline" className="h-8 rounded-lg text-[8px] font-black uppercase italic border-primary/20">Riset Sandi</Button>
-                <Button onClick={() => handleDeleteUser(selectedUser?.id)} variant="outline" className="h-8 rounded-lg text-[8px] font-black uppercase italic border-rose-200 text-rose-500">Freeze</Button>
+                <Button onClick={handleResetPassword} variant="outline" className="h-8 rounded-lg text-[8px] font-semibold uppercase border-primary/20">Riset Sandi</Button>
+                <Button onClick={() => handleDeleteUser(selectedUser?.id)} variant="outline" className="h-8 rounded-lg text-[8px] font-semibold uppercase border-rose-200 text-rose-500">Freeze</Button>
               </div>
             </header>
 
             <Tabs defaultValue="profile" className="space-y-6">
-              <TabsList className="bg-muted/50 p-1 rounded-xl h-10 w-full justify-start gap-1 border border-border overflow-x-auto no-scrollbar">
-                <TabsTrigger value="profile" className="rounded-lg px-4 font-black uppercase text-[8px] italic shrink-0">Profile</TabsTrigger>
-                <TabsTrigger value="financials" className="rounded-lg px-4 font-black uppercase text-[8px] italic shrink-0">Finance</TabsTrigger>
-                <TabsTrigger value="wallets" className="rounded-lg px-4 font-black uppercase text-[8px] italic shrink-0">Wallets</TabsTrigger>
-                <TabsTrigger value="earnings" className="rounded-lg px-4 font-black uppercase text-[8px] italic shrink-0">Profit</TabsTrigger>
+              <TabsList className="bg-[#FAF9F6] p-1 rounded-xl h-10 w-full justify-start gap-1 border border-[#DFDAD0] overflow-x-auto no-scrollbar">
+                <TabsTrigger value="profile" className="rounded-lg px-4 font-semibold uppercase text-[8px] shrink-0">Profile</TabsTrigger>
+                <TabsTrigger value="financials" className="rounded-lg px-4 font-semibold uppercase text-[8px] shrink-0">Finance</TabsTrigger>
+                <TabsTrigger value="wallets" className="rounded-lg px-4 font-semibold uppercase text-[8px] shrink-0">Wallets</TabsTrigger>
+                <TabsTrigger value="earnings" className="rounded-lg px-4 font-semibold uppercase text-[8px] shrink-0">Profit</TabsTrigger>
               </TabsList>
 
               <TabsContent value="profile" className="space-y-4">
@@ -400,11 +400,11 @@ function AdminMobileContent() {
 
               <TabsContent value="financials" className="space-y-6">
                 <div className="space-y-3">
-                  <label className="text-[8px] font-black uppercase text-muted-foreground ml-1">IDR Liquidity Pool</label>
-                  <div className="p-4 rounded-2xl bg-muted/50 border border-border flex items-center justify-between">
-                    <p className="text-lg font-black italic">Rp {selectedUser?.totalBalance?.toLocaleString() || '0'}</p>
+                  <label className="text-[8px] font-semibold uppercase text-muted-foreground ml-1">IDR Liquidity Pool</label>
+                  <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between">
+                    <p className="text-lg font-semibold">Rp {selectedUser?.totalBalance?.toLocaleString() || '0'}</p>
                     <div className="flex gap-1.5">
-                      <Input placeholder="Amt" type="number" value={balanceAdjustment} onChange={(e) => setBalanceAdjustment(e.target.value)} className="w-16 h-8 bg-background border-none text-[10px] font-black italic" />
+                      <Input placeholder="Amt" type="number" value={balanceAdjustment} onChange={(e) => setBalanceAdjustment(e.target.value)} className="w-16 h-8 bg-[#FAF9F6] border-none text-[10px] font-semibold" />
                       <button onClick={() => handleUpdateUserBalance('idr', balanceAdjustment, 'add')} className="w-7 h-8 rounded-lg bg-green-600 text-white flex items-center justify-center" title="Tambah Saldo IDR" aria-label="Tambah Saldo IDR"><Plus className="w-3 h-3" /></button>
                       <button onClick={() => handleUpdateUserBalance('idr', balanceAdjustment, 'sub')} className="w-7 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center" title="Kurangi Saldo IDR" aria-label="Kurangi Saldo IDR"><Minus className="w-3 h-3" /></button>
                     </div>
@@ -412,12 +412,12 @@ function AdminMobileContent() {
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-[8px] font-black uppercase text-muted-foreground ml-1">ALX Holdings</label>
-                  <div className="p-4 rounded-2xl bg-muted/50 border border-border flex items-center justify-between">
-                    <p className="text-lg font-black italic text-primary">{selectedUser?.cryptoBalances?.ALX?.toFixed(4) || '0.0000'} ALX</p>
+                  <label className="text-[8px] font-semibold uppercase text-muted-foreground ml-1">ALX Holdings</label>
+                  <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between">
+                    <p className="text-lg font-semibold text-primary">{selectedUser?.cryptoBalances?.ALX?.toFixed(4) || '0.0000'} ALX</p>
                     <div className="flex gap-1.5">
-                      <Input placeholder="ALX" type="number" value={alxAdjustment} onChange={(e) => setAlxAdjustment(e.target.value)} className="w-16 h-8 bg-background border-none text-[10px] font-black italic" />
-                      <button onClick={() => handleUpdateUserBalance('alx', alxAdjustment, 'add')} className="w-7 h-8 rounded-lg gold-gradient text-white flex items-center justify-center" title="Tambah Saldo ALX" aria-label="Tambah Saldo ALX"><Plus className="w-3 h-3" /></button>
+                      <Input placeholder="ALX" type="number" value={alxAdjustment} onChange={(e) => setAlxAdjustment(e.target.value)} className="w-16 h-8 bg-[#FAF9F6] border-none text-[10px] font-semibold" />
+                      <button onClick={() => handleUpdateUserBalance('alx', alxAdjustment, 'add')} className="w-7 h-8 rounded-lg bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center" title="Tambah Saldo ALX" aria-label="Tambah Saldo ALX"><Plus className="w-3 h-3" /></button>
                       <button onClick={() => handleUpdateUserBalance('alx', alxAdjustment, 'sub')} className="w-7 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center" title="Kurangi Saldo ALX" aria-label="Kurangi Saldo ALX"><Minus className="w-3 h-3" /></button>
                     </div>
                   </div>
@@ -426,36 +426,36 @@ function AdminMobileContent() {
 
               <TabsContent value="wallets" className="space-y-3">
                 {selectedUserWallets.map((w, i) => (
-                  <div key={i} className="p-4 rounded-xl bg-muted/30 border border-border flex items-center justify-between">
+                  <div key={i} className="p-4 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-background flex items-center justify-center"><Wallet className="w-4 h-4 text-primary" /></div>
-                      <p className="text-[10px] font-black italic uppercase">{w.name}</p>
+                      <div className="w-8 h-8 rounded-lg bg-[#FAF9F6] flex items-center justify-center"><Wallet className="w-4 h-4 text-primary" /></div>
+                      <p className="text-[10px] font-semibold uppercase">{w.name}</p>
                     </div>
-                    <p className="text-xs font-black text-green-600">Rp {w.balance?.toLocaleString()}</p>
+                    <p className="text-xs font-semibold text-green-600">Rp {w.balance?.toLocaleString()}</p>
                   </div>
                 ))}
-                {selectedUserWallets.length === 0 && <p className="text-center text-[10px] font-bold text-muted-foreground opacity-20 py-10 uppercase italic">No Linked Wallets</p>}
+                {selectedUserWallets.length === 0 && <p className="text-center text-[10px] font-bold text-muted-foreground opacity-20 py-10 uppercase">No Linked Wallets</p>}
               </TabsContent>
 
               <TabsContent value="earnings" className="space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-4 rounded-2xl bg-primary/5 text-center space-y-1">
-                    <p className="text-[7px] font-black text-muted-foreground uppercase">Grand Rewards</p>
-                    <p className="text-sm font-black italic text-primary">{(selectedUserTransactions.filter(tx => tx.category === "Game").reduce((acc, tx) => acc + (tx.rewardAlx || 0), 0) * ALX_PRICE_IDR).toLocaleString()} IDR</p>
+                    <p className="text-[7px] font-semibold text-muted-foreground uppercase">Grand Rewards</p>
+                    <p className="text-sm font-semibold text-primary">{(selectedUserTransactions.filter(tx => tx.category === "Game").reduce((acc, tx) => acc + (tx.rewardAlx || 0), 0) * ALX_PRICE_IDR).toLocaleString()} IDR</p>
                   </div>
                   <div className="p-4 rounded-2xl bg-green-500/5 text-center space-y-1">
-                    <p className="text-[7px] font-black text-muted-foreground uppercase">ALX Yield</p>
-                    <p className="text-sm font-black italic text-green-600">{selectedUserTransactions.filter(tx => tx.category === "Game").reduce((acc, tx) => acc + (tx.rewardAlx || 0), 0).toFixed(4)} ALX</p>
+                    <p className="text-[7px] font-semibold text-muted-foreground uppercase">ALX Yield</p>
+                    <p className="text-sm font-semibold text-green-600">{selectedUserTransactions.filter(tx => tx.category === "Game").reduce((acc, tx) => acc + (tx.rewardAlx || 0), 0).toFixed(4)} ALX</p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-border overflow-hidden">
+                <div className="rounded-xl border border-[#DFDAD0] overflow-hidden">
                   <table className="w-full text-left text-[8px]">
                     <tbody className="divide-y divide-border">
                       {selectedUserTransactions.slice(0, 5).map((tx, i) => (
                         <tr key={i}>
-                          <td className="px-4 py-3 font-bold text-muted-foreground italic">{tx.timestamp?.toDate?.().toLocaleDateString() || '---'}</td>
-                          <td className="px-4 py-3 font-black uppercase italic">{tx.description}</td>
-                          <td className="px-4 py-3 text-right font-black text-green-600">+{tx.rewardAlx?.toFixed(4) || 0}</td>
+                          <td className="px-4 py-3 font-bold text-muted-foreground">{tx.timestamp?.toDate?.().toLocaleDateString() || '---'}</td>
+                          <td className="px-4 py-3 font-semibold uppercase">{tx.description}</td>
+                          <td className="px-4 py-3 text-right font-semibold text-green-600">+{tx.rewardAlx?.toFixed(4) || 0}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -476,36 +476,36 @@ function DashboardView({ liquidity, candleData, auditLogs, onTabChange, onSync, 
   
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-10">
-      <h2 className="text-2xl font-black italic uppercase tracking-tighter">System Health</h2>
+      <h2 className="text-2xl font-serif font-bold tracking-tight">System Health</h2>
       
-      <Card className="p-8 rounded-[2.5rem] border-none bg-primary/5 space-y-6 shadow-sm">
+      <Card className="p-8 rounded-2xl border-none bg-primary/5 space-y-6 shadow-sm">
         <div className="flex items-center gap-3">
           <Database className="text-primary w-5 h-5" />
-          <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Global Net Capital</span>
+          <span className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest">Global Net Capital</span>
         </div>
         <div>
           <p className="text-xs font-bold text-muted-foreground uppercase mb-1">IDR Liquidity</p>
-          <h3 className="text-3xl font-black italic tracking-tighter">Rp {display(liquidity?.totalFiatInjected)}</h3>
+          <h3 className="text-3xl font-semibold tracking-tight">Rp {display(liquidity?.totalFiatInjected)}</h3>
         </div>
         <div className="h-px bg-primary/10 w-full" />
         <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-[8px] font-bold text-muted-foreground uppercase">Vault Reserve</p>
-            <p className="text-lg font-black italic">$ {display(liquidity?.totalUsdInjected)}</p>
+            <p className="text-lg font-semibold">$ {display(liquidity?.totalUsdInjected)}</p>
           </div>
           <div>
             <p className="text-[8px] font-bold text-muted-foreground uppercase">Internal AUM</p>
-            <p className="text-lg font-black italic text-green-600">Rp {display(liquidity?.totalInternalAumIdr)}</p>
+            <p className="text-lg font-semibold text-green-600">Rp {display(liquidity?.totalInternalAumIdr)}</p>
           </div>
         </div>
       </Card>
 
-      <Card className="p-8 rounded-[2.5rem] border-none bg-card shadow-sm space-y-6 overflow-hidden">
+      <Card className="p-8 rounded-2xl border-none bg-card shadow-sm space-y-6 overflow-hidden">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-black italic uppercase tracking-widest flex items-center gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-widest flex items-center gap-2">
             <CandlestickChart className="w-4 h-4 text-primary" /> Revenue Dynamics Pro
           </h3>
-          <Badge className="bg-muted text-muted-foreground text-[8px] font-black uppercase px-2">Real Activity</Badge>
+          <Badge className="bg-muted text-muted-foreground text-[8px] font-semibold uppercase px-2">Real Activity</Badge>
         </div>
         <div className="h-40 w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -523,20 +523,20 @@ function DashboardView({ liquidity, candleData, auditLogs, onTabChange, onSync, 
         </div>
       </Card>
 
-      <Card className="p-8 rounded-[2.5rem] border-none bg-[#1A1D1F] text-white flex flex-col justify-between h-48 relative overflow-hidden shadow-sm">
+      <Card className="p-8 rounded-2xl border-none bg-[#1A1D1F] text-white flex flex-col justify-between h-48 relative overflow-hidden shadow-sm">
         <div className="absolute top-0 right-0 p-6 opacity-10"><LogoIcon className="w-32 h-32 text-primary" /></div>
         <div className="relative z-10">
-          <p className="text-[8px] font-black uppercase tracking-[0.3em] text-white/40 mb-1">Sovereign Asset</p>
-          <h3 className="text-2xl font-black italic uppercase tracking-tighter">ALIX TOKEN (ALX)</h3>
+          <p className="text-[8px] font-semibold uppercase tracking-[0.3em] text-white/40 mb-1">Sovereign Asset</p>
+          <h3 className="text-2xl font-semibold uppercase tracking-tight">ALIX TOKEN (ALX)</h3>
         </div>
         <div className="relative z-10 flex justify-between items-end">
           <div>
-            <p className="text-[8px] font-black uppercase tracking-widest text-white/40 mb-1">Vault Inventory</p>
-            <p className="text-xl font-black italic">{(liquidity?.alixVaultBalance || 0).toLocaleString()} ALX</p>
+            <p className="text-[8px] font-semibold uppercase tracking-widest text-white/40 mb-1">Vault Inventory</p>
+            <p className="text-xl font-semibold">{(liquidity?.alixVaultBalance || 0).toLocaleString()} ALX</p>
           </div>
           <div className="text-right">
-            <p className="text-[8px] font-black uppercase tracking-widest text-white/40 mb-1">DEX Market Price</p>
-            <p className="text-xl font-black italic text-primary">$ {(liquidity?.lastAlxPriceUsdt || 0.108).toFixed(4)}</p>
+            <p className="text-[8px] font-semibold uppercase tracking-widest text-white/40 mb-1">DEX Market Price</p>
+            <p className="text-xl font-semibold text-primary">$ {(liquidity?.lastAlxPriceUsdt || 0.108).toFixed(4)}</p>
           </div>
         </div>
       </Card>
@@ -550,20 +550,20 @@ function DashboardView({ liquidity, candleData, auditLogs, onTabChange, onSync, 
 
       <div className="space-y-4">
         <div className="flex justify-between items-center px-1">
-          <h3 className="text-xs font-black italic uppercase tracking-widest">Recent Activity Ledger</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-widest">Recent Activity Ledger</h3>
           <ArrowUpRight className="w-4 h-4 text-primary" onClick={() => onTabChange('vault')} />
         </div>
-        <Card className="rounded-[2rem] border-none bg-card overflow-hidden shadow-sm">
+        <Card className="rounded-2xl border-none bg-card overflow-hidden shadow-sm">
           <div className="divide-y divide-border">
             {auditLogs?.slice(0, 5).map((log: any) => (
-              <div key={log.id} className="p-5 flex justify-between items-center active:bg-muted/30 transition-colors">
+              <div key={log.id} className="p-5 flex justify-between items-center active:bg-[#FAF9F6] transition-colors">
                 <div className="space-y-1">
-                  <Badge className="bg-muted text-foreground text-[7px] font-black uppercase h-4 px-1.5">{log.category}</Badge>
+                  <Badge className="bg-muted text-foreground text-[7px] font-semibold uppercase h-4 px-1.5">{log.category}</Badge>
                   <p className="text-[10px] font-bold text-muted-foreground truncate max-w-[150px]">{log.description || log.gateway}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-black italic">Rp {log.amountIdr?.toLocaleString()}</p>
-                  <p className="text-[8px] font-bold text-muted-foreground uppercase italic">{log.timestamp?.toDate?.().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
+                  <p className="text-xs font-semibold">Rp {log.amountIdr?.toLocaleString()}</p>
+                  <p className="text-[8px] font-bold text-muted-foreground uppercase">{log.timestamp?.toDate?.().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
                 </div>
               </div>
             ))}
@@ -578,8 +578,8 @@ function UsersView({ users, onEdit, onDelete }: any) {
   return (
     <div className="animate-in fade-in slide-in-from-right-4 duration-500 space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-black italic uppercase tracking-tighter">Client Hub</h2>
-        <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black">{users?.length || 0} Registered</Badge>
+        <h2 className="text-2xl font-serif font-bold tracking-tight">Client Hub</h2>
+        <Badge className="bg-primary/10 text-primary border-none text-[8px] font-semibold">{users?.length || 0} Registered</Badge>
       </div>
       
       <div className="space-y-3">
@@ -589,11 +589,11 @@ function UsersView({ users, onEdit, onDelete }: any) {
             className="p-5 rounded-[1.5rem] border-none bg-card shadow-sm flex items-center justify-between active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-border">
+              <div className="w-10 h-10 rounded-full overflow-hidden border border-[#DFDAD0]">
                 <img src={`https://picsum.photos/seed/${u.uid}/100/100`} alt="avatar" className="object-cover" />
               </div>
               <div>
-                <p className="text-sm font-black italic uppercase">{u.name}</p>
+                <p className="text-sm font-semibold uppercase">{u.name}</p>
                 <p className="text-[8px] font-bold text-muted-foreground font-mono">{u.accountNumber}</p>
               </div>
             </div>
@@ -625,13 +625,13 @@ function UsersView({ users, onEdit, onDelete }: any) {
 function VaultView({ eth, address, logs }: any) {
   return (
     <div className="animate-in fade-in zoom-in-95 duration-500 space-y-8">
-      <h2 className="text-2xl font-black italic uppercase tracking-tighter">Mainnet Node</h2>
-      <Card className="p-8 rounded-[2.5rem] border-none bg-[#1A1D1F] text-white space-y-6 relative overflow-hidden">
+      <h2 className="text-2xl font-serif font-bold tracking-tight">Mainnet Node</h2>
+      <Card className="p-8 rounded-2xl border-none bg-[#1A1D1F] text-white space-y-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 p-4 opacity-5"><LogoIcon className="w-32 h-32" /></div>
         <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-          <Badge className="bg-green-500 text-white border-none font-black text-[8px] uppercase tracking-widest px-4 py-1 animate-pulse">Live Chain</Badge>
+          <Badge className="bg-green-500 text-white border-none font-semibold text-[8px] uppercase tracking-widest px-4 py-1 animate-pulse">Live Chain</Badge>
           <div className="space-y-1">
-            <p className="text-4xl font-black italic tracking-tighter text-blue-400">{parseFloat(eth).toFixed(6)} <span className="text-xl text-white/30">ETH</span></p>
+            <p className="text-4xl font-semibold tracking-tight text-blue-400">{parseFloat(eth).toFixed(6)} <span className="text-xl text-white/30">ETH</span></p>
             <p className="text-[10px] font-bold text-white/40 uppercase">Total Vault Balance</p>
           </div>
           <div className="w-full bg-white/5 p-3 rounded-xl border border-white/10">
@@ -640,18 +640,18 @@ function VaultView({ eth, address, logs }: any) {
         </div>
       </Card>
       <div className="space-y-4">
-        <h3 className="text-xs font-black uppercase text-muted-foreground tracking-widest ml-1">Audit Ledger</h3>
+        <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-widest ml-1">Audit Ledger</h3>
         <div className="space-y-3">
           {logs?.slice(0, 10).map((log: any) => (
-            <div key={log.id} className="p-4 rounded-2xl bg-muted/30 border border-border flex items-center justify-between">
+            <div key={log.id} className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-background flex items-center justify-center"><CheckCircle2 className="w-4 h-4 text-green-500" /></div>
+                <div className="w-8 h-8 rounded-lg bg-[#FAF9F6] flex items-center justify-center"><CheckCircle2 className="w-4 h-4 text-green-500" /></div>
                 <div>
-                  <p className="text-[10px] font-black italic uppercase">{log.category}</p>
+                  <p className="text-[10px] font-semibold uppercase">{log.category}</p>
                   <p className="text-[8px] font-bold text-muted-foreground uppercase">{log.timestamp?.toDate?.().toLocaleTimeString()}</p>
                 </div>
               </div>
-              <p className="text-xs font-black italic">Rp {log.amountIdr?.toLocaleString()}</p>
+              <p className="text-xs font-semibold">Rp {log.amountIdr?.toLocaleString()}</p>
             </div>
           ))}
         </div>
@@ -701,15 +701,15 @@ function MoreView({ products, liquidity }: any) {
 
   if (view === 'inventory') return (
     <div className="animate-in slide-in-from-right-4 duration-500 space-y-6">
-      <button onClick={() => setView('menu')} className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground mb-4"><ArrowLeft className="w-4 h-4" /> Back to Tools</button>
-      <h2 className="text-2xl font-black italic uppercase tracking-tighter">Inventory</h2>
+      <button onClick={() => setView('menu')} className="flex items-center gap-2 text-[10px] font-semibold uppercase text-muted-foreground mb-4"><ArrowLeft className="w-4 h-4" /> Back to Tools</button>
+      <h2 className="text-2xl font-serif font-bold tracking-tight">Inventory</h2>
       <div className="space-y-3">
         {products?.map((p: any) => (
-          <div key={p.id} className="p-4 rounded-2xl bg-card border border-border flex items-center justify-between shadow-sm">
+          <div key={p.id} className="p-4 rounded-2xl bg-white border border-[#DFDAD0] flex items-center justify-between shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">{p.category === 'Infrastructure' ? <Layers className="w-5 h-5 text-primary" /> : <Box className="w-5 h-5 text-muted-foreground" />}</div>
               <div>
-                <p className="text-sm font-black italic uppercase leading-none">{p.name}</p>
+                <p className="text-sm font-semibold uppercase leading-none">{p.name}</p>
                 <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1">Rp {p.priceIdr?.toLocaleString()} • {p.category}</p>
               </div>
             </div>
@@ -722,18 +722,18 @@ function MoreView({ products, liquidity }: any) {
 
   if (view === 'tokenomics') return (
     <div className="animate-in slide-in-from-right-4 duration-500 space-y-8">
-      <button onClick={() => setView('menu')} className="flex items-center gap-2 text-[10px] font-black uppercase text-muted-foreground mb-4"><ArrowLeft className="w-4 h-4" /> Back to Tools</button>
-      <h2 className="text-2xl font-black italic uppercase tracking-tighter text-primary">ALX Terminal</h2>
+      <button onClick={() => setView('menu')} className="flex items-center gap-2 text-[10px] font-semibold uppercase text-muted-foreground mb-4"><ArrowLeft className="w-4 h-4" /> Back to Tools</button>
+      <h2 className="text-2xl font-serif font-bold tracking-tight text-primary">ALX Terminal</h2>
       <div className="space-y-6">
-        <Card className="p-6 rounded-[2rem] border-none bg-muted/50 space-y-4">
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Authorized Supply</p>
+        <Card className="p-6 rounded-2xl border-none bg-[#FAF9F6] space-y-4">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Authorized Supply</p>
           <div className="flex justify-between items-end">
             <div>
-              <p className="text-3xl font-black italic">{(liquidity?.totalAlixSupply || 0).toLocaleString()} <span className="text-lg">ALX</span></p>
+              <p className="text-3xl font-semibold">{(liquidity?.totalAlixSupply || 0).toLocaleString()} <span className="text-lg">ALX</span></p>
               <p className="text-[8px] font-bold text-muted-foreground uppercase">Maximum Cap</p>
             </div>
             <div className="text-right">
-              <p className="text-xl font-black italic text-primary">$ {(liquidity?.lastAlxPriceUsdt || 0.108).toFixed(4)}</p>
+              <p className="text-xl font-semibold text-primary">$ {(liquidity?.lastAlxPriceUsdt || 0.108).toFixed(4)}</p>
               <p className="text-[8px] font-bold text-muted-foreground uppercase">DEX Market Price</p>
             </div>
           </div>
@@ -741,11 +741,11 @@ function MoreView({ products, liquidity }: any) {
         <div className="space-y-4">
           <div className="flex gap-2">
             <Input type="number" placeholder="Mint Amount..." value={mintAmount} onChange={(e) => setMintAmount(e.target.value)} className="h-14 rounded-xl bg-muted border-none font-bold" />
-            <button onClick={() => handleTokenOp('mint')} disabled={processing || !mintAmount} className="h-14 px-6 bg-green-600 text-white rounded-xl font-black uppercase italic text-[10px]">{processing ? "..." : "MINT"}</button>
+            <button onClick={() => handleTokenOp('mint')} disabled={processing || !mintAmount} className="h-14 px-6 bg-green-600 text-white rounded-xl font-semibold uppercase text-[10px]">{processing ? "..." : "MINT"}</button>
           </div>
           <div className="flex gap-2">
             <Input type="number" placeholder="Burn Amount..." value={burnAmount} onChange={(e) => setBurnAmount(e.target.value)} className="h-14 rounded-xl bg-muted border-none font-bold" />
-            <button onClick={() => handleTokenOp('burn')} disabled={processing || !burnAmount} className="h-14 px-6 bg-rose-600 text-white rounded-xl font-black uppercase italic text-[10px]">{processing ? "..." : "BURN"}</button>
+            <button onClick={() => handleTokenOp('burn')} disabled={processing || !burnAmount} className="h-14 px-6 bg-rose-600 text-white rounded-xl font-semibold uppercase text-[10px]">{processing ? "..." : "BURN"}</button>
           </div>
         </div>
       </div>
@@ -754,7 +754,7 @@ function MoreView({ products, liquidity }: any) {
 
   return (
     <div className="animate-in fade-in duration-500 space-y-6">
-      <h2 className="text-2xl font-black italic uppercase tracking-tighter">Admin Tools</h2>
+      <h2 className="text-2xl font-serif font-bold tracking-tight">Admin Tools</h2>
       <div className="grid grid-cols-1 gap-4">
         <MenuToolItem icon={Key} label="Credential Vault" sub="Manage external API keys" color="bg-amber-500/10 text-amber-500" onClick={() => router.push('/admin/api-keys')} />
         <MenuToolItem icon={Coins} label="Tokenomics Terminal" sub="Manage ALX Supply & Policy" color="bg-primary/10 text-primary" onClick={() => setView('tokenomics')} />
@@ -779,18 +779,18 @@ function NavButton({ icon: Icon, label, active, onClick }: any) {
   return (
     <button onClick={onClick} className={cn("flex flex-col items-center justify-center gap-1.5 w-full h-full transition-all duration-300", active ? "text-primary scale-110" : "text-muted-foreground opacity-60")}>
       <div className={cn("p-2 rounded-xl transition-colors", active && "bg-primary/10")}><Icon className="w-6 h-6" /></div>
-      <span className="text-[10px] font-black uppercase italic tracking-tighter">{label}</span>
+      <span className="text-[10px] font-semibold uppercase tracking-tight">{label}</span>
     </button>
   );
 }
 
 function MenuToolItem({ icon: Icon, label, sub, color, onClick }: any) {
   return (
-    <button onClick={onClick} className="w-full p-6 rounded-[2rem] bg-card border border-border flex items-center justify-between active:scale-[0.98] transition-all group shadow-sm">
+    <button onClick={onClick} className="w-full p-6 rounded-2xl bg-white border border-[#DFDAD0] flex items-center justify-between active:scale-[0.98] transition-all group shadow-sm">
       <div className="flex items-center gap-5">
         <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform", color)}><Icon className="w-6 h-6" /></div>
         <div className="text-left">
-          <p className="text-sm font-black italic uppercase leading-none">{label}</p>
+          <p className="text-sm font-semibold uppercase leading-none">{label}</p>
           <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1.5">{sub}</p>
         </div>
       </div>
@@ -801,10 +801,10 @@ function MenuToolItem({ icon: Icon, label, sub, color, onClick }: any) {
 
 function QuickOpButton({ icon: Icon, label, sub, color, onClick, syncing }: any) {
   return (
-    <button onClick={onClick} className="flex flex-col items-center gap-3 p-6 rounded-[2.5rem] bg-card border border-border/50 hover:bg-muted/50 transition-all group shadow-sm active:scale-95 text-center w-full">
+    <button onClick={onClick} className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white border border-[#DFDAD0]/50 hover:bg-[#FAF9F6] transition-all group shadow-sm active:scale-95 text-center w-full">
       <div className={cn("w-12 h-12 rounded-full bg-muted flex items-center justify-center border border-border group-hover:scale-110 transition-transform shadow-inner", color, syncing && "animate-spin")}><Icon className="w-5 h-5" /></div>
       <div>
-        <p className="text-[10px] font-black uppercase italic">{label}</p>
+        <p className="text-[10px] font-semibold uppercase">{label}</p>
         <p className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">{sub}</p>
       </div>
     </button>
@@ -816,9 +816,9 @@ function ProfileField({ icon: Icon, label, value, isMono = false }: any) {
     <div className="space-y-1.5">
       <div className="flex items-center gap-2 text-muted-foreground">
         <Icon className="w-3.5 h-3.5" />
-        <span className="text-[8px] font-black uppercase tracking-widest">{label}</span>
+        <span className="text-[8px] font-semibold uppercase tracking-widest">{label}</span>
       </div>
-      <div className="p-3 rounded-xl bg-muted/50 border border-border">
+      <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0]">
         <p className={cn("text-[10px] font-bold truncate italic uppercase", isMono && "font-mono text-[9px]")}>{value || "---"}</p>
       </div>
     </div>

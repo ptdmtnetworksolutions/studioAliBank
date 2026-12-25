@@ -184,22 +184,22 @@ function TransactionHistoryContent() {
 
   if (!mounted || userLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6]">
         <Loader2 className="w-8 h-8 text-primary animate-spin mb-2" />
-        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Memuat Riwayat...</p>
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Memuat Riwayat...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20 font-body transition-colors duration-300">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground pb-20 font-body transition-colors duration-300">
       
       {/* HEADER BAR */}
-      <header className="px-4 h-14 flex items-center border-b border-border sticky top-0 bg-background/80 backdrop-blur-md z-40">
+      <header className="px-4 h-14 flex items-center border-b border-[#DFDAD0] sticky top-0 bg-white/95 backdrop-blur-md z-40">
         <button onClick={() => router.back()} className="p-2 -ml-2 hover:bg-muted rounded-full transition-colors mr-2 shrink-0">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-base font-black uppercase italic tracking-tight flex-1">Riwayat Transaksi</h1>
+        <h1 className="text-base font-serif font-bold tracking-tight flex-1">Riwayat Transaksi</h1>
       </header>
 
       <main className="px-4 pt-4 max-w-lg mx-auto space-y-6">
@@ -213,18 +213,18 @@ function TransactionHistoryContent() {
               placeholder="Cari transaksi, nominal, kategori..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-11 bg-muted/40 border-border rounded-xl text-xs font-medium"
+              className="pl-10 h-11 bg-[#FAF9F6] border-[#DFDAD0] rounded-xl text-xs font-medium"
             />
           </div>
 
           {/* TAB FILTERS */}
-          <div className="flex bg-muted/40 p-1 rounded-xl border border-border/40 overflow-x-auto no-scrollbar">
+          <div className="flex bg-[#FAF9F6] p-1 rounded-xl border border-[#DFDAD0] overflow-x-auto no-scrollbar">
             {(['semua', 'masuk', 'keluar', 'kripto'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "flex-1 text-center py-2 text-[10px] font-black uppercase italic rounded-lg transition-all shrink-0 px-3",
+                  "flex-1 text-center py-2 text-[10px] font-semibold uppercase rounded-lg transition-all shrink-0 px-3",
                   activeTab === tab 
                     ? "bg-background shadow-sm text-foreground" 
                     : "text-muted-foreground hover:text-foreground"
@@ -248,27 +248,27 @@ function TransactionHistoryContent() {
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <Calendar className="w-8 h-8 text-muted-foreground" />
               </div>
-              <p className="text-xs font-black uppercase italic tracking-wide">Tidak Ada Transaksi</p>
+              <p className="text-xs font-semibold uppercase tracking-wide">Tidak Ada Transaksi</p>
               <p className="text-[9px] font-bold text-muted-foreground uppercase mt-1">Ganti filter atau cari kata kunci lain</p>
             </div>
           ) : (
             groupedTxs.map(([date, txs]) => (
               <div key={date} className="space-y-3">
-                <h3 className="text-[9px] font-black uppercase tracking-wider text-muted-foreground px-1">{date}</h3>
+                <h3 className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground px-1">{date}</h3>
                 
                 <div className="space-y-1">
                   {txs.map((tx) => (
                     <div 
                       key={tx.id} 
                       onClick={() => setSelectedTx(tx)}
-                      className="flex items-center justify-between p-3.5 rounded-2xl bg-muted/20 hover:bg-muted/40 border border-transparent hover:border-border/40 transition-all cursor-pointer group"
+                      className="flex items-center justify-between p-3.5 rounded-2xl bg-muted/20 hover:bg-[#FAF9F6] border border-transparent hover:border-[#DFDAD0] transition-all cursor-pointer group"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div className="w-9 h-9 rounded-xl bg-muted/60 flex items-center justify-center shrink-0">
                           {getTxIcon(tx.raw, tx.isIncome)}
                         </div>
                         <div className="min-w-0">
-                          <h4 className="text-xs font-black uppercase italic leading-none truncate group-hover:text-primary transition-colors">
+                          <h4 className="text-xs font-semibold uppercase leading-none truncate group-hover:text-primary transition-colors">
                             {tx.title}
                           </h4>
                           <div className="flex items-center gap-1.5 mt-1.5">
@@ -314,13 +314,13 @@ function TransactionHistoryContent() {
 
       {/* DETAIL MODAL */}
       {selectedTx && (
-        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-300">
-          <div className="bg-card w-full sm:max-w-md rounded-t-[2rem] sm:rounded-[2rem] border border-border p-6 space-y-6 animate-in slide-in-from-bottom-12 duration-300 relative shadow-2xl">
+        <div className="fixed inset-0 bg-[#FAF9F6]/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-300">
+          <div className="bg-card w-full sm:max-w-md rounded-t-[2rem] sm:rounded-2xl border border-[#DFDAD0] p-6 space-y-6 animate-in slide-in-from-bottom-12 duration-300 relative shadow-2xl">
             
             {/* Modal Header */}
-            <div className="flex justify-between items-center pb-2 border-b border-border/50">
+            <div className="flex justify-between items-center pb-2 border-b border-[#DFDAD0]">
               <div>
-                <h3 className="text-xs font-black uppercase italic text-muted-foreground">Detail Transaksi</h3>
+                <h3 className="text-xs font-semibold uppercase text-muted-foreground">Detail Transaksi</h3>
                 <p className="text-[9px] font-bold text-muted-foreground uppercase mt-0.5">ID: {selectedTx.id}</p>
               </div>
               <button 
@@ -335,8 +335,8 @@ function TransactionHistoryContent() {
             <div className="space-y-5">
               
               {/* Big Amount Card */}
-              <div className="p-5 rounded-2xl bg-muted/30 border border-border/40 text-center space-y-1">
-                <p className="text-[9px] font-black uppercase text-muted-foreground">Jumlah Transaksi</p>
+              <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] text-center space-y-1">
+                <p className="text-[9px] font-semibold uppercase text-muted-foreground">Jumlah Transaksi</p>
                 <h2 className={cn(
                   "text-2xl font-black italic tracking-tight",
                   selectedTx.isIncome ? "text-green-500" : "text-foreground"
@@ -426,10 +426,10 @@ function TransactionHistoryContent() {
             </div>
 
             {/* Modal Footer */}
-            <div className="pt-4 border-t border-border/50">
+            <div className="pt-4 border-t border-[#DFDAD0]">
               <Button 
                 onClick={() => setSelectedTx(null)}
-                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-black italic uppercase rounded-xl tracking-wide"
+                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold uppercase rounded-xl tracking-wide"
               >
                 Tutup Detail
               </Button>
@@ -469,14 +469,14 @@ function DetailRow({
 
   return (
     <div className="flex justify-between items-start gap-4">
-      <span className="text-[9px] font-black uppercase text-muted-foreground pt-0.5">{label}</span>
+      <span className="text-[9px] font-semibold uppercase text-muted-foreground pt-0.5">{label}</span>
       <div className="text-right min-w-0 flex-1 flex flex-col items-end">
         {isLink ? (
           <a 
             href={linkUrl} 
             target="_blank" 
             rel="noopener noreferrer" 
-            className="text-[10px] font-black text-primary hover:underline flex items-center gap-1 uppercase italic"
+            className="text-[10px] font-semibold text-primary hover:underline flex items-center gap-1 uppercase"
           >
             Buka Explorer <ExternalLink className="w-2.5 h-2.5" />
           </a>
@@ -505,7 +505,7 @@ function DetailRow({
 export default function TransactionHistoryPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6]">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     }>

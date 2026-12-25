@@ -51,7 +51,7 @@ function DepositMethodsContent() {
 
       <main className="flex-1 px-6 pt-2 space-y-8">
         {/* Toggle Setor/Tarik */}
-        <div className="bg-slate-50 p-1 rounded-full flex w-fit gap-1">
+        <div className="bg-[#FAF9F6] p-1 rounded-full flex w-fit gap-1">
           <button 
             onClick={() => setTransactionType('setor')}
             className={cn(
@@ -73,7 +73,7 @@ function DepositMethodsContent() {
         </div>
 
         {/* Title */}
-        <h1 className="text-2xl font-black tracking-tight">
+        <h1 className="text-2xl font-serif font-bold tracking-tight">
           {transactionType === 'setor' ? 'Pilih Metode Penyetoran' : 'Pilih Metode Penarikan'}
         </h1>
 
@@ -92,7 +92,7 @@ function DepositMethodsContent() {
                 currency === c.id ? "bg-slate-50 border-slate-200" : "bg-white border-transparent"
               )}
             >
-              <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-black italic overflow-hidden">
+              <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-semibold overflow-hidden">
                 {c.id === 'USD' ? <span className="text-yellow-600">$</span> : c.id === 'EUR' ? <span className="text-blue-600">€</span> : <span className="text-rose-600 text-[8px]">Rp</span>}
               </div>
               <span className={cn("text-xs font-black italic", currency === c.id ? "text-slate-900" : "text-slate-400")}>
@@ -125,11 +125,11 @@ function DepositMethodsContent() {
                     <ShieldCheck className="w-6 h-6 text-emerald-600" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-sm font-black italic uppercase">DOKU Checkout (VA 14 Bank, e-Wallet & Retail)</h3>
+                    <h3 className="text-sm font-semibold uppercase">DOKU Checkout (VA 14 Bank, e-Wallet & Retail)</h3>
                     <p className="text-[10px] font-bold text-slate-500">Didukung oleh DOKU PJP Kategori 1 • PT. DMT Network Solutions</p>
                     <div className="flex gap-2 pt-2 flex-wrap">
-                      <span className="bg-emerald-500/10 text-emerald-700 text-[9px] font-black px-2.5 py-1 rounded-md">Instan Real-Time</span>
-                      <span className="bg-slate-100 text-slate-900 text-[9px] font-black px-2.5 py-1 rounded-md">BRI, BNI, BSI, Alfamart, Indomaret</span>
+                      <span className="bg-emerald-500/10 text-emerald-700 text-[9px] font-semibold px-2.5 py-1 rounded-md">Instan Real-Time</span>
+                      <span className="bg-slate-100 text-slate-900 text-[9px] font-semibold px-2.5 py-1 rounded-md">BRI, BNI, BSI, Alfamart, Indomaret</span>
                     </div>
                   </div>
                 </div>
@@ -154,11 +154,11 @@ function DepositMethodsContent() {
                     <Wifi className="w-6 h-6 text-purple-600" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-sm font-black italic uppercase">Terminal EDC SoftPOS (NFC Tap-on-Phone)</h3>
+                    <h3 className="text-sm font-semibold uppercase">Terminal EDC SoftPOS (NFC Tap-on-Phone)</h3>
                     <p className="text-[10px] font-bold text-slate-500">Didukung oleh DOKU + Nobu / Asterlink GPN Switch</p>
                     <div className="flex gap-2 pt-2">
-                      <span className="bg-slate-100 text-slate-900 text-[9px] font-black px-2.5 py-1 rounded-md">Tap Kartu Debit/Kredit</span>
-                      <span className="bg-slate-100 text-slate-900 text-[9px] font-black px-2.5 py-1 rounded-md">Settlement Instan</span>
+                      <span className="bg-slate-100 text-slate-900 text-[9px] font-semibold px-2.5 py-1 rounded-md">Tap Kartu Debit/Kredit</span>
+                      <span className="bg-slate-100 text-slate-900 text-[9px] font-semibold px-2.5 py-1 rounded-md">Settlement Instan</span>
                     </div>
                   </div>
                 </div>
@@ -181,17 +181,17 @@ function DepositMethodsContent() {
             )}
           >
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center shrink-0">
                 <Building2 className="w-6 h-6 text-slate-900" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-black italic uppercase">Transfer Bank (Manual / SWIFT)</h3>
+                <h3 className="text-sm font-semibold uppercase">Transfer Bank (Manual / SWIFT)</h3>
                 <p className="text-[10px] font-bold text-slate-400">Kliring Rekening Kustodian AliBank</p>
                 <div className="flex gap-2 pt-2">
-                  <span className="bg-slate-50 text-[9px] font-black px-2.5 py-1 rounded-md">
+                  <span className="bg-[#FAF9F6] text-[9px] font-semibold px-2.5 py-1 rounded-md">
                     {transactionType === 'setor' ? 'Verifikasi Kode Unik' : '0-3 hari kerja'}
                   </span>
-                  <span className="bg-slate-50 text-slate-900 text-[9px] font-black px-2.5 py-1 rounded-md">
+                  <span className="bg-[#FAF9F6] text-slate-900 text-[9px] font-semibold px-2.5 py-1 rounded-md">
                     {transactionType === 'setor' ? 'Biaya 0' : 'Biaya 25 USD'}
                   </span>
                 </div>
@@ -220,15 +220,15 @@ function DepositMethodsContent() {
               )}
             >
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center shrink-0">
                   <CreditCard className="w-6 h-6 text-slate-900" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-black italic uppercase">Kartu (VISA/Mastercard)</h3>
+                  <h3 className="text-sm font-semibold uppercase">Kartu (VISA/Mastercard)</h3>
                   <p className="text-[10px] font-bold text-slate-400">Didukung oleh BPay</p>
                   <div className="flex gap-2 pt-2">
-                    <span className="bg-slate-50 text-[9px] font-black px-2.5 py-1 rounded-md">Biaya 3,3%</span>
-                    <span className="bg-slate-50 text-[9px] font-black px-2.5 py-1 rounded-md">Real time</span>
+                    <span className="bg-[#FAF9F6] text-[9px] font-semibold px-2.5 py-1 rounded-md">Biaya 3,3%</span>
+                    <span className="bg-[#FAF9F6] text-[9px] font-semibold px-2.5 py-1 rounded-md">Real time</span>
                   </div>
                 </div>
               </div>
@@ -249,7 +249,7 @@ function DepositMethodsContent() {
               )}
             >
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0 p-2">
+                <div className="w-10 h-10 rounded-lg bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center shrink-0 p-2">
                   <svg viewBox="0 0 24 24" className="w-full h-full">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
                     <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-1 .67-2.28 1.07-3.71 1.07-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -258,11 +258,11 @@ function DepositMethodsContent() {
                   </svg>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-black italic uppercase">Google Pay</h3>
+                  <h3 className="text-sm font-semibold uppercase">Google Pay</h3>
                   <p className="text-[10px] font-bold text-slate-400">Didukung oleh BPay</p>
                   <div className="flex gap-2 pt-2">
-                    <span className="bg-slate-50 text-[9px] font-black px-2.5 py-1 rounded-md">Biaya 3,3%</span>
-                    <span className="bg-slate-50 text-[9px] font-black px-2.5 py-1 rounded-md">Real time</span>
+                    <span className="bg-[#FAF9F6] text-[9px] font-semibold px-2.5 py-1 rounded-md">Biaya 3,3%</span>
+                    <span className="bg-[#FAF9F6] text-[9px] font-semibold px-2.5 py-1 rounded-md">Real time</span>
                   </div>
                 </div>
               </div>
@@ -303,7 +303,7 @@ function DepositMethodsContent() {
             const mapped = methodMap[activeMethod] || 'doku';
             router.push(`/crypto/buy?tab=beli&method=${encodeURIComponent(mapped)}`);
           }}
-          className="w-full h-14 bg-[#FCD535] hover:bg-[#FCD535]/90 text-slate-900 font-black italic uppercase rounded-2xl border-none shadow-none text-base tracking-widest transition-all"
+          className="w-full h-14 bg-[#FCD535] hover:bg-[#FCD535]/90 text-slate-900 font-semibold uppercase rounded-2xl border-none shadow-none text-base tracking-widest transition-all"
         >
           Lanjutkan
         </Button>

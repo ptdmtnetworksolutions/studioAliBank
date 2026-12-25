@@ -135,8 +135,8 @@ export default function MobileMarketPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 flex flex-col font-body">
-      <header className="px-4 h-16 sticky top-0 bg-background/80 backdrop-blur-md z-50 border-b border-border/50 flex items-center justify-between">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground pb-24 flex flex-col font-body">
+      <header className="px-4 h-16 sticky top-0 bg-white/95 backdrop-blur-md z-50 border-b border-[#DFDAD0] flex items-center justify-between">
         <button onClick={() => router.push('/')} className="p-2 hover:bg-muted rounded-full">
           <ArrowLeft className="w-6 h-6" />
         </button>
@@ -147,7 +147,7 @@ export default function MobileMarketPage() {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "px-6 py-1.5 text-[10px] font-black uppercase italic rounded-md transition-all",
+                  "px-6 py-1.5 text-[10px] font-semibold uppercase rounded-md transition-all",
                   activeTab === tab ? "bg-background shadow-sm text-foreground" : "text-muted-foreground"
                 )}
               >
@@ -165,13 +165,13 @@ export default function MobileMarketPage() {
         {activeTab === "Pasar" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between px-1">
-               <h3 className="text-xs font-black uppercase italic text-muted-foreground tracking-widest">Aset Global</h3>
+               <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-widest">Aset Global</h3>
                {isLoading && <Loader2 className="w-4 h-4 animate-spin text-primary" />}
             </div>
             {isLoading ? (
               <div className="py-20 flex flex-col items-center justify-center gap-4 opacity-30">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                <p className="text-[10px] font-black">Connecting to Mainnet...</p>
+                <p className="text-[10px] font-semibold">Connecting to Mainnet...</p>
               </div>
             ) : marketData.map((coin) => (
               <div key={coin.symbol} className="flex items-center justify-between group active:opacity-70" onClick={() => router.push(`/crypto/market/${coin.symbol.toLowerCase()}`)}>
@@ -191,7 +191,7 @@ export default function MobileMarketPage() {
                             if (fallback) fallback.classList.remove('hidden');
                           }}
                         />
-                        <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-lg font-black text-[10px] text-slate-400">
+                        <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-lg font-semibold text-[10px] text-slate-400">
                           {coin.symbol[0]}
                         </div>
                       </>
@@ -199,14 +199,14 @@ export default function MobileMarketPage() {
                   </div>
                   <div>
                     <div className="flex items-center gap-1">
-                       <span className="text-sm font-black italic text-foreground uppercase">{coin.symbol}</span>
+                       <span className="text-sm font-semibold text-foreground uppercase">{coin.symbol}</span>
                        {coin.isNative && <Badge className="bg-primary/20 text-primary text-[6px] h-3 px-1 border-none">V3</Badge>}
                     </div>
                     <p className="text-[8px] font-bold text-muted-foreground uppercase">Real-Time Sync</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-black italic text-foreground">${coin.price.toFixed(coin.price < 1 ? 4 : 2)}</p>
+                  <p className="text-sm font-semibold text-foreground">${coin.price.toFixed(coin.price < 1 ? 4 : 2)}</p>
                   <p className={cn("text-[9px] font-black italic", coin.isUp ? "text-green-500" : "text-rose-500")}>
                     {coin.isUp ? '+' : ''}{coin.change.toFixed(2)}%
                   </p>

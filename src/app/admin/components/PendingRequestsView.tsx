@@ -375,7 +375,7 @@ export function PendingRequestsView({ topupRequests }: any) {
     <div className="animate-in fade-in duration-700 space-y-8">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-3xl font-black italic uppercase tracking-tighter">Pusat Kliring</h2>
+          <h2 className="text-3xl font-serif font-bold tracking-tight">Pusat Kliring</h2>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Verifikasi Dana Masuk (Bank & Blockchain) & Pencairan Tarik Tunai</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -383,7 +383,7 @@ export function PendingRequestsView({ topupRequests }: any) {
             size="sm"
             variant={filterType === 'all' ? 'default' : 'outline'}
             onClick={() => setFilterType('all')}
-            className="rounded-full text-[10px] font-black uppercase h-8 px-4"
+            className="rounded-full text-[10px] font-semibold uppercase h-8 px-4"
           >
             Semua ({pendingAll.length})
           </Button>
@@ -391,7 +391,7 @@ export function PendingRequestsView({ topupRequests }: any) {
             size="sm"
             variant={filterType === 'deposit' ? 'default' : 'outline'}
             onClick={() => setFilterType('deposit')}
-            className="rounded-full text-[10px] font-black uppercase h-8 px-4"
+            className="rounded-full text-[10px] font-semibold uppercase h-8 px-4"
           >
             Setoran Masuk ({pendingDepositCount})
           </Button>
@@ -399,7 +399,7 @@ export function PendingRequestsView({ topupRequests }: any) {
             size="sm"
             variant={filterType === 'withdraw' ? 'default' : 'outline'}
             onClick={() => setFilterType('withdraw')}
-            className="rounded-full text-[10px] font-black uppercase h-8 px-4"
+            className="rounded-full text-[10px] font-semibold uppercase h-8 px-4"
           >
             Penarikan Tunai ({pendingWithdrawCount})
           </Button>
@@ -414,7 +414,7 @@ export function PendingRequestsView({ topupRequests }: any) {
           const accName = req.bankDetails?.accountName || req.userName || "-";
 
           return (
-            <Card key={req.id} className="border-none bg-card rounded-[2rem] p-6 shadow-sm group">
+            <Card key={req.id} className="border-none bg-card rounded-2xl p-6 shadow-sm group">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div className="flex items-center gap-4">
                   {isWd ? (
@@ -435,7 +435,7 @@ export function PendingRequestsView({ topupRequests }: any) {
 
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="text-base font-black italic uppercase">{req.userName}</h4>
+                      <h4 className="text-base font-semibold uppercase">{req.userName}</h4>
                       <Badge variant="outline" className={cn(
                         "text-[7px] font-black px-2 h-4 border-none uppercase",
                         isWd
@@ -454,27 +454,27 @@ export function PendingRequestsView({ topupRequests }: any) {
 
                     <div className="flex flex-wrap items-center gap-3 mt-1">
                       {req.asset === 'IDR' || isWd ? (
-                        <p className="text-xl font-black text-primary italic">
+                        <p className="text-xl font-semibold text-primary">
                           Rp {(Number(req.amount || req.totalToTransfer || 0)).toLocaleString('id-ID')}
                         </p>
                       ) : (
-                        <p className="text-xl font-black text-primary italic">{req.estimatedAsset} {req.asset}</p>
+                        <p className="text-xl font-semibold text-primary">{req.estimatedAsset} {req.asset}</p>
                       )}
                       {req.cryptoAsset && Number(req.cryptoAmount) > 0 && (
-                        <Badge variant="outline" className="border-amber-500/30 text-amber-500 font-black italic text-[8px] h-5 px-2">
+                        <Badge variant="outline" className="border-amber-500/30 text-amber-500 font-semibold text-[8px] h-5 px-2">
                           DARI: {req.cryptoAmount} {req.cryptoAsset}
                         </Badge>
                       )}
                       {req.uniqueCode && (
-                        <Badge variant="outline" className="border-primary/20 text-primary font-black italic text-[8px] h-5 px-2">
+                        <Badge variant="outline" className="border-primary/20 text-primary font-semibold text-[8px] h-5 px-2">
                           KODE: {req.uniqueCode}
                         </Badge>
                       )}
                     </div>
 
                     {isWd && (
-                      <div className="mt-2 p-2.5 rounded-xl bg-muted/60 border border-border flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px]">
-                        <span className="font-black uppercase text-foreground flex items-center gap-1">
+                      <div className="mt-2 p-2.5 rounded-xl bg-muted/60 border border-[#DFDAD0] flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px]">
+                        <span className="font-semibold uppercase text-foreground flex items-center gap-1">
                           <Building2 className="w-3.5 h-3.5 text-primary" /> {bankLabel}
                         </span>
                         <span className="font-mono font-bold text-primary flex items-center gap-1">
@@ -509,14 +509,14 @@ export function PendingRequestsView({ topupRequests }: any) {
 
                 <div className="flex flex-wrap items-center gap-6 w-full md:w-auto justify-end">
                   <div className="text-right hidden sm:block">
-                    <p className="text-[8px] font-black uppercase text-muted-foreground">Email Nasabah</p>
-                    <p className="text-[10px] font-bold text-accent italic">{req.userEmail}</p>
+                    <p className="text-[8px] font-semibold uppercase text-muted-foreground">Email Nasabah</p>
+                    <p className="text-[10px] font-bold text-accent">{req.userEmail}</p>
                   </div>
                   <div className="flex gap-2">
                     <Button
                       variant="ghost"
                       disabled={isProcessing === req.id}
-                      className="h-12 px-4 rounded-xl hover:bg-rose-500/10 text-rose-500 font-black uppercase text-[10px]"
+                      className="h-12 px-4 rounded-xl hover:bg-rose-500/10 text-rose-500 font-semibold uppercase text-[10px]"
                       onClick={() => openRejectDialog(req)}
                     >
                       <XCircle className="w-4 h-4 mr-1.5" />
@@ -525,7 +525,7 @@ export function PendingRequestsView({ topupRequests }: any) {
                     <Button 
                       onClick={() => handleApprove(req)}
                       disabled={isProcessing === req.id}
-                      className="h-12 px-6 gold-gradient text-white rounded-xl font-black uppercase italic shadow-lg"
+                      className="h-12 px-6 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase shadow-lg"
                     >
                       {isProcessing === req.id ? (
                         <Loader2 className="animate-spin w-4 h-4" />
@@ -544,9 +544,9 @@ export function PendingRequestsView({ topupRequests }: any) {
         })}
 
         {pending.length === 0 && (
-          <div className="py-20 text-center space-y-4 opacity-20 italic">
+          <div className="py-20 text-center space-y-4 opacity-20">
             <CheckCircle2 className="w-16 h-16 mx-auto" />
-            <p className="text-sm font-black uppercase tracking-widest">Semua Bersih. Tidak ada permintaan tertunda.</p>
+            <p className="text-sm font-semibold uppercase tracking-widest">Semua Bersih. Tidak ada permintaan tertunda.</p>
           </div>
         )}
       </div>
@@ -554,20 +554,20 @@ export function PendingRequestsView({ topupRequests }: any) {
       <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
         <DialogContent className="max-w-xl p-0 bg-transparent border-none">
           <DialogHeader className="sr-only"><DialogTitle>Bukti Pembayaran</DialogTitle></DialogHeader>
-          <img src={selectedImage || ""} alt="Full Proof" className="w-full h-full rounded-[2rem] shadow-2xl" />
+          <img src={selectedImage || ""} alt="Full Proof" className="w-full h-full rounded-2xl shadow-2xl" />
         </DialogContent>
       </Dialog>
 
       {/* REJECTION REASON MODAL DIALOG */}
       <Dialog open={!!rejectModalReq} onOpenChange={(open) => !open && !isProcessing && setRejectModalReq(null)}>
-        <DialogContent className="max-w-xl bg-card border border-border/60 text-card-foreground rounded-3xl p-6 sm:p-7 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-          <DialogHeader className="space-y-2 pb-2 border-b border-border/40 shrink-0">
+        <DialogContent className="max-w-xl bg-white border border-[#DFDAD0]/60 text-card-foreground rounded-3xl p-6 sm:p-7 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          <DialogHeader className="space-y-2 pb-2 border-b border-[#DFDAD0] shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-500">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <DialogTitle className="text-lg font-black tracking-tight italic uppercase">
+                <DialogTitle className="text-lg font-semibold tracking-tight uppercase">
                   {rejectModalReq && isWithdrawReq(rejectModalReq) ? "Konfirmasi Tolak & Refund Penarikan" : "Konfirmasi Tolak Permintaan"}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
@@ -580,16 +580,16 @@ export function PendingRequestsView({ topupRequests }: any) {
           {rejectModalReq && (
             <div className="space-y-4 py-3 overflow-y-auto pr-1 flex-1 no-scrollbar">
               {/* Summary card */}
-              <div className="p-3.5 rounded-2xl bg-muted/40 border border-border/60 space-y-2">
+              <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] space-y-2">
                 <div className="flex justify-between items-start text-xs">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block">Nasabah</span>
-                    <span className="font-black italic text-foreground">{rejectModalReq.userName || "Nasabah"}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block">Nasabah</span>
+                    <span className="font-semibold text-foreground">{rejectModalReq.userName || "Nasabah"}</span>
                     <span className="text-muted-foreground block text-[11px]">{rejectModalReq.userEmail}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block">Nominal</span>
-                    <span className="text-sm font-black italic text-rose-400">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block">Nominal</span>
+                    <span className="text-sm font-semibold text-rose-400">
                       {isWithdrawReq(rejectModalReq) 
                         ? (rejectModalReq.cryptoAsset && Number(rejectModalReq.cryptoAmount) > 0 
                             ? `${rejectModalReq.cryptoAmount} ${rejectModalReq.cryptoAsset}`
@@ -600,7 +600,7 @@ export function PendingRequestsView({ topupRequests }: any) {
                 </div>
 
                 {isWithdrawReq(rejectModalReq) && (
-                  <div className="pt-2 border-t border-border/40 flex items-center gap-2 text-[11px]">
+                  <div className="pt-2 border-t border-[#DFDAD0] flex items-center gap-2 text-[11px]">
                     <Building2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                     <span className="text-muted-foreground">Tujuan:</span>
                     <span className="font-bold text-foreground">
@@ -615,7 +615,7 @@ export function PendingRequestsView({ topupRequests }: any) {
 
               {/* Reasons options list */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <FileText className="w-3 h-3 text-rose-500" />
                   Pilih Alasan Penolakan:
                 </label>
@@ -655,14 +655,14 @@ export function PendingRequestsView({ topupRequests }: any) {
 
                 {selectedReasonKey === "custom" && (
                   <div className="pt-2 space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                    <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Tulis Alasan Kustom:
                     </label>
                     <Textarea
                       value={customReasonText}
                       onChange={(e) => setCustomReasonText(e.target.value)}
                       placeholder="Contoh: Saldo penarikan tidak sesuai dengan riwayat transaksi..."
-                      className="text-xs bg-muted/40 border-border rounded-xl resize-none min-h-[70px]"
+                      className="text-xs bg-[#FAF9F6] border-[#DFDAD0] rounded-xl resize-none min-h-[70px]"
                     />
                   </div>
                 )}
@@ -672,7 +672,7 @@ export function PendingRequestsView({ topupRequests }: any) {
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-black">Proteksi Saldo Otomatis:</span> Dengan menolak penarikan, dana sebesar{" "}
+                    <span className="font-semibold">Proteksi Saldo Otomatis:</span> Dengan menolak penarikan, dana sebesar{" "}
                     <strong>
                       {rejectModalReq.cryptoAsset && Number(rejectModalReq.cryptoAmount) > 0 
                         ? `${rejectModalReq.cryptoAmount} ${rejectModalReq.cryptoAsset}`
@@ -685,7 +685,7 @@ export function PendingRequestsView({ topupRequests }: any) {
             </div>
           )}
 
-          <div className="pt-3 border-t border-border/40 flex justify-end items-center gap-2 shrink-0">
+          <div className="pt-3 border-t border-[#DFDAD0] flex justify-end items-center gap-2 shrink-0">
             <Button
               variant="ghost"
               disabled={!!isProcessing}
@@ -697,7 +697,7 @@ export function PendingRequestsView({ topupRequests }: any) {
             <Button
               disabled={!!isProcessing || (selectedReasonKey === 'custom' && !customReasonText.trim())}
               onClick={executeReject}
-              className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
+              className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
             >
               {isProcessing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

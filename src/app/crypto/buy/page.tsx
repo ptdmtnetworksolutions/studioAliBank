@@ -89,13 +89,13 @@ class CryptoErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-          <Card className="max-w-md w-full p-8 rounded-[2rem] border border-border shadow-2xl text-center space-y-6">
+        <div className="min-h-screen bg-[#FAF9F6] text-foreground flex items-center justify-center p-6">
+          <Card className="max-w-md w-full p-8 rounded-2xl border border-[#DFDAD0] shadow-2xl text-center space-y-6">
             <div className="w-16 h-16 rounded-3xl bg-rose-500/10 text-rose-500 mx-auto flex items-center justify-center shadow-lg">
               <ShieldAlert className="w-8 h-8" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-xl font-black italic uppercase tracking-tight">Sistem Kliring Kripto</h2>
+              <h2 className="text-xl font-serif font-bold tracking-tight">Sistem Kliring Kripto</h2>
               <p className="text-xs text-muted-foreground font-bold">
                 Terjadi penyesuaian sesi modul. Silakan muat ulang halaman.
               </p>
@@ -106,7 +106,7 @@ class CryptoErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
                   this.setState({ hasError: false });
                   if (typeof window !== 'undefined') window.location.reload();
                 }}
-                className="w-full h-12 gold-gradient text-white font-black italic uppercase rounded-xl flex items-center justify-center gap-2"
+                className="w-full h-12 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-xl flex items-center justify-center gap-2"
               >
                 <RefreshCw className="w-4 h-4" />
                 Muat Ulang
@@ -116,7 +116,7 @@ class CryptoErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
                 onClick={() => {
                   if (typeof window !== 'undefined') window.location.href = '/';
                 }}
-                className="w-full h-12 rounded-xl font-black italic uppercase flex items-center justify-center gap-2 border-border"
+                className="w-full h-12 rounded-xl font-semibold uppercase flex items-center justify-center gap-2 border-[#DFDAD0]"
               >
                 Kembali ke Beranda
               </Button>
@@ -1302,14 +1302,14 @@ function CryptoBuyPageInner() {
 
   if (step === 'success') {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 md:p-6 py-10 animate-in zoom-in duration-500 overflow-y-auto">
+      <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center p-4 md:p-6 py-10 animate-in zoom-in duration-500 overflow-y-auto">
         <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mb-4 shrink-0">
           <CheckCircle2 className="w-8 h-8 text-green-600" />
         </div>
-        <h2 className="text-xl md:text-2xl font-black italic uppercase text-center mb-1">
+        <h2 className="text-xl md:text-2xl font-serif font-bold text-center mb-1">
           {activeTab === 'jual' ? "Penjualan Berhasil" : "Pembelian Berhasil"}
         </h2>
-        <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-6 text-center">
+        <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-widest mb-6 text-center">
           Koin {selectedAsset.symbol} telah dikreditkan ke dompet Anda
         </p>
 
@@ -1321,18 +1321,18 @@ function CryptoBuyPageInner() {
             />
           </div>
         ) : (
-          <Card className="w-full max-w-sm liquid-glass border-none rounded-[2rem] p-8 space-y-4 mb-6 text-center shadow-2xl">
-            <p className="text-[10px] font-black text-muted-foreground uppercase">
+          <Card className="w-full max-w-sm liquid-glass border-none rounded-2xl p-8 space-y-4 mb-6 text-center shadow-2xl">
+            <p className="text-[10px] font-semibold text-muted-foreground uppercase">
               {activeTab === 'jual' ? "Jumlah Dikreditkan" : "Jumlah Diterima"}
             </p>
-            <p className="text-3xl font-black text-primary italic">
+            <p className="text-3xl font-semibold text-primary">
               {activeTab === 'jual' ? `Rp ${totalAmountIdr.toLocaleString('id-ID')}` : `${estimatedCrypto} ${selectedAsset.symbol}`}
             </p>
           </Card>
         )}
 
         <Button 
-          className="w-full max-w-sm h-14 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl shrink-0" 
+          className="w-full max-w-sm h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl shrink-0" 
           onClick={() => router.push('/')}
         >
           Kembali ke Beranda
@@ -1343,28 +1343,28 @@ function CryptoBuyPageInner() {
 
   if (step === 'pending_verification') {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center animate-in zoom-in">
+      <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center p-6 text-center animate-in zoom-in">
         <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mb-6">
           <Clock className="w-10 h-10 text-amber-600 animate-pulse" />
         </div>
-        <h2 className="text-2xl font-black italic uppercase mb-2">Menunggu Verifikasi</h2>
-        <p className="text-xs text-muted-foreground uppercase mb-8 italic">Permintaan pengisian saldo Anda telah masuk ke antrean kliring.</p>
-        <Card className="w-full max-w-sm liquid-glass border-none rounded-[2rem] p-8 space-y-4 mb-8 shadow-2xl text-center">
-          <p className="text-[10px] font-black uppercase">Instruksi Pembayaran</p>
-          <p className="text-2xl font-black text-foreground italic">Cek Detail di Pusat Kliring</p>
+        <h2 className="text-2xl font-serif font-bold mb-2">Menunggu Verifikasi</h2>
+        <p className="text-xs text-muted-foreground uppercase mb-8">Permintaan pengisian saldo Anda telah masuk ke antrean kliring.</p>
+        <Card className="w-full max-w-sm liquid-glass border-none rounded-2xl p-8 space-y-4 mb-8 shadow-2xl text-center">
+          <p className="text-[10px] font-semibold uppercase">Instruksi Pembayaran</p>
+          <p className="text-2xl font-semibold text-foreground">Cek Detail di Pusat Kliring</p>
           <div className="pt-4 border-t border-primary/5">
              <p className="text-[9px] font-bold text-muted-foreground uppercase leading-relaxed">
                Saldo akan otomatis masuk setelah Admin memverifikasi dana riil di rekening bank.
              </p>
           </div>
         </Card>
-        <Button className="w-full max-w-sm h-14 gold-gradient text-white font-black italic uppercase rounded-2xl" onClick={() => router.push('/')}>Dashboard</Button>
+        <Button className="w-full max-w-sm h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl" onClick={() => router.push('/')}>Dashboard</Button>
       </div>
     );
   }
 
   return (
-    <div className="h-screen bg-background text-foreground flex flex-col font-body overflow-hidden">
+    <div className="h-screen bg-[#FAF9F6] text-foreground flex flex-col font-body overflow-hidden">
       {systemKeys?.paypalClientId && (
         <Script 
           key={`paypal-sdk-${systemKeys.paypalClientId}`}
@@ -1388,10 +1388,10 @@ function CryptoBuyPageInner() {
       
       {isMobile ? (
         <div className="flex flex-col flex-1 overflow-hidden">
-          <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-background z-50">
+          <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-[#FAF9F6] z-50">
             <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors" title="Kembali" aria-label="Kembali"><ArrowLeft className="w-6 h-6" /></button>
             <div className="flex items-center gap-2">
-               <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[8px] font-black italic h-6 uppercase flex items-center gap-1.5 px-2.5">
+               <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[8px] font-semibold h-6 uppercase flex items-center gap-1.5 px-2.5">
                  <Wifi className={cn("w-2.5 h-2.5", isRateLoading ? "animate-pulse text-amber-500" : "text-green-500")} />
                  Kurs: Rp{isRateLoading ? "..." : dynamicUsdtRate.toLocaleString('id-ID')}
                </Badge>
@@ -1419,21 +1419,21 @@ function CryptoBuyPageInner() {
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <div className="flex items-center gap-2">
                       <span className={cn("text-6xl font-black tracking-tighter italic", amount === "0" ? "text-muted-foreground/20" : "text-foreground")}>{amount}</span>
-                      <div className="flex items-center gap-1 cursor-pointer bg-muted/50 px-3 py-1.5 rounded-xl border border-border" onClick={() => setIsCurrencySheetOpen(true)}>
-                        <span className="text-sm font-black uppercase tracking-tighter">{selectedCurrency.code}</span>
+                      <div className="flex items-center gap-1 cursor-pointer bg-[#FAF9F6] px-3 py-1.5 rounded-xl border border-[#DFDAD0]" onClick={() => setIsCurrencySheetOpen(true)}>
+                        <span className="text-sm font-semibold uppercase tracking-tight">{selectedCurrency.code}</span>
                         <ChevronDown className="w-4 h-4 text-muted-foreground" />
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 text-muted-foreground font-bold italic">
+                    <div className="flex items-center gap-2 text-muted-foreground font-bold">
                       <ArrowUpDown className="w-3.5 h-3.5 text-primary" />
                       <span className="text-xs">{estimatedCrypto} {selectedAsset.symbol}</span>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between p-4 bg-muted/30 hover:bg-muted/50 rounded-2xl border border-border/50 cursor-pointer" onClick={() => setIsAssetSheetOpen(true)}>
+                    <div className="flex items-center justify-between p-4 bg-[#FAF9F6] hover:bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] cursor-pointer" onClick={() => setIsAssetSheetOpen(true)}>
                       <div className="flex items-center gap-4">
-                        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0", selectedAsset.isNative ? "gold-gradient text-white p-2" : "bg-muted relative p-1 shadow-sm")}>
+                        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0", selectedAsset.isNative ? "bg-[#111111] hover:bg-[#222222] text-white p-2" : "bg-muted relative p-1 shadow-sm")}>
                           {selectedAsset.isNative ? (
                             <LogoIcon className="w-full h-full text-white" />
                           ) : (
@@ -1448,13 +1448,13 @@ function CryptoBuyPageInner() {
                                   if (fallback) fallback.classList.remove('hidden');
                                 }}
                               />
-                              <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-black text-xs text-slate-400">
+                              <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-semibold text-xs text-slate-400">
                                 {selectedAsset.symbol[0]}
                               </div>
                             </>
                           )}
                         </div>
-                        <div><p className="text-xs font-black italic">{activeTab === 'beli' ? 'Beli' : 'Jual'}</p><div className="flex items-center gap-2"><span className="text-sm font-black text-foreground uppercase">{selectedAsset.symbol}</span><Badge className="bg-green-500/10 text-green-600 text-[7px] font-black h-4 px-1.5 border-none uppercase">Live Node</Badge></div></div>
+                        <div><p className="text-xs font-semibold">{activeTab === 'beli' ? 'Beli' : 'Jual'}</p><div className="flex items-center gap-2"><span className="text-sm font-semibold text-foreground uppercase">{selectedAsset.symbol}</span><Badge className="bg-green-500/10 text-green-600 text-[7px] font-semibold h-4 px-1.5 border-none uppercase">Live Node</Badge></div></div>
                       </div>
                       <ChevronRight className="w-4 h-4 text-muted-foreground/30" />
                     </div>
@@ -1462,14 +1462,14 @@ function CryptoBuyPageInner() {
                     {activeTab === 'beli' ? (
                       <div
                         onClick={() => setIsPaymentSheetOpen(true)}
-                        className="flex items-center justify-between p-4 bg-muted/30 hover:bg-muted/50 rounded-2xl border border-border/50 cursor-pointer transition-all"
+                        className="flex items-center justify-between p-4 bg-[#FAF9F6] hover:bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] cursor-pointer transition-all"
                       >
                         <div className="flex items-center gap-4 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-background border border-border flex items-center justify-center p-2 shadow-sm text-primary shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center p-2 shadow-sm text-primary shrink-0">
                             <PaymentIcon icon={activePayment?.icon} className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-black italic">Metode Pembayaran</p>
+                            <p className="text-xs font-semibold">Metode Pembayaran</p>
                             <p className="text-[10px] font-bold text-primary uppercase truncate">
                               {activePayment?.name || 'DOKU Checkout Terpadu'}
                             </p>
@@ -1478,13 +1478,13 @@ function CryptoBuyPageInner() {
                         <ChevronRight className="w-4 h-4 text-muted-foreground/50 shrink-0" />
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between p-4 bg-muted/30 rounded-2xl border border-border/50">
+                      <div className="flex items-center justify-between p-4 bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0]">
                         <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-background border border-border flex items-center justify-center p-2 shadow-sm text-primary">
+                          <div className="w-10 h-10 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center p-2 shadow-sm text-primary">
                             <Landmark className="w-5 h-5" />
                           </div>
                           <div>
-                            <p className="text-xs font-black italic">Penerima</p>
+                            <p className="text-xs font-semibold">Penerima</p>
                             <p className="text-[10px] font-bold text-muted-foreground uppercase">
                               Saldo Dompet AliBank (Instan)
                             </p>
@@ -1496,32 +1496,32 @@ function CryptoBuyPageInner() {
             </div>
 
             <div className="pb-10 space-y-6">
-              <Button disabled={amount === "0" || totalAmountIdr <= 0 || cryptoQuote <= 0 || isProcessing} onClick={() => setIsCheckoutDialogOpen(true)} className="w-full h-16 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl text-base tracking-widest">
+              <Button disabled={amount === "0" || totalAmountIdr <= 0 || cryptoQuote <= 0 || isProcessing} onClick={() => setIsCheckoutDialogOpen(true)} className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl text-base tracking-widest">
                 {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : 'LANJUTKAN'}
               </Button>
               <div className="grid grid-cols-3 gap-y-1">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                  <button key={n} onClick={() => handleKeyPress(n.toString())} className="text-3xl font-black italic active:bg-muted py-3 transition-colors">{n}</button>
+                  <button key={n} onClick={() => handleKeyPress(n.toString())} className="text-3xl font-semibold active:bg-muted py-3 transition-colors">{n}</button>
                 ))}
-                <button onClick={() => setAmount(prev => prev.includes(',') ? prev : prev + ',')} className="text-3xl font-black italic active:bg-muted py-3 transition-colors">,</button>
-                <button onClick={() => handleKeyPress("0")} className="text-3xl font-black italic active:bg-muted py-3 transition-colors">0</button>
+                <button onClick={() => setAmount(prev => prev.includes(',') ? prev : prev + ',')} className="text-3xl font-semibold active:bg-muted py-3 transition-colors">,</button>
+                <button onClick={() => handleKeyPress("0")} className="text-3xl font-semibold active:bg-muted py-3 transition-colors">0</button>
                 <button onClick={handleDelete} className="flex items-center justify-center active:bg-muted py-3 transition-colors" title="Hapus Karakter" aria-label="Hapus Karakter"><Delete className="w-7 h-7" /></button>
               </div>
             </div>
           </main>
         </div>
       ) : (
-        <div className="min-h-screen bg-background text-foreground flex font-body selection:bg-primary/30 w-full">
+        <div className="min-h-screen bg-[#FAF9F6] text-foreground flex font-body selection:bg-primary/30 w-full">
           {/* SIDEBAR NAVIGATION */}
             <Sidebar />
 
           {/* MAIN CONTAINER */}
           <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
             {/* HEADER */}
-            <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
-              <h2 className="text-xl font-black text-foreground uppercase italic tracking-tight flex items-center gap-3">
+            <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+              <h2 className="text-xl font-serif font-bold text-foreground tracking-tight flex items-center gap-3">
                 <span>Move Crypto & Assets</span>
-                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black italic h-6 uppercase flex items-center gap-1.5 px-2.5">
+                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-semibold h-6 uppercase flex items-center gap-1.5 px-2.5">
                   <Wifi className={cn("w-2.5 h-2.5", isRateLoading ? "animate-pulse text-amber-500" : "text-green-500")} />
                   Kurs: Rp{isRateLoading ? "..." : dynamicUsdtRate.toLocaleString('id-ID')}
                 </Badge>
@@ -1530,8 +1530,8 @@ function CryptoBuyPageInner() {
                 <button className="p-2 hover:bg-muted rounded-full relative" onClick={() => router.push('/transactions')} title="Riwayat Transaksi" aria-label="Riwayat Transaksi">
                   <History className="w-5 h-5 text-muted-foreground" />
                 </button>
-                <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-border">
-                  <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-black italic text-[10px] uppercase">
+                <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-[#DFDAD0]">
+                  <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-semibold text-[10px] uppercase">
                     {userData?.name?.[0] || user?.email?.[0] || "U"}
                   </div>
                 </div>
@@ -1544,7 +1544,7 @@ function CryptoBuyPageInner() {
                 {/* LEFT / CENTER COLUMN (FORM) */}
                 <div className="lg:col-span-2 space-y-8">
                   {/* TRANSACTION FORM PANEL */}
-                  <Card className="rounded-[2.5rem] bg-card border border-border p-8 shadow-sm space-y-8">
+                  <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-8 shadow-sm space-y-8">
                     {/* Beli / Jual Tabs */}
                     <div className="bg-muted/60 p-1.5 rounded-full flex w-fit">
                       {['Beli', 'Jual', 'Convert'].map((tab) => (
@@ -1564,8 +1564,8 @@ function CryptoBuyPageInner() {
                         {/* Numeric Input & Selectors */}
                         <div className="space-y-6">
                           <div className="flex flex-col space-y-2">
-                            <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest pl-1">Jumlah Transaksi</label>
-                            <div className="flex items-center justify-between bg-muted/30 p-6 rounded-2xl border border-border/50">
+                            <label className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest pl-1">Jumlah Transaksi</label>
+                            <div className="flex items-center justify-between bg-[#FAF9F6] p-6 rounded-2xl border border-[#DFDAD0]">
                               <input 
                                 type="text" 
                                 id="amount-input-desktop"
@@ -1579,20 +1579,20 @@ function CryptoBuyPageInner() {
                                     setAmount(val);
                                   }
                                 }}
-                                className="bg-transparent border-none text-5xl font-black tracking-tighter italic text-foreground focus:outline-none focus:ring-0 w-full"
+                                className="bg-transparent border-none text-5xl font-semibold tracking-tight text-foreground focus:outline-none focus:ring-0 w-full"
                               />
                               <button 
                                 onClick={() => setIsCurrencySheetOpen(true)}
-                                className="flex items-center gap-2 bg-card hover:bg-muted/80 px-4 py-2.5 rounded-xl border border-border shrink-0 shadow-sm transition-all"
+                                className="flex items-center gap-2 bg-card hover:bg-muted/80 px-4 py-2.5 rounded-xl border border-[#DFDAD0] shrink-0 shadow-sm transition-all"
                               >
-                                <span className="text-sm font-black uppercase tracking-tighter">{selectedCurrency.code}</span>
+                                <span className="text-sm font-semibold uppercase tracking-tight">{selectedCurrency.code}</span>
                                 <ChevronDown className="w-4 h-4 text-muted-foreground" />
                               </button>
                             </div>
                           </div>
 
                           {/* Estimate conversion view */}
-                          <div className="flex items-center justify-between px-2 text-xs font-bold text-muted-foreground italic">
+                          <div className="flex items-center justify-between px-2 text-xs font-bold text-muted-foreground">
                             <span>Estimasi Konversi Kripto:</span>
                             <div className="flex items-center gap-1 text-primary">
                               <ArrowUpDown className="w-3.5 h-3.5" />
@@ -1604,10 +1604,10 @@ function CryptoBuyPageInner() {
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div 
                               onClick={() => setIsAssetSheetOpen(true)}
-                              className="flex items-center justify-between p-5 bg-muted/20 hover:bg-muted/40 rounded-2xl border border-border/50 cursor-pointer transition-all hover:border-primary/30"
+                              className="flex items-center justify-between p-5 bg-muted/20 hover:bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] cursor-pointer transition-all hover:border-primary/30"
                             >
                               <div className="flex items-center gap-4">
-                                <div className={cn("w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0", selectedAsset.isNative ? "gold-gradient text-white p-2" : "bg-muted relative p-1 shadow-inner")}>
+                                <div className={cn("w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0", selectedAsset.isNative ? "bg-[#111111] hover:bg-[#222222] text-white p-2" : "bg-muted relative p-1 shadow-inner")}>
                                   {selectedAsset.isNative ? (
                                     <LogoIcon className="text-white w-full h-full" />
                                   ) : (
@@ -1622,7 +1622,7 @@ function CryptoBuyPageInner() {
                                           if (fallback) fallback.classList.remove('hidden');
                                         }}
                                       />
-                                      <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-black text-xs text-slate-400">
+                                      <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-semibold text-xs text-slate-400">
                                         {selectedAsset.symbol[0]}
                                       </div>
                                     </>
@@ -1631,8 +1631,8 @@ function CryptoBuyPageInner() {
                                 <div className="text-left">
                                   <p className="text-[10px] font-bold text-muted-foreground uppercase leading-none mb-1">{activeTab === 'beli' ? 'Koin Dibeli' : 'Koin Dijual'}</p>
                                   <div className="flex items-center gap-2">
-                                    <span className="text-sm font-black text-foreground uppercase leading-none">{selectedAsset.symbol}</span>
-                                    <Badge className="bg-green-500/10 text-green-600 text-[6px] font-black h-3.5 px-1 border-none uppercase">Live Node</Badge>
+                                    <span className="text-sm font-semibold text-foreground uppercase leading-none">{selectedAsset.symbol}</span>
+                                    <Badge className="bg-green-500/10 text-green-600 text-[6px] font-semibold h-3.5 px-1 border-none uppercase">Live Node</Badge>
                                   </div>
                                 </div>
                               </div>
@@ -1642,17 +1642,17 @@ function CryptoBuyPageInner() {
                             {activeTab === 'beli' ? (
                               <div
                                 onClick={() => setIsPaymentSheetOpen(true)}
-                                className="flex items-center justify-between p-5 bg-muted/20 hover:bg-muted/40 rounded-2xl border border-border/50 cursor-pointer transition-all hover:border-primary/30"
+                                className="flex items-center justify-between p-5 bg-muted/20 hover:bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] cursor-pointer transition-all hover:border-primary/30"
                               >
                                 <div className="flex items-center gap-4 min-w-0">
-                                  <div className="w-10 h-10 rounded-xl bg-card border border-border flex items-center justify-center p-2.5 shadow-sm text-primary shrink-0">
+                                  <div className="w-10 h-10 rounded-xl bg-white border border-[#DFDAD0] flex items-center justify-center p-2.5 shadow-sm text-primary shrink-0">
                                     <PaymentIcon icon={activePayment?.icon} className="w-5 h-5" />
                                   </div>
                                   <div className="text-left min-w-0">
                                     <p className="text-[10px] font-bold text-muted-foreground uppercase leading-none mb-1">
                                       Metode Pembayaran
                                     </p>
-                                    <p className="text-xs font-black text-primary truncate max-w-[170px]">
+                                    <p className="text-xs font-semibold text-primary truncate max-w-[170px]">
                                       {activePayment?.name || 'DOKU Checkout Terpadu'}
                                     </p>
                                   </div>
@@ -1660,16 +1660,16 @@ function CryptoBuyPageInner() {
                                 <ChevronRight className="w-4 h-4 text-muted-foreground/30 shrink-0" />
                               </div>
                             ) : (
-                              <div className="flex items-center justify-between p-5 bg-muted/20 rounded-2xl border border-border/50 opacity-80">
+                              <div className="flex items-center justify-between p-5 bg-muted/20 rounded-2xl border border-[#DFDAD0] opacity-80">
                                 <div className="flex items-center gap-4">
-                                  <div className="w-10 h-10 rounded-xl bg-card border border-border flex items-center justify-center p-2.5 shadow-sm text-primary">
+                                  <div className="w-10 h-10 rounded-xl bg-white border border-[#DFDAD0] flex items-center justify-center p-2.5 shadow-sm text-primary">
                                     <Landmark className="w-5 h-5" />
                                   </div>
                                   <div className="text-left">
                                     <p className="text-[10px] font-bold text-muted-foreground uppercase leading-none mb-1">
                                       Penerima Hasil
                                     </p>
-                                    <p className="text-xs font-black text-foreground truncate max-w-[150px]">
+                                    <p className="text-xs font-semibold text-foreground truncate max-w-[150px]">
                                       Saldo Dompet (Instan)
                                     </p>
                                   </div>
@@ -1680,23 +1680,23 @@ function CryptoBuyPageInner() {
                         </div>
 
                         {/* Keypad for Mouse Click Entry & Submit Button */}
-                        <div className="space-y-6 pt-4 border-t border-border/50">
+                        <div className="space-y-6 pt-4 border-t border-[#DFDAD0]">
                           <div className="flex gap-6 items-end">
                             <div className="flex-1">
                               <Button 
                                 disabled={amount === "0" || totalAmountIdr <= 0 || cryptoQuote <= 0 || isProcessing} 
                                 onClick={() => setIsCheckoutDialogOpen(true)} 
-                                className="w-full h-16 gold-gradient text-white font-black italic uppercase rounded-2xl shadow-xl text-base tracking-widest transition-transform active:scale-[0.98]"
+                                className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl shadow-xl text-base tracking-widest transition-transform active:scale-[0.98]"
                               >
                                 {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : 'LANJUTKAN TRANSAKSI'}
                               </Button>
                             </div>
-                            <div className="w-48 bg-muted/20 border border-border/50 rounded-2xl p-2.5 grid grid-cols-3 gap-1 shrink-0">
+                            <div className="w-48 bg-muted/20 border border-[#DFDAD0] rounded-2xl p-2.5 grid grid-cols-3 gap-1 shrink-0">
                               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                                <button key={n} type="button" onClick={() => handleKeyPress(n.toString())} className="text-base font-black italic hover:bg-muted active:bg-muted/80 py-1.5 rounded-lg transition-colors">{n}</button>
+                                <button key={n} type="button" onClick={() => handleKeyPress(n.toString())} className="text-base font-semibold hover:bg-muted active:bg-muted/80 py-1.5 rounded-lg transition-colors">{n}</button>
                               ))}
-                              <button type="button" onClick={() => setAmount(prev => prev.includes(',') ? prev : prev + ',')} className="text-base font-black italic hover:bg-muted py-1.5 rounded-lg transition-colors">,</button>
-                              <button type="button" onClick={() => handleKeyPress("0")} className="text-base font-black italic hover:bg-muted py-1.5 rounded-lg transition-colors">0</button>
+                              <button type="button" onClick={() => setAmount(prev => prev.includes(',') ? prev : prev + ',')} className="text-base font-semibold hover:bg-muted py-1.5 rounded-lg transition-colors">,</button>
+                              <button type="button" onClick={() => handleKeyPress("0")} className="text-base font-semibold hover:bg-muted py-1.5 rounded-lg transition-colors">0</button>
                               <button type="button" onClick={handleDelete} className="flex items-center justify-center hover:bg-muted py-1.5 rounded-lg transition-colors text-rose-500" title="Hapus Karakter" aria-label="Hapus Karakter"><Delete className="w-4 h-4" /></button>
                             </div>
                           </div>
@@ -1707,30 +1707,30 @@ function CryptoBuyPageInner() {
                 {/* RIGHT COLUMN (INFO WIDGETS) */}
                 <div className="space-y-8 animate-in fade-in slide-in-from-right duration-500">
                   {/* TRANSACTION SUMMARY CARD */}
-                  <Card className="rounded-[2.5rem] bg-card border border-border p-6 shadow-sm space-y-6">
-                    <h3 className="text-xs font-black uppercase italic text-muted-foreground tracking-widest pl-1">Ringkasan Transaksi</h3>
+                  <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-6 shadow-sm space-y-6">
+                    <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-widest pl-1">Ringkasan Transaksi</h3>
                     <div className="space-y-4 text-xs">
-                      <div className="flex justify-between items-center py-2.5 border-b border-border/50">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Jenis Transaksi</span>
                         <Badge className={cn("uppercase font-black text-[9px] px-2 h-5 border-none", activeTab === 'jual' ? "bg-rose-500/10 text-rose-500" : "bg-green-500/10 text-green-500")}>
                           {activeTab === 'jual' ? "Jual Kripto" : "Beli Kripto"}
                         </Badge>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border/50">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Aset Digital</span>
-                        <span className="font-black text-foreground uppercase">{selectedAsset.symbol} ({selectedAsset.name})</span>
+                        <span className="font-semibold text-foreground uppercase">{selectedAsset.symbol} ({selectedAsset.name})</span>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border/50">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Jumlah Pembayaran</span>
-                        <span className="font-black text-foreground">{amount} {selectedCurrency.code}</span>
+                        <span className="font-semibold text-foreground">{amount} {selectedCurrency.code}</span>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border/50">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Estimasi Diterima</span>
-                        <span className="font-black text-primary uppercase italic">{estimatedCrypto} {selectedAsset.symbol}</span>
+                        <span className="font-semibold text-primary uppercase">{estimatedCrypto} {selectedAsset.symbol}</span>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border/50">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Metode Kliring</span>
-                        <span className="font-black text-foreground">{activeTab === 'jual' ? "Saldo Dompet" : activePayment.name}</span>
+                        <span className="font-semibold text-foreground">{activeTab === 'jual' ? "Saldo Dompet" : activePayment.name}</span>
                       </div>
                       <div className="flex justify-between items-center py-2.5">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Sinkronisasi Kurs</span>
@@ -1743,17 +1743,17 @@ function CryptoBuyPageInner() {
                   </Card>
 
                   {/* TRUST & SSL CARD */}
-                  <Card className="rounded-[2.5rem] bg-card border border-border p-6 shadow-sm space-y-4">
+                  <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-6 shadow-sm space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500">
                         <ShieldCheck className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-black uppercase italic leading-none mb-1">Keamanan Transaksi</h4>
+                        <h4 className="text-xs font-semibold uppercase leading-none mb-1">Keamanan Transaksi</h4>
                         <span className="text-[8px] font-bold text-muted-foreground uppercase">Node Enkripsi SSL v3</span>
                       </div>
                     </div>
-                    <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase italic pl-1">
+                    <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase pl-1">
                       Setiap dana yang masuk dienkripsi dengan protokol pengamanan berlapis AliBank. Dana real-time akan dikliring secara aman melalui provider gerbang pembayaran resmi.
                     </p>
                   </Card>
@@ -1766,17 +1766,17 @@ function CryptoBuyPageInner() {
 
       {isMobile ? (
         <Sheet open={isPaymentSheetOpen} onOpenChange={setIsPaymentSheetOpen}>
-          <SheetContent side="bottom" className="rounded-t-[2.5rem] p-0 border-none bg-background h-auto pb-10">
+          <SheetContent side="bottom" className="rounded-t-[2.5rem] p-0 border-none bg-[#FAF9F6] h-auto pb-10">
             <div className="w-10 h-1 bg-muted rounded-full mx-auto mt-3 mb-6" />
             <div className="px-6 space-y-6">
               <SheetHeader className="text-left">
-                <SheetTitle className="text-xl font-black italic uppercase tracking-tight">Metode Pembayaran</SheetTitle>
+                <SheetTitle className="text-xl font-semibold uppercase tracking-tight">Metode Pembayaran</SheetTitle>
                 <SheetDescription className="text-[10px] font-bold text-muted-foreground uppercase">Pilih gerbang kliring untuk penyelesaian dana.</SheetDescription>
               </SheetHeader>
               <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
                 {enabledPaymentMethods.length === 0 ? (
                   <div className="py-8 text-center">
-                    <p className="text-sm font-black text-muted-foreground uppercase">Tidak Ada Metode Tersedia</p>
+                    <p className="text-sm font-semibold text-muted-foreground uppercase">Tidak Ada Metode Tersedia</p>
                     <p className="text-[10px] text-muted-foreground mt-1">Hubungi administrator untuk mengaktifkan metode pembayaran.</p>
                   </div>
                 ) : (
@@ -1792,7 +1792,7 @@ function CryptoBuyPageInner() {
                       <div className="flex items-center gap-4">
                         <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-primary"><PaymentIcon icon={method?.icon} className="w-5 h-5" /></div>
                         <div className="text-left">
-                          <p className="text-sm font-black italic uppercase">{method.name}</p>
+                          <p className="text-sm font-semibold uppercase">{method.name}</p>
                           <p className="text-[9px] font-bold text-muted-foreground uppercase">{method.desc}</p>
                         </div>
                       </div>
@@ -1806,15 +1806,15 @@ function CryptoBuyPageInner() {
         </Sheet>
       ) : (
         <Dialog open={isPaymentSheetOpen} onOpenChange={setIsPaymentSheetOpen}>
-          <DialogContent className="max-w-md bg-background border border-border/50 rounded-[2rem] p-6 shadow-2xl">
+          <DialogContent className="max-w-md bg-[#FAF9F6] border border-[#DFDAD0] rounded-2xl p-6 shadow-2xl">
             <DialogHeader className="text-left mb-4">
-              <DialogTitle className="text-xl font-black italic uppercase tracking-tight">Metode Pembayaran</DialogTitle>
+              <DialogTitle className="text-xl font-semibold uppercase tracking-tight">Metode Pembayaran</DialogTitle>
               <DialogDescription className="text-[10px] font-bold text-muted-foreground uppercase">Pilih gerbang kliring untuk penyelesaian dana.</DialogDescription>
             </DialogHeader>
             <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
               {enabledPaymentMethods.length === 0 ? (
                 <div className="py-8 text-center">
-                  <p className="text-sm font-black text-muted-foreground uppercase">Tidak Ada Metode Tersedia</p>
+                  <p className="text-sm font-semibold text-muted-foreground uppercase">Tidak Ada Metode Tersedia</p>
                   <p className="text-[10px] text-muted-foreground mt-1">Hubungi administrator untuk mengaktifkan metode pembayaran.</p>
                 </div>
               ) : (
@@ -1830,7 +1830,7 @@ function CryptoBuyPageInner() {
                     <div className="flex items-center gap-4">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-primary"><PaymentIcon icon={method?.icon} className="w-5 h-5" /></div>
                       <div className="text-left">
-                        <p className="text-sm font-black italic uppercase">{method.name}</p>
+                        <p className="text-sm font-semibold uppercase">{method.name}</p>
                         <p className="text-[9px] font-bold text-muted-foreground uppercase">{method.desc}</p>
                       </div>
                     </div>
@@ -1844,12 +1844,12 @@ function CryptoBuyPageInner() {
       )}
 
       <Dialog open={isCheckoutDialogOpen} onOpenChange={setIsCheckoutDialogOpen}>
-        <DialogContent className="max-w-md w-[95vw] sm:w-full rounded-[2rem] sm:rounded-[2.5rem] bg-background border border-border/60 p-0 overflow-hidden shadow-2xl max-h-[92vh] flex flex-col my-auto">
-          <div className="gold-gradient h-2.5 w-full shrink-0" />
+        <DialogContent className="max-w-md w-[95vw] sm:w-full rounded-2xl sm:rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] p-0 overflow-hidden shadow-2xl max-h-[92vh] flex flex-col my-auto">
+          <div className="bg-[#111111] hover:bg-[#222222] text-white h-2.5 w-full shrink-0" />
           <div className="p-4 sm:p-7 space-y-4 sm:space-y-6 overflow-y-auto flex-1 overscroll-contain">
             <DialogHeader className="text-center space-y-1.5">
-              <div className="w-10 h-10 rounded-2xl gold-gradient mx-auto flex items-center justify-center shadow-xl p-2 mb-1"><LogoIcon className="text-white" /></div>
-              <DialogTitle className="text-lg sm:text-xl font-black italic uppercase tracking-tight">
+              <div className="w-10 h-10 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white mx-auto flex items-center justify-center shadow-xl p-2 mb-1"><LogoIcon className="text-white" /></div>
+              <DialogTitle className="text-lg sm:text-xl font-semibold uppercase tracking-tight">
                 {activeTab === 'jual' ? "ALIBANK CRYPTO EXCHANGE" : "ALIBANK SECURE GATEWAY"}
               </DialogTitle>
               <DialogDescription className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
@@ -1859,12 +1859,12 @@ function CryptoBuyPageInner() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="bg-muted/50 rounded-2xl p-4 sm:p-5 text-center space-y-1 border border-border">
-              <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">
+            <div className="bg-[#FAF9F6] rounded-2xl p-4 sm:p-5 text-center space-y-1 border border-[#DFDAD0]">
+              <p className="text-[9px] font-semibold uppercase text-muted-foreground tracking-widest">
                 {activeTab === 'jual' ? "Total Diterima" : "Total Bayar"}
               </p>
-              <h3 className="text-2xl sm:text-3xl font-black italic text-foreground">Rp {(totalAmountIdr || 0).toLocaleString('id-ID')}</h3>
-              <p className="text-[9px] font-black text-primary uppercase">
+              <h3 className="text-2xl sm:text-3xl font-semibold text-foreground">Rp {(totalAmountIdr || 0).toLocaleString('id-ID')}</h3>
+              <p className="text-[9px] font-semibold text-primary uppercase">
                 {activeTab === 'jual' 
                   ? `Menjual ≈ ${estimatedCrypto} ${selectedAsset?.symbol || 'ALX'}` 
                   : `≈ $ ${usdValue}`}
@@ -1876,7 +1876,7 @@ function CryptoBuyPageInner() {
                 <Button 
                   onClick={() => finalizeTransaction({ id: 'SELL-' + Date.now(), gateway: 'Saldo Dompet' })}
                   disabled={isProcessing}
-                  className="w-full h-16 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl flex items-center justify-center gap-3"
+                  className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3"
                 >
                   {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : "KONFIRMASI PENJUALAN"}
                 </Button>
@@ -1885,10 +1885,10 @@ function CryptoBuyPageInner() {
                   {gatewayError ? (
                     <div className="text-center p-4 space-y-3">
                       <ShieldAlert className="w-8 h-8 text-rose-500 mx-auto" />
-                      <p className="text-[10px] font-bold text-rose-500 uppercase italic">{gatewayError}</p>
+                      <p className="text-[10px] font-bold text-rose-500 uppercase">{gatewayError}</p>
                       <button 
                         onClick={() => { setGatewayError(null); retryCount.current = 0; renderInProgress.current = false; setPaypalRendered(false); setTimeout(renderPayPalButtons, 300); }}
-                        className="text-[9px] font-black uppercase underline text-primary"
+                        className="text-[9px] font-semibold uppercase underline text-primary"
                       >Coba Lagi</button>
                     </div>
                   ) : (
@@ -1911,7 +1911,7 @@ function CryptoBuyPageInner() {
                 <Button 
                   onClick={() => handleDokuPayment(selectedPayment.id)} 
                   disabled={isProcessing}
-                  className="w-full h-16 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl flex items-center justify-center gap-3"
+                  className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3"
                 >
                   {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <><ShieldCheck className="w-5 h-5" /> BAYAR DENGAN DOKU PRODUCTION</>}
                 </Button>
@@ -1919,7 +1919,7 @@ function CryptoBuyPageInner() {
                 <Button 
                   onClick={handleMidtransPayment} 
                   disabled={isProcessing}
-                  className="w-full h-16 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl flex items-center justify-center gap-3"
+                  className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3"
                 >
                   {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <><Zap className="w-5 h-5" /> BAYAR DENGAN SNAP</>}
                 </Button>
@@ -1927,7 +1927,7 @@ function CryptoBuyPageInner() {
                 <Button 
                   onClick={handleIpaymuPayment} 
                   disabled={isProcessing}
-                  className="w-full h-16 gold-gradient text-white rounded-2xl font-black italic uppercase shadow-xl flex items-center justify-center gap-3"
+                  className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3"
                 >
                   {isProcessing ? <Loader2 className="animate-spin w-5 h-5" /> : <><Landmark className="w-5 h-5" /> BAYAR DENGAN IPAYMU</>}
                 </Button>
@@ -1956,7 +1956,7 @@ function CryptoBuyPageInner() {
                       {/* Alert Khusus untuk Kartu E-Money Offline */}
                       {(detectedCardBin.cardType === 'PREPAID / E-MONEY' || detectedCardBin.cardType === 'PREPAID') && (
                         <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-1.5 text-left">
-                          <div className="flex items-center gap-1.5 text-amber-500 font-black text-[9px] uppercase">
+                          <div className="flex items-center gap-1.5 text-amber-500 font-semibold text-[9px] uppercase">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                             <span>Kartu Prabayar Offline (Stored-Value Chip)</span>
                           </div>
@@ -1968,21 +1968,21 @@ function CryptoBuyPageInner() {
                       )}
 
                       {/* Info Terminal SoftPOS & Rekening Penampungan */}
-                      <div className="p-3 bg-muted/40 rounded-xl border border-border/80 flex items-center justify-between text-[8px] font-bold text-muted-foreground">
+                      <div className="p-3 bg-[#FAF9F6] rounded-xl border border-[#DFDAD0] flex items-center justify-between text-[8px] font-bold text-muted-foreground">
                         <div className="space-y-0.5">
-                          <span className="text-foreground font-black flex items-center gap-1">
+                          <span className="text-foreground font-semibold flex items-center gap-1">
                             <ShieldCheck className="w-3 h-3 text-emerald-500" />
                             SOFTPOS TERMINAL: ALX-SOFTPOS-01
                           </span>
                           <span className="text-[7.5px] block">Mitra Acquirer: AliBank Financial Network • PT. DMT NETWORK SOLUTIONS</span>
                         </div>
-                        <Badge variant="outline" className="text-[7.5px] font-black uppercase text-emerald-500 border-emerald-500/30">
+                        <Badge variant="outline" className="text-[7.5px] font-semibold uppercase text-emerald-500 border-emerald-500/30">
                           PCI MPoC LIVE
                         </Badge>
                       </div>
 
                       {nfcStatus === 'scanning' && (
-                        <div className="flex flex-col items-center justify-center p-6 bg-card border border-border rounded-2xl relative overflow-hidden text-center space-y-4">
+                        <div className="flex flex-col items-center justify-center p-6 bg-white border border-[#DFDAD0] rounded-2xl relative overflow-hidden text-center space-y-4">
                           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
                             <div className="w-48 h-48 rounded-full border border-primary animate-ping" />
                             <div className="w-32 h-32 rounded-full border border-primary animate-ping [animation-delay:0.5s]" />
@@ -1993,16 +1993,16 @@ function CryptoBuyPageInner() {
                           </div>
                           
                           <div className="space-y-2 relative z-10">
-                            <h4 className="text-sm font-black italic uppercase text-foreground">Menunggu Pengetapan Kartu...</h4>
+                            <h4 className="text-sm font-semibold uppercase text-foreground">Menunggu Pengetapan Kartu...</h4>
                             <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">
                               Tempelkan kartu debit/kredit contactless (BCA, Mandiri, BRI, BNI, GPN, Visa, Mastercard) pada belakang ponsel Anda.
                             </p>
                           </div>
 
-                          <div className="w-full pt-4 border-t border-border/50">
+                          <div className="w-full pt-4 border-t border-[#DFDAD0]">
                             <Button 
                               onClick={() => setNfcStatus('idle')}
-                              className="h-10 text-[10px] w-full rounded-xl font-black uppercase bg-muted text-foreground border-none"
+                              className="h-10 text-[10px] w-full rounded-xl font-semibold uppercase bg-muted text-foreground border-none"
                             >
                               Gunakan Input Manual Kartu
                             </Button>
@@ -2011,10 +2011,10 @@ function CryptoBuyPageInner() {
                       )}
 
                       {nfcStatus === 'verifying' && (
-                        <div className="flex flex-col items-center justify-center p-8 bg-card border border-border rounded-2xl text-center space-y-4">
+                        <div className="flex flex-col items-center justify-center p-8 bg-white border border-[#DFDAD0] rounded-2xl text-center space-y-4">
                           <Loader2 className="animate-spin text-primary w-8 h-8" />
                           <div>
-                            <h4 className="text-sm font-black italic uppercase text-foreground">Otorisasi EMV Contactless...</h4>
+                            <h4 className="text-sm font-semibold uppercase text-foreground">Otorisasi EMV Contactless...</h4>
                             <p className="text-[9px] font-bold text-muted-foreground uppercase mt-1">
                               Menyiapkan Sesi Verifikasi CVV &amp; OTP 3D-Secure AliBank
                             </p>
@@ -2028,7 +2028,7 @@ function CryptoBuyPageInner() {
                             <div className="flex items-center gap-2 min-w-0">
                               <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
                               <div className="truncate">
-                                <p className="text-[10px] font-black uppercase text-primary truncate">
+                                <p className="text-[10px] font-semibold uppercase text-primary truncate">
                                   Verifikasi CVV &amp; OTP 3D-Secure AliBank
                                 </p>
                                 <p className="text-[8px] font-mono text-muted-foreground truncate">
@@ -2036,20 +2036,20 @@ function CryptoBuyPageInner() {
                                 </p>
                               </div>
                             </div>
-                            <Badge className="bg-primary text-primary-foreground text-[8px] font-black shrink-0">
+                            <Badge className="bg-primary text-primary-foreground text-[8px] font-semibold shrink-0">
                               {nfcTokenized ? "TOKEN AKTIF" : "3DS LIVE"}
                             </Badge>
                           </div>
 
                           {(nfcCardNumber || nfcCardExpiry) && (
-                            <div className="px-3 py-1.5 bg-muted/40 border-b border-border/60 flex items-center gap-2 flex-wrap">
+                            <div className="px-3 py-1.5 bg-[#FAF9F6] border-b border-[#DFDAD0] flex items-center gap-2 flex-wrap">
                               <span className="text-[8px] font-bold text-muted-foreground uppercase">Isi Cepat NFC:</span>
                               {nfcCardNumber && (
                                 <Button
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 px-2.5 text-[9px] font-black"
+                                  className="h-7 px-2.5 text-[9px] font-semibold"
                                   onClick={() => {
                                     const cleanPan = nfcCardNumber.replace(/\s+/g, '');
                                     if ((window as any).AndroidBridge?.copyToClipboard) {
@@ -2068,7 +2068,7 @@ function CryptoBuyPageInner() {
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 px-2.5 text-[9px] font-black"
+                                  className="h-7 px-2.5 text-[9px] font-semibold"
                                   onClick={() => {
                                     const m = nfcCardExpiry.match(/^(\d{4})-(\d{2})$/);
                                     const mmYy = m ? `${m[2]}/${m[1].slice(-2)}` : nfcCardExpiry;
@@ -2125,7 +2125,7 @@ function CryptoBuyPageInner() {
                                   setIsChecking3ds(false);
                                 }
                               }}
-                              className="flex-1 h-9 text-[10px] font-black uppercase bg-primary text-primary-foreground"
+                              className="flex-1 h-9 text-[10px] font-semibold uppercase bg-primary text-primary-foreground"
                             >
                               {isChecking3ds ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : null}
                               Cek Status Pembayaran
@@ -2139,7 +2139,7 @@ function CryptoBuyPageInner() {
                                 setNfc3dsOrderId(null);
                                 setNfcStatus('idle');
                               }}
-                              className="h-9 text-[10px] font-black uppercase"
+                              className="h-9 text-[10px] font-semibold uppercase"
                             >
                               Batal
                             </Button>
@@ -2149,28 +2149,28 @@ function CryptoBuyPageInner() {
 
                       {(nfcStatus === 'idle' || nfcStatus === 'failed') && (
                         <div className="space-y-3.5">
-                          <div className="p-4 rounded-xl bg-card border border-border space-y-3">
-                            <div className="flex justify-between items-center pb-2 border-b border-border/50">
-                              <span className="text-[9px] font-black uppercase text-muted-foreground">Form Otorisasi Kartu Contactless</span>
-                              <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black uppercase">
+                          <div className="p-4 rounded-xl bg-white border border-[#DFDAD0] space-y-3">
+                            <div className="flex justify-between items-center pb-2 border-b border-[#DFDAD0]">
+                              <span className="text-[9px] font-semibold uppercase text-muted-foreground">Form Otorisasi Kartu Contactless</span>
+                              <Badge className="bg-primary/10 text-primary border-none text-[8px] font-semibold uppercase">
                                 {detectedCardBin.bank.shortName} • {detectedCardBin.cardType}
                               </Badge>
                             </div>
 
                             <div className="space-y-2.5">
                               <div className="space-y-1">
-                                <label className="text-[9px] font-black text-muted-foreground uppercase">Nama Pemegang Kartu</label>
+                                <label className="text-[9px] font-semibold text-muted-foreground uppercase">Nama Pemegang Kartu</label>
                                 <Input 
                                   placeholder="NAMA PEMEGANG KARTU"
                                   value={nfcCardHolder}
                                   onChange={(e) => setNfcCardHolder(e.target.value.toUpperCase())}
-                                  className="h-10 bg-muted/40 border-border text-[10px] font-black uppercase"
+                                  className="h-10 bg-[#FAF9F6] border-[#DFDAD0] text-[10px] font-semibold uppercase"
                                 />
                               </div>
 
                               <div className="space-y-1">
                                 <div className="flex justify-between">
-                                  <label className="text-[9px] font-black text-muted-foreground uppercase">Nomor Kartu (PAN)</label>
+                                  <label className="text-[9px] font-semibold text-muted-foreground uppercase">Nomor Kartu (PAN)</label>
                                   <span className="text-[8px] font-mono text-primary font-bold">
                                     {detectedCardBin.bank.shortName} {detectedCardBin.network}
                                   </span>
@@ -2192,14 +2192,14 @@ function CryptoBuyPageInner() {
                                       setNfcCardNumber(val);
                                     }
                                   }}
-                                  className="h-10 bg-muted/40 border-border text-[10px] font-mono tracking-widest font-black"
+                                  className="h-10 bg-[#FAF9F6] border-[#DFDAD0] text-[10px] font-mono tracking-widest font-semibold"
                                   maxLength={19}
                                 />
                               </div>
 
                               <div className="grid grid-cols-2 gap-3">
                                 <div className="space-y-1">
-                                  <label className="text-[9px] font-black text-muted-foreground uppercase">Masa Berlaku (YYYY-MM)</label>
+                                  <label className="text-[9px] font-semibold text-muted-foreground uppercase">Masa Berlaku (YYYY-MM)</label>
                                   <Input 
                                     placeholder="YYYY-MM"
                                     value={nfcCardExpiry}
@@ -2207,19 +2207,19 @@ function CryptoBuyPageInner() {
                                       const val = e.target.value.replace(/\s+/g, '').replace(/[^0-9-]/gi, '');
                                       setNfcCardExpiry(val);
                                     }}
-                                    className="h-10 bg-muted/40 border-border text-[10px] font-mono font-black"
+                                    className="h-10 bg-[#FAF9F6] border-[#DFDAD0] text-[10px] font-mono font-semibold"
                                     maxLength={7}
                                   />
                                 </div>
                                 <div className="space-y-1">
-                                  <label className="text-[9px] font-black text-muted-foreground uppercase">Kode Keamanan (CVV)</label>
+                                  <label className="text-[9px] font-semibold text-muted-foreground uppercase">Kode Keamanan (CVV)</label>
                                   <div className="relative">
                                     <Input 
                                       type={showNfcCvv ? "text" : "password"}
                                       placeholder="•••"
                                       value={nfcCardCvv}
                                       onChange={(e) => setNfcCardCvv(e.target.value.replace(/[^0-9]/g, ''))}
-                                      className="h-10 bg-muted/40 border-border text-[10px] font-mono font-black text-center pr-10"
+                                      className="h-10 bg-[#FAF9F6] border-[#DFDAD0] text-[10px] font-mono font-semibold text-center pr-10"
                                       maxLength={4}
                                     />
                                     <button
@@ -2236,10 +2236,10 @@ function CryptoBuyPageInner() {
                           </div>
 
                           {nfcError && (
-                            <p className="text-[9px] font-bold text-rose-500 uppercase italic text-center">{nfcError}</p>
+                            <p className="text-[9px] font-bold text-rose-500 uppercase text-center">{nfcError}</p>
                           )}
 
-                          <div className="grid grid-cols-2 gap-3 pt-3 sticky bottom-0 bg-background/95 backdrop-blur-md pb-2 z-20 border-t border-border/40">
+                          <div className="grid grid-cols-2 gap-3 pt-3 sticky bottom-0 bg-[#FAF9F6]/95 backdrop-blur-md pb-2 z-20 border-t border-[#DFDAD0]">
                             <Button 
                               variant="outline"
                               onClick={() => {
@@ -2249,14 +2249,14 @@ function CryptoBuyPageInner() {
                                   toast({ title: "Sensor NFC", description: "Sensor siap. Dekatkan kartu ke sensor NFC smartphone Anda." });
                                 }
                               }}
-                              className="h-12 rounded-xl font-black uppercase italic text-[10px]"
+                              className="h-12 rounded-xl font-semibold uppercase text-[10px]"
                               disabled={isProcessing}
                             >
                               <Wifi className="w-4 h-4 mr-1 rotate-90" /> Cari Sensor
                             </Button>
                             <Button 
                               onClick={() => handleNfcPayment()}
-                              className="h-12 gold-gradient text-white rounded-xl font-black uppercase italic shadow-xl text-[10px]"
+                              className="h-12 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase shadow-xl text-[10px]"
                               disabled={isProcessing}
                             >
                               {isProcessing ? <Loader2 className="animate-spin w-4 h-4" /> : "OTORISASI KARTU"}
@@ -2273,46 +2273,46 @@ function CryptoBuyPageInner() {
                   {bankStep === 'instructions' ? (
                     <div className="space-y-4">
                       <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-3">
-                        <p className="text-[9px] font-black uppercase text-amber-600 tracking-widest">Rekening Tujuan Transfer</p>
+                        <p className="text-[9px] font-semibold uppercase text-amber-600 tracking-widest">Rekening Tujuan Transfer</p>
                         <div className="space-y-2">
                           <div className="flex justify-between items-center">
                             <span className="text-[10px] font-bold text-muted-foreground uppercase">Bank</span>
-                            <span className="text-sm font-black italic">Bank Syariah Indonesia (BSI)</span>
+                            <span className="text-sm font-semibold">Bank Syariah Indonesia (BSI)</span>
                           </div>
                           <div className="flex justify-between items-center">
                             <span className="text-[10px] font-bold text-muted-foreground uppercase">No. Rekening</span>
-                            <span className="text-sm font-black italic font-mono">7216683913</span>
+                            <span className="text-sm font-semibold font-mono">7216683913</span>
                           </div>
                           <div className="flex justify-between items-center">
                             <span className="text-[10px] font-bold text-muted-foreground uppercase">Atas Nama</span>
-                            <span className="text-sm font-black italic">PT DMT Network Solutions</span>
+                            <span className="text-sm font-semibold">PT DMT Network Solutions</span>
                           </div>
                         </div>
                         <div className="h-px bg-amber-500/20" />
                         <div className="flex justify-between items-center">
-                          <span className="text-[10px] font-black uppercase text-amber-700">Total Transfer (inc. kode unik)</span>
-                          <span className="text-lg font-black italic text-amber-700">
+                          <span className="text-[10px] font-semibold uppercase text-amber-700">Total Transfer (inc. kode unik)</span>
+                          <span className="text-lg font-semibold text-amber-700">
                             Rp {uniqueCode > 0 ? (totalAmountIdr + uniqueCode).toLocaleString('id-ID') : totalAmountIdr.toLocaleString('id-ID')}
                           </span>
                         </div>
                         {uniqueCode > 0 && (
                           <div className="flex justify-between items-center">
                             <span className="text-[9px] font-bold text-muted-foreground uppercase">Kode Unik (3 digit terakhir)</span>
-                            <Badge className="bg-primary/20 text-primary font-black italic border-none text-sm px-3">{uniqueCode}</Badge>
+                            <Badge className="bg-primary/20 text-primary font-semibold border-none text-sm px-3">{uniqueCode}</Badge>
                           </div>
                         )}
                       </div>
                       {uniqueCode === 0 ? (
                         <Button 
                           onClick={handleInitBankTransfer}
-                          className="w-full h-14 gold-gradient text-white rounded-2xl font-black uppercase italic shadow-xl"
+                          className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl"
                         >
                           <Banknote className="w-5 h-5 mr-2" /> Tampilkan Instruksi Transfer
                         </Button>
                       ) : (
                         <Button 
                           onClick={() => setBankStep('upload')}
-                          className="w-full h-14 bg-slate-800 text-white rounded-2xl font-black uppercase italic shadow-xl"
+                          className="w-full h-14 bg-slate-800 text-white rounded-2xl font-semibold uppercase shadow-xl"
                         >
                           <Upload className="w-5 h-5 mr-2" /> Sudah Transfer? Upload Bukti
                         </Button>
@@ -2320,7 +2320,7 @@ function CryptoBuyPageInner() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest">Upload Bukti Transfer</p>
+                      <p className="text-[9px] font-semibold uppercase text-muted-foreground tracking-widest">Upload Bukti Transfer</p>
                       <input 
                         ref={proofInputRef}
                         id="proof-upload-input"
@@ -2332,7 +2332,7 @@ function CryptoBuyPageInner() {
                         onChange={handleProofSelect}
                       />
                       {proofPreview ? (
-                        <div className="relative rounded-2xl overflow-hidden border border-border">
+                        <div className="relative rounded-2xl overflow-hidden border border-[#DFDAD0]">
                           <img src={proofPreview} alt="Bukti" className="w-full max-h-48 object-cover" />
                           <button 
                             onClick={() => { setProofFile(null); setProofPreview(null); }}
@@ -2346,7 +2346,7 @@ function CryptoBuyPageInner() {
                       ) : (
                         <div 
                           onClick={() => proofInputRef.current?.click()}
-                          className="w-full h-32 rounded-2xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
+                          className="w-full h-32 rounded-2xl border-2 border-dashed border-[#DFDAD0] flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
                         >
                           <Upload className="w-8 h-8 text-muted-foreground" />
                           <p className="text-[10px] font-bold text-muted-foreground uppercase">Tap untuk pilih foto bukti transfer</p>
@@ -2356,14 +2356,14 @@ function CryptoBuyPageInner() {
                         <Button 
                           variant="outline"
                           onClick={() => setBankStep('instructions')}
-                          className="h-12 rounded-xl font-black uppercase italic text-[10px]"
+                          className="h-12 rounded-xl font-semibold uppercase text-[10px]"
                         >
                           Kembali
                         </Button>
                         <Button 
                           onClick={handleSubmitBankTransfer}
                           disabled={isUploadingProof}
-                          className="h-12 gold-gradient text-white rounded-xl font-black uppercase italic shadow-lg text-[10px]"
+                          className="h-12 bg-[#111111] hover:bg-[#222222] text-white rounded-xl font-semibold uppercase shadow-lg text-[10px]"
                         >
                           {isUploadingProof ? <Loader2 className="animate-spin w-4 h-4" /> : <><CheckCircle2 className="w-4 h-4 mr-1" /> Konfirmasi</>}
                         </Button>
@@ -2375,7 +2375,7 @@ function CryptoBuyPageInner() {
               
               <div className="p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 flex gap-3 mt-4">
                 <ShieldCheck className="w-5 h-5 text-blue-500 shrink-0" />
-                <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed italic">Node keamanan SSL AliBank V3 melindungi setiap transaksi Anda.</p>
+                <p className="text-[8px] font-bold text-muted-foreground uppercase leading-relaxed">Node keamanan SSL AliBank V3 melindungi setiap transaksi Anda.</p>
               </div>
             </div>
           </div>
@@ -2384,20 +2384,20 @@ function CryptoBuyPageInner() {
 
       {isMobile ? (
         <Sheet open={isCurrencySheetOpen} onOpenChange={setIsCurrencySheetOpen}>
-          <SheetContent side="bottom" className="rounded-t-[2.5rem] p-0 border-none bg-background h-[80vh] overflow-hidden flex flex-col">
+          <SheetContent side="bottom" className="rounded-t-[2.5rem] p-0 border-none bg-[#FAF9F6] h-[80vh] overflow-hidden flex flex-col">
             <div className="w-10 h-1 bg-muted rounded-full mx-auto mt-3 mb-6 shrink-0" />
             <div className="px-6 pb-2 shrink-0">
               <SheetHeader className="text-left mb-6">
-                <SheetTitle className="text-2xl font-black italic uppercase tracking-tight">Pilih Mata Uang</SheetTitle>
+                <SheetTitle className="text-2xl font-semibold uppercase tracking-tight">Pilih Mata Uang</SheetTitle>
                 <SheetDescription className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Pilih mata uang pembayaran.</SheetDescription>
               </SheetHeader>
-              <div className="relative mb-4"><Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" /><Input placeholder="Cari Mata Uang..." value={currencySearch} onChange={(e) => setCurrencySearch(e.target.value)} className="h-12 pl-12 bg-muted/50 border-none rounded-xl text-xs font-bold" /></div>
+              <div className="relative mb-4"><Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" /><Input placeholder="Cari Mata Uang..." value={currencySearch} onChange={(e) => setCurrencySearch(e.target.value)} className="h-12 pl-12 bg-[#FAF9F6] border-none rounded-xl text-xs font-bold" /></div>
             </div>
             <div className="px-6 pb-6 overflow-y-auto no-scrollbar flex-1">
               <div className="space-y-1">
                 {currencies.filter(c => c.code.toLowerCase().includes(currencySearch.toLowerCase())).map((c) => (
                   <div key={c.code} onClick={() => { setSelectedCurrency(c); setIsCurrencySheetOpen(false); setCurrencySearch(""); }} className={cn("flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all", selectedCurrency.code === c.code ? "bg-primary/10 border border-primary/20" : "hover:bg-muted/50")}>
-                    <div className="flex items-center gap-4"><div className={cn("w-11 h-11 rounded-full flex items-center justify-center text-white font-black text-xs shadow-sm border-2 border-background shrink-0", c.color)}>{c.symbol.length > 2 ? c.code[0] : c.symbol}</div><div><h4 className="text-base font-black italic uppercase leading-none">{c.code}</h4><p className="text-[10px] font-bold text-muted-foreground uppercase mt-1 italic">{c.name}</p></div></div>
+                    <div className="flex items-center gap-4"><div className={cn("w-11 h-11 rounded-full flex items-center justify-center text-white font-black text-xs shadow-sm border-2 border-background shrink-0", c.color)}>{c.symbol.length > 2 ? c.code[0] : c.symbol}</div><div><h4 className="text-base font-semibold uppercase leading-none">{c.code}</h4><p className="text-[10px] font-bold text-muted-foreground uppercase mt-1">{c.name}</p></div></div>
                     {selectedCurrency.code === c.code && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
                   </div>
                 ))}
@@ -2407,20 +2407,20 @@ function CryptoBuyPageInner() {
         </Sheet>
       ) : (
         <Dialog open={isCurrencySheetOpen} onOpenChange={setIsCurrencySheetOpen}>
-          <DialogContent className="max-w-md bg-background border border-border/50 rounded-[2rem] p-6 shadow-2xl flex flex-col max-h-[80vh] overflow-hidden">
+          <DialogContent className="max-w-md bg-[#FAF9F6] border border-[#DFDAD0] rounded-2xl p-6 shadow-2xl flex flex-col max-h-[80vh] overflow-hidden">
             <DialogHeader className="text-left mb-4 shrink-0">
-              <DialogTitle className="text-xl font-black italic uppercase tracking-tight">Pilih Mata Uang</DialogTitle>
+              <DialogTitle className="text-xl font-semibold uppercase tracking-tight">Pilih Mata Uang</DialogTitle>
               <DialogDescription className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Pilih mata uang pembayaran.</DialogDescription>
             </DialogHeader>
             <div className="relative mb-4 shrink-0">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Cari Mata Uang..." value={currencySearch} onChange={(e) => setCurrencySearch(e.target.value)} className="h-12 pl-12 bg-muted/50 border-none rounded-xl text-xs font-bold" />
+              <Input placeholder="Cari Mata Uang..." value={currencySearch} onChange={(e) => setCurrencySearch(e.target.value)} className="h-12 pl-12 bg-[#FAF9F6] border-none rounded-xl text-xs font-bold" />
             </div>
             <div className="overflow-y-auto no-scrollbar flex-1 pr-1">
               <div className="space-y-1">
                 {currencies.filter(c => c.code.toLowerCase().includes(currencySearch.toLowerCase())).map((c) => (
                   <div key={c.code} onClick={() => { setSelectedCurrency(c); setIsCurrencySheetOpen(false); setCurrencySearch(""); }} className={cn("flex items-center justify-between p-4 rounded-2xl cursor-pointer transition-all", selectedCurrency.code === c.code ? "bg-primary/10 border border-primary/20" : "hover:bg-muted/50")}>
-                    <div className="flex items-center gap-4"><div className={cn("w-11 h-11 rounded-full flex items-center justify-center text-white font-black text-xs shadow-sm border-2 border-background shrink-0", c.color)}>{c.symbol.length > 2 ? c.code[0] : c.symbol}</div><div><h4 className="text-base font-black italic uppercase leading-none">{c.code}</h4><p className="text-[10px] font-bold text-muted-foreground uppercase mt-1 italic">{c.name}</p></div></div>
+                    <div className="flex items-center gap-4"><div className={cn("w-11 h-11 rounded-full flex items-center justify-center text-white font-black text-xs shadow-sm border-2 border-background shrink-0", c.color)}>{c.symbol.length > 2 ? c.code[0] : c.symbol}</div><div><h4 className="text-base font-semibold uppercase leading-none">{c.code}</h4><p className="text-[10px] font-bold text-muted-foreground uppercase mt-1">{c.name}</p></div></div>
                     {selectedCurrency.code === c.code && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
                   </div>
                 ))}
@@ -2432,10 +2432,10 @@ function CryptoBuyPageInner() {
 
       {isMobile ? (
         <Sheet open={isAssetSheetOpen} onOpenChange={(open) => { setIsAssetSheetOpen(open); if (!open) setAssetSearch(""); }}>
-          <SheetContent side="bottom" className="rounded-t-[2.5rem] p-0 border-none bg-background h-auto max-h-[85vh] overflow-hidden flex flex-col pb-10">
+          <SheetContent side="bottom" className="rounded-t-[2.5rem] p-0 border-none bg-[#FAF9F6] h-auto max-h-[85vh] overflow-hidden flex flex-col pb-10">
             <div className="w-10 h-1 bg-muted rounded-full mx-auto mt-3 mb-4 shrink-0" />
             <div className="px-6 flex-1 flex flex-col min-h-0">
-              <SheetHeader className="text-left mb-4 shrink-0"><SheetTitle className="text-xl font-black italic uppercase tracking-tight">Pilih Aset</SheetTitle></SheetHeader>
+              <SheetHeader className="text-left mb-4 shrink-0"><SheetTitle className="text-xl font-semibold uppercase tracking-tight">Pilih Aset</SheetTitle></SheetHeader>
               {/* Search bar */}
               <div className="relative mb-4 shrink-0">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -2443,7 +2443,7 @@ function CryptoBuyPageInner() {
                   placeholder="Cari koin..."
                   value={assetSearch}
                   onChange={(e) => setAssetSearch(e.target.value)}
-                  className="pl-10 h-10 rounded-xl bg-muted/40 border-border/40 text-sm"
+                  className="pl-10 h-10 rounded-xl bg-[#FAF9F6] border-[#DFDAD0] text-sm"
                 />
               </div>
               <div className="space-y-2 overflow-y-auto no-scrollbar flex-1 pb-6 min-h-0">
@@ -2453,7 +2453,7 @@ function CryptoBuyPageInner() {
                 ).map((asset) => (
                   <div key={asset.symbol} onClick={() => { setSelectedAssetSymbol(asset.symbol); setIsAssetSheetOpen(false); setAssetSearch(""); }} className={cn("p-5 rounded-2xl border border-border flex items-center justify-between transition-all cursor-pointer", selectedAsset.symbol === asset.symbol ? "border-primary bg-primary/5" : "bg-card hover:border-primary/10")}>
                     <div className="flex items-center gap-4">
-                      <div className={cn("w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0", asset.isNative ? "gold-gradient text-white p-2" : "bg-muted relative p-1 shadow-md")}>
+                      <div className={cn("w-10 h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0", asset.isNative ? "bg-[#111111] hover:bg-[#222222] text-white p-2" : "bg-muted relative p-1 shadow-md")}>
                         {asset.isNative ? (
                           <LogoIcon className="text-white w-full h-full" />
                         ) : (
@@ -2468,21 +2468,21 @@ function CryptoBuyPageInner() {
                                 if (fallback) fallback.classList.remove('hidden');
                               }}
                             />
-                            <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-black text-xs text-slate-400">
+                            <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-semibold text-xs text-slate-400">
                               {asset.symbol[0]}
                             </div>
                           </>
                         )}
                       </div>
                       <div>
-                        <h4 className="text-sm font-black italic uppercase leading-none">{asset.name}</h4>
+                        <h4 className="text-sm font-semibold uppercase leading-none">{asset.name}</h4>
                         <div className="flex items-center gap-2 mt-1.5">
                           <span className="text-[10px] font-bold text-muted-foreground uppercase">{asset.symbol}</span>
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-black italic text-foreground">
+                      <p className="text-sm font-semibold text-foreground">
                         {(asset.priceUsd ?? 0) >= 1 
                           ? (asset.priceUsd ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) 
                           : (asset.priceUsd ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}
@@ -2496,9 +2496,9 @@ function CryptoBuyPageInner() {
         </Sheet>
       ) : (
         <Dialog open={isAssetSheetOpen} onOpenChange={(open) => { setIsAssetSheetOpen(open); if (!open) setAssetSearch(""); }}>
-          <DialogContent className="max-w-sm w-full bg-background border border-border/50 rounded-[2rem] p-6 shadow-2xl flex flex-col" style={{ maxHeight: '75vh' }}>
+          <DialogContent className="max-w-sm w-full bg-[#FAF9F6] border border-[#DFDAD0] rounded-2xl p-6 shadow-2xl flex flex-col" style={{ maxHeight: '75vh' }}>
             <DialogHeader className="text-left mb-3 shrink-0">
-              <DialogTitle className="text-lg font-black italic uppercase tracking-tight">Pilih Aset</DialogTitle>
+              <DialogTitle className="text-lg font-semibold uppercase tracking-tight">Pilih Aset</DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">{coinsList.length} aset tersedia</DialogDescription>
             </DialogHeader>
             {/* Search bar */}
@@ -2508,7 +2508,7 @@ function CryptoBuyPageInner() {
                 placeholder="Cari koin..."
                 value={assetSearch}
                 onChange={(e) => setAssetSearch(e.target.value)}
-                className="pl-9 h-9 rounded-xl bg-muted/40 border-border/40 text-xs"
+                className="pl-9 h-9 rounded-xl bg-[#FAF9F6] border-[#DFDAD0] text-xs"
               />
             </div>
             <div className="overflow-y-auto no-scrollbar flex-1 min-h-0 space-y-1.5 pr-0.5">
@@ -2518,7 +2518,7 @@ function CryptoBuyPageInner() {
               ).map((asset) => (
                 <div key={asset.symbol} onClick={() => { setSelectedAssetSymbol(asset.symbol); setIsAssetSheetOpen(false); setAssetSearch(""); }} className={cn("p-3.5 rounded-2xl border flex items-center justify-between transition-all cursor-pointer", selectedAsset.symbol === asset.symbol ? "border-primary bg-primary/5" : "border-border/60 bg-card hover:border-primary/30 hover:bg-muted/30")}>
                   <div className="flex items-center gap-3">
-                    <div className={cn("w-9 h-9 rounded-full flex items-center justify-center overflow-hidden shrink-0", asset.isNative ? "gold-gradient text-white p-1.5" : "bg-muted relative p-1 shadow-md")}>
+                    <div className={cn("w-9 h-9 rounded-full flex items-center justify-center overflow-hidden shrink-0", asset.isNative ? "bg-[#111111] hover:bg-[#222222] text-white p-1.5" : "bg-muted relative p-1 shadow-md")}>
                       {asset.isNative ? (
                         <LogoIcon className="text-white w-full h-full" />
                       ) : (
@@ -2533,19 +2533,19 @@ function CryptoBuyPageInner() {
                               if (fallback) fallback.classList.remove('hidden');
                             }}
                           />
-                          <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-black text-xs text-slate-400">
+                          <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-full font-semibold text-xs text-slate-400">
                             {asset.symbol[0]}
                           </div>
                         </>
                       )}
                     </div>
                     <div>
-                      <h4 className="text-xs font-black italic uppercase leading-none">{asset.name}</h4>
+                      <h4 className="text-xs font-semibold uppercase leading-none">{asset.name}</h4>
                       <span className="text-[9px] font-bold text-muted-foreground uppercase">{asset.symbol}</span>
                     </div>
                   </div>
                   <div className="text-right shrink-0 ml-2">
-                    <p className="text-xs font-black italic text-foreground">
+                    <p className="text-xs font-semibold text-foreground">
                       ${(asset.priceUsd ?? 0) >= 1 
                         ? (asset.priceUsd ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) 
                         : (asset.priceUsd ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}
@@ -2566,7 +2566,7 @@ export default function CryptoBuyPage() {
   return (
     <CryptoErrorBoundary>
       <Suspense fallback={
-        <div className="h-screen bg-background text-foreground flex items-center justify-center">
+        <div className="h-screen bg-[#FAF9F6] text-foreground flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       }>

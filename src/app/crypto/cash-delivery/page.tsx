@@ -51,7 +51,7 @@ const channels = [
 function CashIcon({ className }: { className?: string }) {
   return (
     <div className={cn("relative w-16 h-16 flex items-center justify-center", className)}>
-      <div className="absolute inset-0 bg-slate-100 rounded-full border border-slate-200 shadow-inner" />
+      <div className="absolute inset-0 bg-slate-100 rounded-full border border-[#DFDAD0] shadow-inner" />
       <div className="relative z-10 w-10 h-6 bg-yellow-400 rounded-sm border-2 border-slate-800 flex items-center justify-center shadow-lg">
         <div className="w-6 h-3 border border-slate-800/30 rounded-full flex items-center justify-center">
           <div className="w-1 h-1 bg-slate-800 rounded-full" />
@@ -384,24 +384,24 @@ export default function CashDeliveryPage() {
           <Clock className="w-10 h-10 text-amber-600 animate-pulse" />
         </div>
         <div className="space-y-2 max-w-sm">
-          <h2 className="text-2xl font-black italic uppercase tracking-tight">Pengiriman Tunai Diproses</h2>
+          <h2 className="text-2xl font-serif font-bold tracking-tight">Pengiriman Tunai Diproses</h2>
           <p className="text-xs font-bold text-slate-500">
-            Kuotasi <span className="text-slate-900 font-black">{currentBayar} USDT</span> telah dikunci untuk pencairan{" "}
-            <span className="text-amber-600 font-black">Rp {Math.round(currentMenerima).toLocaleString("id-ID")}</span> ke{" "}
-            <span className="text-slate-900 font-black">{selectedChannelName} ({accountNumber})</span>.
+            Kuotasi <span className="text-slate-900 font-semibold">{currentBayar} USDT</span> telah dikunci untuk pencairan{" "}
+            <span className="text-amber-600 font-semibold">Rp {Math.round(currentMenerima).toLocaleString("id-ID")}</span> ke{" "}
+            <span className="text-slate-900 font-semibold">{selectedChannelName} ({accountNumber})</span>.
           </p>
         </div>
         <div className="w-full max-w-sm flex flex-col gap-3">
           <Button
             onClick={() => router.push("/withdraw")}
-            className="w-full h-12 bg-[#FCD535] text-slate-900 hover:bg-[#FCD535]/90 font-black italic uppercase rounded-2xl"
+            className="w-full h-12 bg-[#FCD535] text-slate-900 hover:bg-[#FCD535]/90 font-semibold uppercase rounded-2xl"
           >
             Lihat Status Kliring
           </Button>
           <Button
             variant="outline"
             onClick={() => router.push("/")}
-            className="w-full h-12 font-black italic uppercase rounded-2xl"
+            className="w-full h-12 font-semibold uppercase rounded-2xl"
           >
             Kembali ke Dashboard
           </Button>
@@ -446,14 +446,14 @@ export default function CashDeliveryPage() {
 
         {/* Title Section */}
         <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tight text-slate-900">Pengiriman Tunai</h1>
+          <h1 className="text-3xl font-serif font-bold tracking-tight text-slate-900">Pengiriman Tunai</h1>
           <p className="text-xs font-bold text-slate-400 leading-tight">Kirim kripto dan terima fiat. Cepat, aman, tarif menguntungkan (1 USDT ≈ Rp {usdToIdrRate.toLocaleString("id-ID")})</p>
         </div>
 
         {/* Input Terminal */}
         <div className="space-y-6">
           <div className="space-y-3">
-            <label className="text-xs font-black text-slate-400 uppercase tracking-wider">Akan Menerima</label>
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Akan Menerima</label>
             <div 
               onClick={() => { setShowKeypad(true); setActiveInput('menerima'); }}
               className={cn(
@@ -467,21 +467,21 @@ export default function CashDeliveryPage() {
                 placeholder="0.00"
                 onFocus={() => setActiveInput('menerima')}
                 onChange={(e) => syncFromMenerima(e.target.value || "0")}
-                className="text-2xl font-black italic tracking-tighter w-1/2 bg-transparent border-none outline-none text-slate-900 placeholder:text-slate-300"
+                className="text-2xl font-semibold tracking-tight w-1/2 bg-transparent border-none outline-none text-slate-900 placeholder:text-slate-300"
               />
-              <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl shadow-sm border border-slate-100">
-                <div className="w-5 h-5 rounded-full bg-rose-600 flex items-center justify-center text-[8px] font-black text-white">ID</div>
-                <span className="text-sm font-black italic">IDR | ID</span>
+              <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl shadow-sm border border-[#DFDAD0]">
+                <div className="w-5 h-5 rounded-full bg-rose-600 flex items-center justify-center text-[8px] font-semibold text-white">ID</div>
+                <span className="text-sm font-semibold">IDR | ID</span>
                 <ChevronDown className="w-4 h-4 text-slate-400" />
               </div>
             </div>
             {isMenerimaTooLow && (
-              <p className="text-[10px] font-bold text-rose-500 italic mt-1 px-1">Jumlah minimum adalah Rp {minIdr.toLocaleString("id-ID")} IDR</p>
+              <p className="text-[10px] font-bold text-rose-500 mt-1 px-1">Jumlah minimum adalah Rp {minIdr.toLocaleString("id-ID")} IDR</p>
             )}
           </div>
 
           <div className="space-y-3">
-            <label className="text-xs font-black text-slate-400 uppercase tracking-wider">Anda Bayar</label>
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Anda Bayar</label>
             <div 
               onClick={() => { setShowKeypad(true); setActiveInput('bayar'); }}
               className={cn(
@@ -496,28 +496,28 @@ export default function CashDeliveryPage() {
                 placeholder="0.00"
                 onFocus={() => setActiveInput('bayar')}
                 onChange={(e) => syncFromBayar(e.target.value || "0")}
-                className="text-2xl font-black italic tracking-tighter w-1/2 bg-transparent border-none outline-none text-slate-900 placeholder:text-slate-300"
+                className="text-2xl font-semibold tracking-tight w-1/2 bg-transparent border-none outline-none text-slate-900 placeholder:text-slate-300"
               />
-              <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl shadow-sm border border-slate-100">
+              <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl shadow-sm border border-[#DFDAD0]">
                 <div className="w-5 h-5 rounded-full bg-[#0D9488] flex items-center justify-center text-white p-1">
                   <RefreshCw className="w-full h-full" />
                 </div>
-                <span className="text-sm font-black italic">USDT</span>
+                <span className="text-sm font-semibold">USDT</span>
                 <ChevronDown className="w-4 h-4 text-slate-400" />
               </div>
             </div>
             <div className="flex flex-col gap-1 px-1">
               {isBayarTooLow && (
-                <p className="text-[10px] font-bold text-rose-500 italic">Jumlah minimum adalah {minUsdt} USDT</p>
+                <p className="text-[10px] font-bold text-rose-500">Jumlah minimum adalah {minUsdt} USDT</p>
               )}
               <div className="flex justify-between items-center">
                 <p className="text-[10px] font-bold text-slate-500">
-                  Saldo Spot & Pendanaan: <span className="text-slate-900 font-black">{usdtBalance.toLocaleString("id-ID", { maximumFractionDigits: 4 })} USDT</span>
+                  Saldo Spot & Pendanaan: <span className="text-slate-900 font-semibold">{usdtBalance.toLocaleString("id-ID", { maximumFractionDigits: 4 })} USDT</span>
                 </p>
                 <button
                   type="button"
                   onClick={handleMaxUsdt}
-                  className="text-[10px] font-black text-yellow-600 uppercase hover:underline"
+                  className="text-[10px] font-semibold text-yellow-600 uppercase hover:underline"
                 >
                   Maks.
                 </button>
@@ -528,7 +528,7 @@ export default function CashDeliveryPage() {
 
         {/* Channel Selection */}
         <div className="space-y-4 pt-4">
-          <h2 className="text-sm font-black text-slate-900 uppercase tracking-tight px-1">Pilih Saluran Pencairan</h2>
+          <h2 className="text-sm font-serif font-bold text-slate-900 tracking-tight px-1">Pilih Saluran Pencairan</h2>
           <div className="space-y-3">
             {channels.map((channel) => (
               <div 
@@ -541,13 +541,13 @@ export default function CashDeliveryPage() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-black italic uppercase">{channel.name}</h3>
-                    <Badge variant="outline" className="bg-slate-50 text-[8px] font-black border-none h-4 px-1.5 uppercase tracking-tighter">{channel.type}</Badge>
+                    <h3 className="text-sm font-semibold uppercase">{channel.name}</h3>
+                    <Badge variant="outline" className="bg-[#FAF9F6] text-[8px] font-semibold border-none h-4 px-1.5 uppercase tracking-tight">{channel.type}</Badge>
                   </div>
                   <p className="text-[10px] font-bold text-slate-400">Transfer ke rekening/akun Anda | Bebas Biaya (0%)</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-black italic text-slate-900">
+                  <p className="text-xs font-semibold text-slate-900">
                     {currentMenerima > 0 ? `Rp ${Math.round(currentMenerima).toLocaleString("id-ID")}` : `Rp ${usdToIdrRate.toLocaleString("id-ID")}/USDT`}
                   </p>
                 </div>
@@ -565,7 +565,7 @@ export default function CashDeliveryPage() {
           </div>
           <CashIcon />
           <div className="space-y-1">
-            <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">Tutorial Pengiriman Tunai</h3>
+            <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-tight">Tutorial Pengiriman Tunai</h3>
           </div>
           <div className="space-y-4 w-full px-4 text-left">
             {[
@@ -574,7 +574,7 @@ export default function CashDeliveryPage() {
               "Konfirmasi kuotasi dan dana IDR akan dikirimkan ke rekening Anda"
             ].map((text, i) => (
               <div key={i} className="flex gap-4">
-                <span className="text-yellow-500 font-black italic text-sm mt-0.5">{i + 1}</span>
+                <span className="text-yellow-500 font-semibold text-sm mt-0.5">{i + 1}</span>
                 <p className="text-[11px] font-bold text-slate-400 uppercase leading-relaxed tracking-tight">{text}</p>
               </div>
             ))}
@@ -582,13 +582,13 @@ export default function CashDeliveryPage() {
           <div className="pt-10 space-y-4 w-full text-center">
             <div className="flex items-center justify-center gap-2 text-slate-300">
               <LogoIcon className="w-4 h-4 grayscale opacity-50" />
-              <span className="text-[10px] font-black uppercase tracking-widest italic">AliBank Pay</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest">AliBank Pay</span>
             </div>
-            <p className="text-[9px] font-bold text-slate-300 uppercase tracking-tighter px-10 leading-tight">
+            <p className="text-[9px] font-bold text-slate-300 uppercase tracking-tight px-10 leading-tight">
               Dipersembahkan oleh P2P<br />
               Kirim Uang Tunai ke rekening bank atau e-wallet Anda sendiri
             </p>
-            <p className="text-[9px] font-black text-slate-200">Version: 1.67.33</p>
+            <p className="text-[9px] font-semibold text-slate-200">Version: 1.67.33</p>
           </div>
         </div>
       </main>
@@ -600,7 +600,7 @@ export default function CashDeliveryPage() {
             onClick={handleOpenQuote}
             disabled={!isButtonActive}
             className={cn(
-              "w-full h-14 font-black italic uppercase rounded-2xl border-none shadow-none text-base tracking-widest transition-all",
+              "w-full h-14 font-semibold uppercase rounded-2xl border-none shadow-none text-base tracking-widest transition-all",
               isButtonActive
                 ? "bg-[#FCD535] text-slate-900 hover:bg-[#FCD535]/90 shadow-lg opacity-100" 
                 : "bg-slate-100 text-slate-300 cursor-not-allowed opacity-50"
@@ -612,13 +612,13 @@ export default function CashDeliveryPage() {
 
         {/* Custom Numeric Keypad */}
         {showKeypad && (
-          <div className="bg-white border-t border-slate-100 grid grid-cols-3 gap-y-1 pb-8 animate-in slide-in-from-bottom-10 duration-300">
+          <div className="bg-white border-t border-[#DFDAD0] grid grid-cols-3 gap-y-1 pb-8 animate-in slide-in-from-bottom-10 duration-300">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <button key={n} type="button" onClick={() => handleKeyPress(n.toString())} className="text-2xl font-bold active:bg-slate-50 py-4 transition-colors">{n}</button>
+              <button key={n} type="button" onClick={() => handleKeyPress(n.toString())} className="text-2xl font-bold active:bg-[#FAF9F6] py-4 transition-colors">{n}</button>
             ))}
-            <button type="button" onClick={handleComma} className="text-2xl font-bold active:bg-slate-50 py-4 transition-colors">.</button>
-            <button type="button" onClick={() => handleKeyPress("0")} className="text-2xl font-bold active:bg-slate-50 py-4 transition-colors">0</button>
-            <button type="button" onClick={handleDelete} className="flex items-center justify-center active:bg-slate-50 py-4 transition-colors">
+            <button type="button" onClick={handleComma} className="text-2xl font-bold active:bg-[#FAF9F6] py-4 transition-colors">.</button>
+            <button type="button" onClick={() => handleKeyPress("0")} className="text-2xl font-bold active:bg-[#FAF9F6] py-4 transition-colors">0</button>
+            <button type="button" onClick={handleDelete} className="flex items-center justify-center active:bg-[#FAF9F6] py-4 transition-colors">
               <Delete className="w-6 h-6 text-slate-700" />
             </button>
           </div>
@@ -626,9 +626,9 @@ export default function CashDeliveryPage() {
       </footer>
 
       <Dialog open={showQuoteDialog} onOpenChange={setShowQuoteDialog}>
-        <DialogContent className="max-w-md rounded-3xl bg-white text-slate-900 border border-slate-100 p-6">
+        <DialogContent className="max-w-md rounded-3xl bg-white text-slate-900 border border-[#DFDAD0] p-6">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black italic uppercase tracking-tight text-slate-900">
+            <DialogTitle className="text-xl font-semibold uppercase tracking-tight text-slate-900">
               Kuotasi Pengiriman Tunai
             </DialogTitle>
             <DialogDescription className="text-xs font-bold text-slate-500">
@@ -637,55 +637,55 @@ export default function CashDeliveryPage() {
           </DialogHeader>
 
           <div className="space-y-4 py-2">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
+            <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="font-bold text-slate-400 uppercase">Saluran Tujuan</span>
-                <span className="font-black text-slate-900">{selectedChannelName}</span>
+                <span className="font-semibold text-slate-900">{selectedChannelName}</span>
               </div>
               <div className="flex justify-between">
                 <span className="font-bold text-slate-400 uppercase">Anda Bayar</span>
-                <span className="font-black text-slate-900">{currentBayar} USDT</span>
+                <span className="font-semibold text-slate-900">{currentBayar} USDT</span>
               </div>
               <div className="flex justify-between">
                 <span className="font-bold text-slate-400 uppercase">Kurs Kuotasi</span>
                 <span className="font-bold text-slate-700">1 USDT = Rp {usdToIdrRate.toLocaleString("id-ID")}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-200">
-                <span className="font-black text-slate-900 uppercase">Dana Diterima</span>
-                <span className="text-base font-black text-amber-600 italic">
+              <div className="flex justify-between pt-2 border-t border-[#DFDAD0]">
+                <span className="font-semibold text-slate-900 uppercase">Dana Diterima</span>
+                <span className="text-base font-semibold text-amber-600">
                   Rp {Math.round(currentMenerima).toLocaleString("id-ID")}
                 </span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
                 Nomor Rekening / Nomor Akun ({selectedChannelName})
               </label>
               <Input
                 placeholder="Contoh: 1234567890"
                 value={accountNumber}
                 onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))}
-                className="h-12 rounded-xl bg-slate-50 border-slate-200 text-slate-900 font-black"
+                className="h-12 rounded-xl bg-[#FAF9F6] border-[#DFDAD0] text-slate-900 font-semibold"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <label className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">
                 Nama Pemilik Rekening
               </label>
               <Input
                 placeholder="Nama Lengkap Sesuai Rekening"
                 value={accountName}
                 onChange={(e) => setAccountName(e.target.value)}
-                className="h-12 rounded-xl bg-slate-50 border-slate-200 text-slate-900 font-black"
+                className="h-12 rounded-xl bg-[#FAF9F6] border-[#DFDAD0] text-slate-900 font-semibold"
               />
             </div>
 
             <Button
               onClick={handleConfirmCashDelivery}
               disabled={isSubmitting || !accountNumber || !accountName}
-              className="w-full h-14 bg-[#FCD535] text-slate-900 hover:bg-[#FCD535]/90 font-black italic uppercase rounded-2xl shadow-lg"
+              className="w-full h-14 bg-[#FCD535] text-slate-900 hover:bg-[#FCD535]/90 font-semibold uppercase rounded-2xl shadow-lg"
             >
               {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Konfirmasi Pengiriman Tunai"}
             </Button>

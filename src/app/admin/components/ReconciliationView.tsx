@@ -332,33 +332,33 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h2 className="text-3xl font-black italic uppercase tracking-tighter">Rekonsiliasi & Anti-Fraud</h2>
+            <h2 className="text-3xl font-serif font-bold tracking-tight">Rekonsiliasi & Anti-Fraud</h2>
             {latestRun?.status === 'anomalies_detected' ? (
-              <Badge className="bg-rose-600 text-white font-black text-[8px] h-5 uppercase italic animate-pulse px-3">Anomaly Detected</Badge>
+              <Badge className="bg-rose-600 text-white font-semibold text-[8px] h-5 uppercase animate-pulse px-3">Anomaly Detected</Badge>
             ) : latestRun?.status === 'clean' ? (
-              <Badge className="bg-green-600 text-white font-black text-[8px] h-5 uppercase italic px-3">System Secure</Badge>
+              <Badge className="bg-green-600 text-white font-semibold text-[8px] h-5 uppercase px-3">System Secure</Badge>
             ) : (
-              <Badge className="bg-muted text-muted-foreground font-black text-[8px] h-5 uppercase italic px-3">No Run Log</Badge>
+              <Badge className="bg-muted text-muted-foreground font-semibold text-[8px] h-5 uppercase px-3">No Run Log</Badge>
             )}
           </div>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Sinkronisasi Saldo On-Chain, Brankas Pusat & Audit Transaksi Pengguna</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2 bg-card p-2 px-4 rounded-xl border border-border">
+          <div className="flex items-center gap-2 bg-card p-2 px-4 rounded-xl border border-[#DFDAD0]">
             <input 
               type="checkbox" 
               id="autoSuspend" 
               checked={autoSuspend} 
               onChange={(e) => setAutoSuspend(e.target.checked)} 
-              className="w-4 h-4 rounded border-border text-primary focus:ring-primary/20"
+              className="w-4 h-4 rounded border-[#DFDAD0] text-primary focus:ring-primary/20"
             />
-            <label htmlFor="autoSuspend" className="text-[10px] font-black uppercase italic text-foreground cursor-pointer">Auto-Suspend Suspects</label>
+            <label htmlFor="autoSuspend" className="text-[10px] font-semibold uppercase text-foreground cursor-pointer">Auto-Suspend Suspects</label>
           </div>
           <Button 
             onClick={handleRunReconciliation} 
             disabled={isLoading}
-            className="h-11 px-6 rounded-xl gold-gradient text-white flex items-center gap-2 text-xs font-black uppercase italic shadow-lg hover:scale-[1.02] transition-transform"
+            className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-xs font-semibold uppercase shadow-lg hover:scale-[1.02] transition-transform"
           >
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
             Jalankan Rekonsiliasi Audit
@@ -368,23 +368,23 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
 
       {/* QUICK STATUS METRICS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none bg-card rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between h-44">
+        <Card className="border-none bg-card rounded-2xl p-8 shadow-sm flex flex-col justify-between h-44">
           <div className="flex justify-between items-start">
             <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center text-primary">
               <Database className="w-6 h-6" />
             </div>
-            <Badge variant="outline" className="border-border text-[7px] font-black uppercase tracking-widest px-2 h-5 italic">Ledger Node</Badge>
+            <Badge variant="outline" className="border-[#DFDAD0] text-[7px] font-semibold uppercase tracking-widest px-2 h-5">Ledger Node</Badge>
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1.5">Nasabah Diperiksa</p>
-            <p className="text-2xl font-black italic tracking-tighter text-foreground">{latestRun?.totalUsersAudited || 0} Akun</p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60 italic">
+            <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1.5">Nasabah Diperiksa</p>
+            <p className="text-2xl font-semibold tracking-tight text-foreground">{latestRun?.totalUsersAudited || 0} Akun</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60">
               {formatRunTimestamp(latestRun?.timestamp)}
             </p>
           </div>
         </Card>
 
-        <Card className={`border-none bg-card rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between h-44 border-2 ${latestRun?.flaggedUsersCount > 0 ? 'border-rose-500 bg-rose-500/[0.02]' : 'border-border/50'}`}>
+        <Card className={`border-none bg-card rounded-2xl p-8 shadow-sm flex flex-col justify-between h-44 border-2 ${latestRun?.flaggedUsersCount > 0 ? 'border-rose-500 bg-rose-500/[0.02]' : 'border-border/50'}`}>
           <div className="flex justify-between items-start">
             <div className={`w-12 h-12 rounded-2xl bg-muted flex items-center justify-center ${latestRun?.flaggedUsersCount > 0 ? 'text-rose-500' : 'text-green-600'}`}>
               {latestRun?.flaggedUsersCount > 0 ? <Skull className="w-6 h-6" /> : <ShieldCheck className="w-6 h-6" />}
@@ -394,46 +394,46 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
             </Badge>
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1.5">Discrepancy / Phantom Alerts</p>
+            <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1.5">Discrepancy / Phantom Alerts</p>
             <p className={`text-2xl font-black italic tracking-tighter ${latestRun?.flaggedUsersCount > 0 ? 'text-rose-500' : 'text-foreground'}`}>
               {latestRun?.flaggedUsersCount || 0} Kasus
             </p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60 italic">Indikasi saldo hasil manipulasi/injeksi</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60">Indikasi saldo hasil manipulasi/injeksi</p>
           </div>
         </Card>
 
-        <Card className="border-none bg-card rounded-[2.5rem] p-8 shadow-sm flex flex-col justify-between h-44">
+        <Card className="border-none bg-card rounded-2xl p-8 shadow-sm flex flex-col justify-between h-44">
           <div className="flex justify-between items-start">
             <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center text-amber-500">
               <Wallet className="w-6 h-6" />
             </div>
-            <Badge variant="outline" className="border-border text-[7px] font-black uppercase tracking-widest px-2 h-5 italic">Central Vault</Badge>
+            <Badge variant="outline" className="border-[#DFDAD0] text-[7px] font-semibold uppercase tracking-widest px-2 h-5">Central Vault</Badge>
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1.5">System Liquidity Health</p>
-            <p className="text-2xl font-black italic tracking-tighter text-foreground">
+            <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1.5">System Liquidity Health</p>
+            <p className="text-2xl font-semibold tracking-tight text-foreground">
               {latestRun?.deficiencies && Object.values(latestRun.deficiencies).some((v: any) => v > 0.01) ? (
                 <span className="text-rose-500">Deficit Alert</span>
               ) : (
                 <span className="text-green-600">Fully Backed</span>
               )}
             </p>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60 italic">Perbandingan database vs on-chain wallet</p>
+            <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60">Perbandingan database vs on-chain wallet</p>
           </div>
         </Card>
       </div>
 
       {/* SYSTEM VAULT VS DATABASE SUMMARY */}
-      <Card className="border-none bg-card rounded-[3rem] overflow-hidden shadow-sm">
-        <div className="p-8 border-b border-border bg-muted/30">
-          <h4 className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-3">
+      <Card className="border-none bg-card rounded-2xl overflow-hidden shadow-sm">
+        <div className="p-8 border-b border-[#DFDAD0] bg-[#FAF9F6]">
+          <h4 className="text-lg font-semibold uppercase tracking-tight flex items-center gap-3">
             <Coins className="w-5 h-5 text-primary" /> Rekonsiliasi Aset Riil vs Liabilitas Database
           </h4>
           <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Audit perbandingan saldo seluruh nasabah dengan saldo on-chain wallet & cadangan gateway AliBank</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left min-w-[700px]">
-            <thead className="bg-muted/50 text-[10px] font-black uppercase text-muted-foreground tracking-widest border-b border-border">
+            <thead className="bg-[#FAF9F6] text-[10px] font-semibold uppercase text-muted-foreground tracking-widest border-b border-[#DFDAD0]">
               <tr>
                 <th className="px-8 py-6">Nama Aset</th>
                 <th className="px-8 py-6">Kustodi Database (Users Balance)</th>
@@ -449,11 +449,11 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                   const diff = latestRun.deficiencies?.[asset] || 0;
                   
                   return (
-                    <tr key={asset} className="hover:bg-muted/30 transition-colors">
+                    <tr key={asset} className="hover:bg-[#FAF9F6] transition-colors">
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-black italic text-foreground">{asset}</span>
-                          {asset === 'BTC' && <Badge variant="outline" className="text-[7px] border-border text-muted-foreground">Custodial Only</Badge>}
+                          <span className="text-sm font-semibold text-foreground">{asset}</span>
+                          {asset === 'BTC' && <Badge variant="outline" className="text-[7px] border-[#DFDAD0] text-muted-foreground">Custodial Only</Badge>}
                         </div>
                       </td>
                       <td className="px-8 py-5">
@@ -474,7 +474,7 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                           </p>
                         )}
                       </td>
-                      <td className="px-8 py-5 text-right font-black italic">
+                      <td className="px-8 py-5 text-right font-semibold">
                         {diff > 0.0001 ? (
                           <span className="text-rose-600 flex items-center justify-end gap-1.5 animate-pulse">
                             <AlertTriangle className="w-4 h-4" />
@@ -491,7 +491,7 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                 })
               ) : (
                 <tr>
-                  <td colSpan={4} className="py-12 text-center opacity-40 italic text-xs">
+                  <td colSpan={4} className="py-12 text-center opacity-40 text-xs">
                     Silakan klik "Jalankan Rekonsiliasi Audit" untuk memuat status terkini.
                   </td>
                 </tr>
@@ -502,10 +502,10 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
       </Card>
 
       {/* SUSPECT FRAUD USER TABLE */}
-      <Card className="border-none bg-card rounded-[3rem] overflow-hidden shadow-sm">
-        <div className="p-8 border-b border-border bg-muted/30 flex flex-col md:flex-row justify-between items-center gap-4">
+      <Card className="border-none bg-card rounded-2xl overflow-hidden shadow-sm">
+        <div className="p-8 border-b border-[#DFDAD0] bg-[#FAF9F6] flex flex-col md:flex-row justify-between items-center gap-4">
           <div>
-            <h4 className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-3">
+            <h4 className="text-lg font-semibold uppercase tracking-tight flex items-center gap-3">
               <ShieldAlert className="w-5 h-5 text-rose-500" /> Akun Terdeteksi Anomali
             </h4>
             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Daftar nasabah yang memiliki saldo melebihi total riwayat transaksinya</p>
@@ -517,14 +517,14 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
               placeholder="Cari tersangka fraud..." 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-10 pl-10 bg-background border-none rounded-xl text-[10px] font-bold"
+              className="h-10 pl-10 bg-[#FAF9F6] border-none rounded-xl text-[10px] font-bold"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left min-w-[960px]">
-            <thead className="bg-muted/50 text-[10px] font-black uppercase text-muted-foreground tracking-widest border-b border-border">
+            <thead className="bg-[#FAF9F6] text-[10px] font-semibold uppercase text-muted-foreground tracking-widest border-b border-[#DFDAD0]">
               <tr>
                 <th className="px-8 py-6">Nasabah</th>
                 <th className="px-8 py-6">Aset Terpengaruh</th>
@@ -535,10 +535,10 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
             </thead>
             <tbody className="divide-y divide-border">
               {filteredFlaggedUsers.map((u: any) => (
-                <tr key={u.userId} className="hover:bg-muted/30 transition-colors">
+                <tr key={u.userId} className="hover:bg-[#FAF9F6] transition-colors">
                   <td className="px-8 py-5">
                     <div>
-                      <p className="text-sm font-black italic uppercase text-foreground">{u.name}</p>
+                      <p className="text-sm font-semibold uppercase text-foreground">{u.name}</p>
                       <p className="text-[9px] font-bold text-muted-foreground font-mono">{u.email}</p>
                       <p className="text-[8px] font-bold text-primary uppercase mt-1">UID: {u.userId}</p>
                     </div>
@@ -546,7 +546,7 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                   <td className="px-8 py-5">
                     <div className="space-y-1">
                       {u.flaggedAssets.map((f: any) => (
-                        <Badge key={f.asset} className="bg-rose-500/10 text-rose-500 border-none text-[8px] font-black mr-1 h-5 uppercase">
+                        <Badge key={f.asset} className="bg-rose-500/10 text-rose-500 border-none text-[8px] font-semibold mr-1 h-5 uppercase">
                           {f.asset}
                         </Badge>
                       ))}
@@ -563,11 +563,11 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                   </td>
                   <td className="px-8 py-5">
                     {u.isSuspended ? (
-                      <Badge className="bg-rose-600 text-white border-none text-[8px] font-black uppercase italic px-2.5 py-1">
+                      <Badge className="bg-rose-600 text-white border-none text-[8px] font-semibold uppercase px-2.5 py-1">
                         <Lock className="w-3 h-3 mr-1 inline-block" /> Suspended
                       </Badge>
                     ) : (
-                      <Badge className="bg-green-600 text-white border-none text-[8px] font-black uppercase italic px-2.5 py-1">
+                      <Badge className="bg-green-600 text-white border-none text-[8px] font-semibold uppercase px-2.5 py-1">
                         <Unlock className="w-3 h-3 mr-1 inline-block" /> Active
                       </Badge>
                     )}
@@ -578,7 +578,7 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                         size="sm" 
                         variant="outline" 
                         onClick={() => openUserLedger(u)}
-                        className="h-9 text-[9px] font-black uppercase rounded-lg border-border text-foreground hover:bg-muted"
+                        className="h-9 text-[9px] font-semibold uppercase rounded-lg border-[#DFDAD0] text-foreground hover:bg-muted"
                       >
                         Buku Besar
                       </Button>
@@ -588,7 +588,7 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                         variant="outline"
                         disabled={isActionLoading === `${u.userId}-legalize`}
                         onClick={() => handleResolveDiscrepancy(u, 'legalize')}
-                        className="h-9 text-[9px] font-black uppercase rounded-lg border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10"
+                        className="h-9 text-[9px] font-semibold uppercase rounded-lg border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10"
                       >
                         {isActionLoading === `${u.userId}-legalize` ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
@@ -604,7 +604,7 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
                         variant="outline"
                         disabled={isActionLoading === `${u.userId}-clawback`}
                         onClick={() => handleResolveDiscrepancy(u, 'clawback')}
-                        className="h-9 text-[9px] font-black uppercase rounded-lg border-amber-500/30 text-amber-500 hover:bg-amber-500/10"
+                        className="h-9 text-[9px] font-semibold uppercase rounded-lg border-amber-500/30 text-amber-500 hover:bg-amber-500/10"
                       >
                         {isActionLoading === `${u.userId}-clawback` ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
@@ -637,7 +637,7 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
               
               {latestRun && filteredFlaggedUsers.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-20 text-center opacity-40 italic text-xs">
+                  <td colSpan={5} className="py-20 text-center opacity-40 text-xs">
                     <ShieldCheck className="w-12 h-12 mx-auto mb-2 text-green-600" />
                     Tidak ada akun nasabah yang terdeteksi memiliki saldo fiktif/mismatch.
                   </td>
@@ -650,8 +650,8 @@ export function ReconciliationView({ setActiveTab }: { setActiveTab: (tab: strin
       
       {/* WARNING FOOTER */}
       {latestRun?.rpcErrors && latestRun.rpcErrors.length > 0 && (
-        <div className="p-6 rounded-[2rem] bg-rose-500/10 border border-rose-500/20 space-y-2">
-          <p className="text-xs font-black uppercase text-rose-600 flex items-center gap-2">
+        <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 space-y-2">
+          <p className="text-xs font-semibold uppercase text-rose-600 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" /> Masalah Jaringan Blockchain (RPC Warning)
           </p>
           <ul className="list-disc pl-5 text-[10px] text-muted-foreground font-bold uppercase leading-relaxed">

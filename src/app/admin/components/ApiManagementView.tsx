@@ -167,19 +167,19 @@ export function ApiManagementView({ storedKeys }: any) {
     <div className="animate-in fade-in slide-in-from-top-10 duration-700 space-y-10">
       <header className="flex justify-between items-end px-2">
         <div>
-          <h2 className="text-3xl font-black italic uppercase tracking-tighter">Brankas Kredensial</h2>
+          <h2 className="text-3xl font-serif font-bold tracking-tight">Brankas Kredensial</h2>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Pusat Kendali Gateway & Infrastruktur Node</p>
         </div>
-        <Badge className="bg-primary/10 text-primary border-none font-black italic text-[8px] h-6 px-3 uppercase">Lapisan Keamanan V3.5 Aktif</Badge>
+        <Badge className="bg-primary/10 text-primary border-none font-semibold text-[8px] h-6 px-3 uppercase">Lapisan Keamanan V3.5 Aktif</Badge>
       </header>
 
-      <Card className="border-none bg-card rounded-[3rem] p-10 space-y-10 shadow-sm relative overflow-hidden">
+      <Card className="border-none bg-card rounded-2xl p-10 space-y-10 shadow-sm relative overflow-hidden">
         <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none"><Key className="w-64 h-64 text-primary" /></div>
         
         <div className="space-y-10 relative z-10">
           {/* INFURA SECTION */}
           <section className="space-y-6">
-            <h3 className="text-sm font-black italic uppercase tracking-widest text-primary flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-primary flex items-center gap-2">
               <Zap className="w-4 h-4" /> MetaMask Developer (Infura Node)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -220,7 +220,7 @@ export function ApiManagementView({ storedKeys }: any) {
 
           {/* VAULT SECTION */}
           <section className="space-y-6">
-            <h3 className="text-sm font-black italic uppercase tracking-widest text-primary flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-primary flex items-center gap-2">
               <Wallet className="w-4 h-4" /> Brankas Pusat (Tanda Tangan Privat)
             </h3>
             <div className="grid grid-cols-1 gap-6">
@@ -250,7 +250,7 @@ export function ApiManagementView({ storedKeys }: any) {
 
           {/* PAYPAL SECTION */}
           <section className="space-y-6">
-            <h3 className="text-sm font-black italic uppercase tracking-widest text-primary flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-primary flex items-center gap-2">
               <Globe className="w-4 h-4" /> Kliring Global (PayPal)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -292,10 +292,10 @@ export function ApiManagementView({ storedKeys }: any) {
           {/* DOKU PAYMENT GATEWAY (FULL AKTIF PRODUCTION) */}
           <section className="space-y-6 p-6 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-black italic uppercase tracking-widest text-emerald-500 flex items-center gap-2">
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-emerald-500 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4" /> DOKU Payment Gateway (PJP Kategori 1 • Full Aktif)
               </h3>
-              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 font-black uppercase text-[9px] italic">
+              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 font-semibold uppercase text-[9px]">
                 {keys.dokuIsProduction ? "PRODUCTION LIVE • PT. DMT NETWORK SOLUTIONS" : "SANDBOX MODE"}
               </Badge>
             </div>
@@ -373,19 +373,19 @@ export function ApiManagementView({ storedKeys }: any) {
                 show={true}
               />
               <div className="md:col-span-2 flex flex-col space-y-3">
-                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-2">DOKU Environment Mode</label>
-                <div className="flex bg-muted/50 p-1 rounded-xl w-full max-w-[300px] border border-border/10">
+                <label className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground ml-2">DOKU Environment Mode</label>
+                <div className="flex bg-[#FAF9F6] p-1 rounded-xl w-full max-w-[300px] border border-[#DFDAD0]">
                   <button
                     type="button"
                     onClick={() => setKeys({ ...keys, dokuIsProduction: true })}
-                    className={`flex-1 py-2 text-[10px] font-black uppercase italic rounded-lg transition-all ${keys.dokuIsProduction ? "bg-emerald-600 text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-lg transition-all ${keys.dokuIsProduction ? "bg-emerald-600 text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Production
                   </button>
                   <button
                     type="button"
                     onClick={() => setKeys({ ...keys, dokuIsProduction: false })}
-                    className={`flex-1 py-2 text-[10px] font-black uppercase italic rounded-lg transition-all ${!keys.dokuIsProduction ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-lg transition-all ${!keys.dokuIsProduction ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Sandbox
                   </button>
@@ -398,7 +398,7 @@ export function ApiManagementView({ storedKeys }: any) {
 
           {/* MIDTRANS SECTION */}
           <section className="space-y-6">
-            <h3 className="text-sm font-black italic uppercase tracking-widest text-primary flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-primary flex items-center gap-2">
               <Building2 className="w-4 h-4" /> Kliring Lokal (Midtrans)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -408,19 +408,19 @@ export function ApiManagementView({ storedKeys }: any) {
                 <KeyField label="Midtrans Server Key (Sensitif)" icon={Lock} value={keys.midtransServerKey} placeholder="Mid-server-..." onChange={(v:any) => setKeys({...keys, midtransServerKey: v})} show={showKeys['mt_s']} onToggle={() => toggleShow('mt_s')} description="Server Key digunakan untuk otentikasi aman antar server. Jangan pernah bagikan." />
               </div>
               <div className="md:col-span-2 flex flex-col space-y-3">
-                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-2">Midtrans Environment Mode</label>
-                <div className="flex bg-muted/50 p-1 rounded-xl w-full max-w-[300px] border border-border/10">
+                <label className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground ml-2">Midtrans Environment Mode</label>
+                <div className="flex bg-[#FAF9F6] p-1 rounded-xl w-full max-w-[300px] border border-[#DFDAD0]">
                   <button
                     type="button"
                     onClick={() => setKeys({...keys, midtransSandbox: false})}
-                    className={`flex-1 py-2 text-[10px] font-black uppercase italic rounded-lg transition-all ${!keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-lg transition-all ${!keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Production
                   </button>
                   <button
                     type="button"
                     onClick={() => setKeys({...keys, midtransSandbox: true})}
-                    className={`flex-1 py-2 text-[10px] font-black uppercase italic rounded-lg transition-all ${keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-lg transition-all ${keys.midtransSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Sandbox
                   </button>
@@ -433,26 +433,26 @@ export function ApiManagementView({ storedKeys }: any) {
 
           {/* IPAYMU SECTION */}
           <section className="space-y-6">
-            <h3 className="text-sm font-black italic uppercase tracking-widest text-primary flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-primary flex items-center gap-2">
               <Building2 className="w-4 h-4" /> Kliring Lokal (iPaymu)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <KeyField label="iPaymu Virtual Account (VA)" icon={Building2} value={keys.ipaymuVa} placeholder="117900..." onChange={(v:any) => setKeys({...keys, ipaymuVa: v})} show={true} />
               <KeyField label="iPaymu API Key" icon={Lock} value={keys.ipaymuApiKey} placeholder="QbGcoO..." onChange={(v:any) => setKeys({...keys, ipaymuApiKey: v})} show={showKeys['ip_key']} onToggle={() => toggleShow('ip_key')} description="API Key akun iPaymu Anda untuk otentikasi transaksi." />
               <div className="md:col-span-2 flex flex-col space-y-3">
-                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-2">iPaymu Environment Mode</label>
-                <div className="flex bg-muted/50 p-1 rounded-xl w-full max-w-[300px] border border-border/10">
+                <label className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground ml-2">iPaymu Environment Mode</label>
+                <div className="flex bg-[#FAF9F6] p-1 rounded-xl w-full max-w-[300px] border border-[#DFDAD0]">
                   <button
                     type="button"
                     onClick={() => setKeys({...keys, ipaymuSandbox: false})}
-                    className={`flex-1 py-2 text-[10px] font-black uppercase italic rounded-lg transition-all ${!keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-lg transition-all ${!keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Production
                   </button>
                   <button
                     type="button"
                     onClick={() => setKeys({...keys, ipaymuSandbox: true})}
-                    className={`flex-1 py-2 text-[10px] font-black uppercase italic rounded-lg transition-all ${keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`flex-1 py-2 text-[10px] font-semibold uppercase rounded-lg transition-all ${keys.ipaymuSandbox ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     Sandbox
                   </button>
@@ -465,7 +465,7 @@ export function ApiManagementView({ storedKeys }: any) {
 
           {/* BLOCKCHAIN & AI SECTION */}
           <section className="space-y-6">
-            <h3 className="text-sm font-black italic uppercase tracking-widest text-primary flex items-center gap-2">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-primary flex items-center gap-2">
               <RefreshCw className="w-4 h-4" /> Node Blockchain & AI
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -495,10 +495,10 @@ export function ApiManagementView({ storedKeys }: any) {
 
         <div className="p-6 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex gap-4">
           <AlertCircle className="w-6 h-6 text-amber-500 shrink-0" />
-          <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed italic">Pastikan seluruh kredensial bersifat PRODUKSI. Perubahan di sini akan segera mengubah perilaku terminal pembayaran nasabah secara global.</p>
+          <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">Pastikan seluruh kredensial bersifat PRODUKSI. Perubahan di sini akan segera mengubah perilaku terminal pembayaran nasabah secara global.</p>
         </div>
 
-        <Button onClick={handleSave} disabled={isSaving} className="w-full h-16 gold-gradient text-white rounded-2xl font-black uppercase italic tracking-widest shadow-xl border-none text-base">
+        <Button onClick={handleSave} disabled={isSaving} className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase tracking-widest shadow-xl border-none text-base">
           {isSaving ? <Loader2 className="animate-spin" /> : <span className="flex items-center gap-3"><Save className="w-5 h-5" /> SINKRONISASI BRANKAS GLOBAL</span>}
         </Button>
       </Card>
@@ -509,7 +509,7 @@ export function ApiManagementView({ storedKeys }: any) {
 function KeyField({ label, icon: Icon, value, placeholder, onChange, show, onToggle, description }: any) {
   return (
     <div className="space-y-2">
-      <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-2">{label}</label>
+      <label className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground ml-2">{label}</label>
       <div className="relative group">
         <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors"><Icon className="w-4 h-4" /></div>
         <Input 
@@ -517,11 +517,11 @@ function KeyField({ label, icon: Icon, value, placeholder, onChange, show, onTog
           value={value} 
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)} 
-          className="h-14 pl-12 pr-12 bg-muted/50 border-none rounded-xl text-xs font-bold focus:ring-2 focus:ring-primary/20 transition-all" 
+          className="h-14 pl-12 pr-12 bg-[#FAF9F6] border-none rounded-xl text-xs font-bold focus:ring-2 focus:ring-primary/20 transition-all" 
         />
         {onToggle && <button onClick={onToggle} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">{show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>}
       </div>
-      {description && <p className="text-[8px] font-bold text-muted-foreground/60 uppercase italic px-2">{description}</p>}
+      {description && <p className="text-[8px] font-bold text-muted-foreground/60 uppercase px-2">{description}</p>}
     </div>
   );
 }

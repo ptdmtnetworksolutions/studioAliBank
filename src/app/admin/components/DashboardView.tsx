@@ -107,13 +107,13 @@ export function DashboardView({
       </section>
 
       {isAnomaly && (
-        <Card className="p-8 bg-rose-600 text-white rounded-[3rem] border-none shadow-2xl animate-in zoom-in duration-500 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+        <Card className="p-8 bg-rose-600 text-white rounded-2xl border-none shadow-2xl animate-in zoom-in duration-500 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-10"><Skull className="w-32 h-32" /></div>
           <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center shrink-0 animate-pulse">
             <AlertTriangle className="w-10 h-10 text-white" />
           </div>
           <div className="flex-1 space-y-2 text-center md:text-left relative z-10">
-            <h4 className="text-2xl font-black uppercase italic tracking-tighter">ANOMALI LIKUIDITAS TERDETEKSI!</h4>
+            <h4 className="text-2xl font-semibold uppercase tracking-tight">ANOMALI LIKUIDITAS TERDETEKSI!</h4>
             <p className="text-sm font-bold uppercase opacity-80 leading-relaxed">
               Saldo di dompet nasabah (Rp {userLedgerStats.totalUserIdr.toLocaleString()}) melebihi catatan likuiditas masuk resmi. 
               Terdeteksi dana tak ter-audit sebesar <span className="underline decoration-2">Rp {discrepancy.toLocaleString()}</span>.
@@ -121,7 +121,7 @@ export function DashboardView({
           </div>
           <Button 
             variant="outline" 
-            className="ml-auto bg-white text-rose-600 hover:bg-white/90 border-none font-black italic uppercase text-xs h-14 px-8 rounded-2xl relative z-10" 
+            className="ml-auto bg-white text-rose-600 hover:bg-white/90 border-none font-semibold uppercase text-xs h-14 px-8 rounded-2xl relative z-10" 
             onClick={() => setActiveTab('audit')}
           >
             JALANKAN AUDIT FORENSIK
@@ -130,15 +130,15 @@ export function DashboardView({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <Card className="lg:col-span-8 border-none bg-card rounded-[2.5rem] p-10 space-y-10 shadow-sm relative overflow-hidden">
+        <Card className="lg:col-span-8 border-none bg-card rounded-2xl p-10 space-y-10 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none"><Database className="w-64 h-64" /></div>
           
           <div className="flex items-center justify-between relative z-10">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center text-green-600"><Database className="w-6 h-6" /></div>
-              <h3 className="text-lg font-black italic uppercase tracking-tight">Kewajiban Likuiditas Riil</h3>
+              <h3 className="text-lg font-semibold uppercase tracking-tight">Kewajiban Likuiditas Riil</h3>
             </div>
-            <Badge className="bg-primary text-primary-foreground font-black text-[8px] px-3 h-6 rounded uppercase italic">AUM Audit Live</Badge>
+            <Badge className="bg-primary text-primary-foreground font-semibold text-[8px] px-3 h-6 rounded uppercase">AUM Audit Live</Badge>
           </div>
           
           <div className="space-y-2 relative z-10">
@@ -150,30 +150,30 @@ export function DashboardView({
               Rp {userLedgerStats.totalUserIdr.toLocaleString('id-ID')}
             </h2>
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-black uppercase text-muted-foreground italic">Cadangan Kas Sistem:</span>
-              <span className="text-[10px] font-black text-green-500 italic">Rp {(globalLiquidity?.totalFiatInjected || 0).toLocaleString()}</span>
+              <span className="text-[10px] font-semibold uppercase text-muted-foreground">Cadangan Kas Sistem:</span>
+              <span className="text-[10px] font-semibold text-green-500">Rp {(globalLiquidity?.totalFiatInjected || 0).toLocaleString()}</span>
             </div>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-4 relative z-10">
-            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">Revenue Fee</span><p className="text-xl font-black italic text-primary">Rp {aggregatedStats.tradingFees.toLocaleString()}</p></div>
-            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">Recovered</span><p className="text-xl font-black italic text-green-600">Rp {aggregatedStats.debtRecovered.toLocaleString()}</p></div>
-            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">Koin ALX</span><p className="text-xl font-black italic text-blue-500">{userLedgerStats.totalUserAlx.toFixed(2)}</p></div>
-            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">USDT Node</span><p className="text-xl font-black italic text-teal-600">{userLedgerStats.totalUserUsdt.toFixed(2)}</p></div>
+            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">Revenue Fee</span><p className="text-xl font-semibold text-primary">Rp {aggregatedStats.tradingFees.toLocaleString()}</p></div>
+            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">Recovered</span><p className="text-xl font-semibold text-green-600">Rp {aggregatedStats.debtRecovered.toLocaleString()}</p></div>
+            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">Koin ALX</span><p className="text-xl font-semibold text-blue-500">{userLedgerStats.totalUserAlx.toFixed(2)}</p></div>
+            <div className="space-y-1"><span className="text-[10px] font-bold uppercase text-muted-foreground">USDT Node</span><p className="text-xl font-semibold text-teal-600">{userLedgerStats.totalUserUsdt.toFixed(2)}</p></div>
           </div>
         </Card>
         
-        <Card className="lg:col-span-4 border-none bg-card rounded-[2.5rem] p-10 flex flex-col shadow-sm">
-          <h3 className="text-base font-black italic uppercase mb-8">Populasi Nasabah</h3>
+        <Card className="lg:col-span-4 border-none bg-card rounded-2xl p-10 flex flex-col shadow-sm">
+          <h3 className="text-base font-semibold uppercase mb-8">Populasi Nasabah</h3>
           <div className="flex -space-x-3 mb-10">
             {(allUsers || []).slice(0, 5).map((u: any, i: number) => (
-              <div key={i} className="h-12 w-12 rounded-full ring-4 ring-card overflow-hidden border border-border bg-muted">
+              <div key={i} className="h-12 w-12 rounded-full ring-4 ring-card overflow-hidden border border-[#DFDAD0] bg-muted">
                 <UserAvatar avatarUrl={u.avatarUrl} photoURL={u.photoURL} name={u.name} email={u.email} size={48} />
               </div>
             ))}
           </div>
           <div className="mt-auto space-y-2">
-            <div className="flex justify-between items-center text-[10px] font-black uppercase text-muted-foreground">
+            <div className="flex justify-between items-center text-[10px] font-semibold uppercase text-muted-foreground">
               <span>Rekening Aktif</span>
               <span>{allUsers?.length || 0}</span>
             </div>
@@ -189,10 +189,10 @@ export function DashboardView({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <Card className="lg:col-span-8 border-none bg-card rounded-[2.5rem] p-10 space-y-8 shadow-sm overflow-hidden">
+        <Card className="lg:col-span-8 border-none bg-card rounded-2xl p-10 space-y-8 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-black italic uppercase tracking-widest flex items-center gap-2"><CandlestickChart className="w-4 h-4 text-primary" /> Dinamika Arus Kas (24J)</h3>
-            <Badge className="bg-muted text-muted-foreground text-[8px] font-black uppercase italic">Forensic Trace</Badge>
+            <h3 className="text-sm font-semibold uppercase tracking-widest flex items-center gap-2"><CandlestickChart className="w-4 h-4 text-primary" /> Dinamika Arus Kas (24J)</h3>
+            <Badge className="bg-muted text-muted-foreground text-[8px] font-semibold uppercase">Forensic Trace</Badge>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -210,23 +210,23 @@ export function DashboardView({
           </div>
         </Card>
         
-        <Card className="lg:col-span-4 border-none bg-[#1A1D1F] rounded-[2.5rem] p-10 flex flex-col justify-between text-white relative overflow-hidden shadow-sm">
+        <Card className="lg:col-span-4 border-none bg-[#1A1D1F] rounded-2xl p-10 flex flex-col justify-between text-white relative overflow-hidden shadow-sm">
           <div className="absolute top-0 right-0 p-8 opacity-10"><LogoIcon className="w-32 h-32 text-primary" /></div>
           <div className="relative z-10">
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 mb-2">Pasokan Internal</p>
-            <h3 className="text-3xl font-black italic uppercase tracking-tighter">ALIX TOKEN (ALX)</h3>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/40 mb-2">Pasokan Internal</p>
+            <h3 className="text-3xl font-semibold uppercase tracking-tight">ALIX TOKEN (ALX)</h3>
             <p className="text-[9px] font-bold text-white/30 uppercase mt-2">AME NODE V3.5</p>
           </div>
           <div className="relative z-10 flex justify-between items-end">
             <div>
-              <p className="text-[8px] font-black uppercase tracking-widest text-white/40 mb-1">Beredar di User</p>
-              <p className="text-xl font-black italic">
+              <p className="text-[8px] font-semibold uppercase tracking-widest text-white/40 mb-1">Beredar di User</p>
+              <p className="text-xl font-semibold">
                 {userLedgerStats.totalUserAlx.toLocaleString()} ALX
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[8px] font-black uppercase tracking-widest text-white/40 mb-1">Maks. Suplai</p>
-              <p className="text-xl font-black italic text-primary">1B</p>
+              <p className="text-[8px] font-semibold uppercase tracking-widest text-white/40 mb-1">Maks. Suplai</p>
+              <p className="text-xl font-semibold text-primary">1B</p>
             </div>
           </div>
         </Card>
@@ -251,10 +251,10 @@ function NodeStatusCard({ label, status, icon: Icon, color }: any) {
           <Icon className="w-4 h-4" />
         </div>
         <div>
-          <p className="text-[8px] font-black uppercase text-muted-foreground tracking-widest">{label}</p>
+          <p className="text-[8px] font-semibold uppercase text-muted-foreground tracking-widest">{label}</p>
           <div className="flex items-center gap-1.5 mt-0.5">
             {isOnline ? <Wifi className="w-3 h-3 text-green-500" /> : <WifiOff className="w-3 h-3 text-rose-500" />}
-            <span className={cn("text-[9px] font-black uppercase italic", isOnline ? "text-green-600" : "text-rose-600")}>{status}</span>
+            <span className={cn("text-[9px] font-semibold uppercase", isOnline ? "text-green-600" : "text-rose-600")}>{status}</span>
           </div>
         </div>
       </div>
@@ -267,9 +267,9 @@ function RevenueCard({ icon: Icon, label, value, sub, color }: any) {
     <Card className="border-none bg-card rounded-3xl p-6 shadow-sm flex items-center gap-5">
       <div className={cn("w-12 h-12 rounded-2xl bg-muted flex items-center justify-center", color)}><Icon className="w-6 h-6" /></div>
       <div>
-        <p className="text-[9px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1">{label}</p>
-        <p className="text-xl font-black italic text-foreground tracking-tighter">{value}</p>
-        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-0.5 italic">{sub}</p>
+        <p className="text-[9px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1">{label}</p>
+        <p className="text-xl font-semibold text-foreground tracking-tight">{value}</p>
+        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-0.5">{sub}</p>
       </div>
     </Card>
   );
@@ -277,12 +277,12 @@ function RevenueCard({ icon: Icon, label, value, sub, color }: any) {
 
 function QuickOpButton({ icon: Icon, label, sub, color, onClick, syncing }: any) {
   return (
-    <button onClick={onClick} className="flex flex-col items-center gap-3 p-6 rounded-[2.5rem] bg-card border border-border/50 hover:bg-muted/50 transition-all group shadow-sm active:scale-95 text-center w-full">
+    <button onClick={onClick} className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white border border-[#DFDAD0]/50 hover:bg-[#FAF9F6] transition-all group shadow-sm active:scale-95 text-center w-full">
       <div className={cn("w-12 h-12 rounded-full bg-muted flex items-center justify-center border border-border group-hover:scale-110 transition-transform shadow-inner", color, syncing && "animate-spin")}>
         <Icon className="w-5 h-5" />
       </div>
       <div>
-        <p className="text-[10px] font-black uppercase italic">{label}</p>
+        <p className="text-[10px] font-semibold uppercase">{label}</p>
         <p className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">{sub}</p>
       </div>
     </button>

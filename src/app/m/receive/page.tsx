@@ -246,16 +246,16 @@ export default function MobileReceivePage() {
     !displayAddress.includes("belum");
 
   return (
-    <div className="min-h-screen bg-background flex flex-col font-body pb-8">
+    <div className="min-h-screen bg-[#FAF9F6] flex flex-col font-body pb-8">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 pt-safe border-b border-border/10 sticky top-0 bg-background z-40">
+      <div className="flex items-center justify-between p-4 pt-safe border-b border-[#DFDAD0] sticky top-0 bg-[#FAF9F6] z-40">
         <button
           onClick={() => router.back()}
           className="w-10 h-10 rounded-2xl bg-muted flex items-center justify-center"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-base font-black italic uppercase tracking-tight">
+        <h1 className="text-base font-serif font-bold tracking-tight">
           Terima Aset
         </h1>
         <button
@@ -271,7 +271,7 @@ export default function MobileReceivePage() {
         {/* Network Selector */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="w-full h-14 rounded-2xl bg-muted/50 border border-border flex items-center justify-between px-5 hover:bg-muted/80 transition-all">
+            <button className="w-full h-14 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between px-5 hover:bg-muted/80 transition-all">
               <div className="flex items-center gap-3">
                 <div
                   className={cn(
@@ -282,7 +282,7 @@ export default function MobileReceivePage() {
                   <selectedNetwork.icon className="w-5 h-5" />
                 </div>
                 <div className="text-left">
-                  <p className="text-sm font-black italic uppercase leading-none">
+                  <p className="text-sm font-semibold uppercase leading-none">
                     {selectedNetwork.name}
                   </p>
                   <p className="text-[9px] font-bold text-muted-foreground uppercase mt-0.5">
@@ -293,7 +293,7 @@ export default function MobileReceivePage() {
               <ChevronDown className="w-4 h-4 text-muted-foreground/60" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-[calc(100vw-2.5rem)] bg-background border-border rounded-2xl p-2 shadow-2xl">
+          <DropdownMenuContent className="w-[calc(100vw-2.5rem)] bg-[#FAF9F6] border-[#DFDAD0] rounded-2xl p-2 shadow-2xl">
             {NETWORKS.map((net) => (
               <DropdownMenuItem
                 key={net.id}
@@ -310,7 +310,7 @@ export default function MobileReceivePage() {
                     <net.icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-black uppercase italic">
+                    <p className="text-sm font-semibold uppercase">
                       {net.name}
                     </p>
                     <p className="text-[9px] font-bold text-muted-foreground uppercase">
@@ -327,15 +327,15 @@ export default function MobileReceivePage() {
         </DropdownMenu>
 
         {/* QR Card */}
-        <div className="w-full bg-muted/30 rounded-[2rem] border border-border/40 flex flex-col items-center p-7 shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 gold-gradient" />
+        <div className="w-full bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] flex flex-col items-center p-7 shadow-xl relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1 bg-[#111111] hover:bg-[#222222] text-white" />
 
           {/* User Info */}
           <div className="text-center mb-5">
-            <div className="w-12 h-12 rounded-full bg-primary/10 text-primary font-black text-lg flex items-center justify-center mx-auto mb-2 border border-primary/20">
+            <div className="w-12 h-12 rounded-full bg-primary/10 text-primary font-semibold text-lg flex items-center justify-center mx-auto mb-2 border border-primary/20">
               {(userData?.name || user?.email || "U")[0].toUpperCase()}
             </div>
-            <h2 className="text-sm font-black tracking-tight">
+            <h2 className="text-sm font-serif font-bold tracking-tight">
               {userData?.name || "Pengguna AliBank"}
             </h2>
             <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-wider">
@@ -345,7 +345,7 @@ export default function MobileReceivePage() {
 
           {/* QR Code */}
           <div className="relative mb-5">
-            <div className="w-56 h-56 bg-white rounded-3xl p-4 shadow-lg border border-border flex items-center justify-center overflow-hidden">
+            <div className="w-56 h-56 bg-white rounded-3xl p-4 shadow-lg border border-[#DFDAD0] flex items-center justify-center overflow-hidden">
               {qrImageUrl ? (
                 <img
                   key={displayAddress}
@@ -367,7 +367,7 @@ export default function MobileReceivePage() {
                 </div>
               )}
             </div>
-            <div className="absolute -bottom-3 -right-3 w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shadow-md border-2 border-white">
+            <div className="absolute -bottom-3 -right-3 w-10 h-10 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-md border-2 border-white">
               {selectedNetwork.id === "ALX" ? (
                 <LogoIcon className="text-white w-4 h-4" />
               ) : (
@@ -387,12 +387,12 @@ export default function MobileReceivePage() {
 
         {/* Alamat Wallet */}
         <div className="space-y-3">
-          <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground px-1">
+          <p className="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground px-1">
             Alamat Dompet ({selectedNetwork.id})
           </p>
 
           {/* Wallet Address Row */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-muted/40 border border-border/40">
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0]">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                 <Wallet className="w-4 h-4" />
@@ -401,7 +401,7 @@ export default function MobileReceivePage() {
                 <p className="text-[8px] font-bold uppercase text-muted-foreground">
                   {selectedNetwork.id === "BTC" ? "Bitcoin Address" : "EVM / Ali-Chain"}
                 </p>
-                <p className="text-[11px] font-black tracking-wider truncate font-mono">
+                <p className="text-[11px] font-semibold tracking-wider truncate font-mono">
                   {isAddressReady
                     ? `${displayAddress.slice(0, 10)}...${displayAddress.slice(-8)}`
                     : displayAddress}
@@ -426,7 +426,7 @@ export default function MobileReceivePage() {
               className="px-4 py-3 rounded-2xl bg-accent/5 border border-primary/10 cursor-pointer"
               onClick={() => handleCopy(displayAddress, "Alamat lengkap")}
             >
-              <p className="text-[10px] font-black text-accent break-all text-center leading-relaxed font-mono">
+              <p className="text-[10px] font-semibold text-accent break-all text-center leading-relaxed font-mono">
                 {displayAddress}
               </p>
               <p className="text-[8px] font-bold text-muted-foreground uppercase text-center mt-2">
@@ -442,15 +442,15 @@ export default function MobileReceivePage() {
             <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4" />
             <div className="relative z-10 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shadow-lg">
+                <div className="w-10 h-10 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-lg">
                   <ArrowDownToLine className="w-5 h-5 text-white" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-black italic uppercase text-white">
+                    <p className="text-sm font-semibold uppercase text-white">
                       Deposit ke Vault
                     </p>
-                    <span className="text-[7px] font-black bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full uppercase">
+                    <span className="text-[7px] font-semibold bg-primary/20 text-primary border border-primary/30 px-2 py-0.5 rounded-full uppercase">
                       On-Chain
                     </span>
                   </div>
@@ -469,7 +469,7 @@ export default function MobileReceivePage() {
                     className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5"
                   >
                     <Icon className="w-3 h-3 text-blue-400" />
-                    <span className="text-[9px] font-black text-white/50 uppercase">
+                    <span className="text-[9px] font-semibold text-white/50 uppercase">
                       {text}
                     </span>
                   </div>
@@ -477,7 +477,7 @@ export default function MobileReceivePage() {
               </div>
               <button
                 onClick={() => setShowDepositModal(true)}
-                className="w-full h-12 rounded-xl gold-gradient text-white font-black uppercase italic text-[10px] tracking-widest shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-xl bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase text-[10px] tracking-widest shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
               >
                 <Cpu className="w-4 h-4" />
                 DEPOSIT ETH KE VAULT ON-CHAIN
@@ -497,7 +497,7 @@ export default function MobileReceivePage() {
               {isSyncing ? <Loader2 className="w-5 h-5 animate-spin" /> : <RefreshCw className="w-5 h-5" />}
             </div>
             <div className="text-left">
-              <p className="text-xs font-black italic uppercase text-foreground">
+              <p className="text-xs font-semibold uppercase text-foreground">
                 {isSyncing ? "Memeriksa Blockchain Polygon..." : "Cek & Sinkronkan Deposit On-Chain"}
               </p>
               <p className="text-[9px] font-bold text-muted-foreground uppercase">
@@ -512,13 +512,13 @@ export default function MobileReceivePage() {
           onClick={() =>
             router.push(`/crypto/confirm-deposit?asset=${selectedNetwork.id}`)
           }
-          className="w-full flex items-center gap-4 p-4 rounded-2xl bg-muted/40 border border-border hover:bg-muted/70 transition-all group"
+          className="w-full flex items-center gap-4 p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] hover:bg-muted/70 transition-all group"
         >
           <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
             <FileSearch className="w-5 h-5" />
           </div>
           <div className="text-left">
-            <p className="text-sm font-black italic uppercase text-foreground">
+            <p className="text-sm font-semibold uppercase text-foreground">
               Input TXID / Lapor Manual
             </p>
             <p className="text-[9px] font-bold text-muted-foreground uppercase">
@@ -530,7 +530,7 @@ export default function MobileReceivePage() {
         {/* Share Button */}
         <button
           onClick={handleShare}
-          className="w-full h-14 rounded-2xl gold-gradient text-white font-black italic uppercase text-sm shadow-xl flex items-center justify-center gap-2 hover:scale-[1.01] transition-all"
+          className="w-full h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase text-sm shadow-xl flex items-center justify-center gap-2 hover:scale-[1.01] transition-all"
         >
           <Share2 className="w-4 h-4" /> Bagikan Info Rekening
         </button>

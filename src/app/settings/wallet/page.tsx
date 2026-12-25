@@ -47,22 +47,22 @@ export default function WalletSettingsPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-body selection:bg-primary/30">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground flex flex-col font-body selection:bg-primary/30">
       {/* Header */}
-      <header className="px-4 h-14 flex items-center sticky top-0 bg-background z-50 border-b border-border/50">
+      <header className="px-4 h-14 flex items-center sticky top-0 bg-[#FAF9F6] z-50 border-b border-[#DFDAD0]">
         <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors">
           <ArrowLeft className="w-6 h-6" />
         </button>
-        <h1 className="flex-1 text-center text-lg font-black tracking-tight mr-10">Pengaturan</h1>
+        <h1 className="flex-1 text-center text-lg font-serif font-bold tracking-tight mr-10">Pengaturan</h1>
       </header>
 
       <main className="flex-1 px-4 pt-2 pb-20 space-y-8 overflow-y-auto no-scrollbar">
         {/* UMUM SECTION */}
         <section className="space-y-4">
-          <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Umum</h2>
+          <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Umum</h2>
           <div className="space-y-1">
             <div className="flex items-center justify-between py-4 px-1 group cursor-default">
-              <span className="text-base font-black italic">UID</span>
+              <span className="text-base font-semibold">UID</span>
               <div className="flex items-center gap-3" onClick={copyUid}>
                 <span className="text-base font-bold text-muted-foreground">{userData?.accountNumber || "--- --- ---"}</span>
                 <Copy className="w-4 h-4 text-muted-foreground/50 cursor-pointer active:scale-90 transition-transform" />
@@ -80,7 +80,7 @@ export default function WalletSettingsPage() {
 
         {/* PREFERENSI SECTION */}
         <section className="space-y-4">
-          <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Preferensi</h2>
+          <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Preferensi</h2>
           <div className="space-y-1">
             <MenuItem label="Bahasa" value="Bahasa Indonesia" />
             <MenuItem label="Mata Uang" value="IDR" />
@@ -91,7 +91,7 @@ export default function WalletSettingsPage() {
 
         {/* KEAMANAN SECTION */}
         <section className="space-y-4 relative">
-          <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest px-1">Keamanan</h2>
+          <h2 className="text-xs font-serif font-bold text-muted-foreground tracking-widest px-1">Keamanan</h2>
           <div className="space-y-1">
             <MenuItem label="Cadangan Dompet Tanpa Kunci" />
             <MenuItem label="Metode Verifikasi" />
@@ -107,7 +107,7 @@ export default function WalletSettingsPage() {
 function MenuItem({ label, value }: { label: string; value?: string }) {
   return (
     <div className="flex items-center justify-between py-4 px-1 group cursor-pointer hover:bg-muted transition-colors rounded-xl">
-      <span className="text-base font-black italic">{label}</span>
+      <span className="text-base font-semibold">{label}</span>
       <div className="flex items-center gap-2">
         {value && <span className="text-sm font-bold text-muted-foreground">{value}</span>}
         <ChevronRight className="w-5 h-5 text-muted-foreground/30 group-hover:translate-x-1 transition-transform" />

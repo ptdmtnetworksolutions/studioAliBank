@@ -53,14 +53,14 @@ export default function OrderHistoryPage() {
   }) || [];
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20 relative font-body transition-colors duration-300">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground pb-20 relative font-body transition-colors duration-300">
       {/* Header */}
-      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-md z-50 border-b border-border/50">
+      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-md z-50 border-b border-[#DFDAD0]">
         <div className="flex items-center gap-4">
           <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors">
             <ArrowLeft className="w-6 h-6" />
           </button>
-          <h1 className="text-lg font-black italic uppercase tracking-tight">Riwayat Order P2P</h1>
+          <h1 className="text-lg font-serif font-bold tracking-tight">Riwayat Order P2P</h1>
         </div>
         <button className="p-2 hover:bg-muted rounded-lg">
           <Download className="w-5 h-5 text-muted-foreground" />
@@ -69,17 +69,17 @@ export default function OrderHistoryPage() {
 
       {/* Main Tabs */}
       <Tabs defaultValue="berlangsung" className="w-full">
-        <div className="px-4 border-b border-border/50 flex items-center justify-between bg-background">
+        <div className="px-4 border-b border-[#DFDAD0] flex items-center justify-between bg-[#FAF9F6]">
           <TabsList className="bg-transparent h-12 p-0 gap-6">
             <TabsTrigger 
               value="berlangsung" 
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-0 h-full text-sm font-black uppercase italic text-muted-foreground data-[state=active]:text-foreground"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-0 h-full text-sm font-semibold uppercase text-muted-foreground data-[state=active]:text-foreground"
             >
               Berlangsung
             </TabsTrigger>
             <TabsTrigger 
               value="terisi" 
-              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-0 h-full text-sm font-black uppercase italic text-muted-foreground data-[state=active]:text-foreground"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-0 h-full text-sm font-semibold uppercase text-muted-foreground data-[state=active]:text-foreground"
             >
               Terisi
             </TabsTrigger>
@@ -99,7 +99,7 @@ export default function OrderHistoryPage() {
                 key={f}
                 onClick={() => setActiveFilter(f)}
                 className={cn(
-                  "px-5 py-1.5 rounded-full text-[10px] font-black uppercase italic transition-all shrink-0 border",
+                  "px-5 py-1.5 rounded-full text-[10px] font-semibold uppercase transition-all shrink-0 border",
                   activeFilter === f 
                     ? "bg-primary border-primary text-primary-foreground shadow-lg" 
                     : "bg-muted border-border text-muted-foreground"
@@ -113,14 +113,14 @@ export default function OrderHistoryPage() {
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center gap-4 opacity-30">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
-              <p className="text-[10px] font-black uppercase tracking-widest italic">Sinkronisasi Node P2P...</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest">Sinkronisasi Node P2P...</p>
             </div>
           ) : filteredOrders.length > 0 ? (
             <div className="px-4 space-y-4">
               {filteredOrders.map((order) => (
                 <div 
                   key={order.id} 
-                  className="bg-card p-5 rounded-[1.5rem] border border-border shadow-sm group active:scale-[0.98] transition-all"
+                  className="bg-card p-5 rounded-[1.5rem] border border-[#DFDAD0] shadow-sm group active:scale-[0.98] transition-all"
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center gap-3">
@@ -131,7 +131,7 @@ export default function OrderHistoryPage() {
                         {order.type === 'buy' ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
                       </div>
                       <div>
-                        <h4 className="text-sm font-black italic uppercase leading-none">
+                        <h4 className="text-sm font-semibold uppercase leading-none">
                           {order.type === 'buy' ? 'Beli' : 'Jual'} {order.asset}
                         </h4>
                         <span className="text-[8px] font-bold text-muted-foreground uppercase">{new Date(order.createdAt).toLocaleString()}</span>
@@ -145,18 +145,18 @@ export default function OrderHistoryPage() {
                     </Badge>
                   </div>
                   
-                  <div className="grid grid-cols-2 gap-4 py-3 border-y border-border/50">
+                  <div className="grid grid-cols-2 gap-4 py-3 border-y border-[#DFDAD0]">
                     <div>
-                      <p className="text-[8px] font-black text-muted-foreground uppercase mb-1">Jumlah Fiat</p>
-                      <p className="text-sm font-black italic text-foreground">Rp {order.amountFiat?.toLocaleString()}</p>
+                      <p className="text-[8px] font-semibold text-muted-foreground uppercase mb-1">Jumlah Fiat</p>
+                      <p className="text-sm font-semibold text-foreground">Rp {order.amountFiat?.toLocaleString()}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[8px] font-black text-muted-foreground uppercase mb-1">Jumlah Aset</p>
-                      <p className="text-sm font-black text-primary italic">{order.amountCrypto} {order.asset}</p>
+                      <p className="text-[8px] font-semibold text-muted-foreground uppercase mb-1">Jumlah Aset</p>
+                      <p className="text-sm font-semibold text-primary">{order.amountCrypto} {order.asset}</p>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between text-[9px] font-black italic text-muted-foreground uppercase">
+                  <div className="mt-4 flex items-center justify-between text-[9px] font-semibold text-muted-foreground uppercase">
                     <span>Lawan: {order.counterpartyName}</span>
                     <ChevronRight className="w-4 h-4 text-primary group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -176,7 +176,7 @@ export default function OrderHistoryPage() {
                   </svg>
                 </div>
               </div>
-              <p className="text-muted-foreground text-xs font-black uppercase tracking-widest italic opacity-60">
+              <p className="text-muted-foreground text-xs font-semibold uppercase tracking-widest opacity-60">
                 Node P2P AliBank Bersih.<br/>Belum ada riwayat order riil.
               </p>
             </div>
@@ -184,9 +184,9 @@ export default function OrderHistoryPage() {
         </TabsContent>
 
         <TabsContent value="terisi" className="mt-0">
-          <div className="flex flex-col items-center justify-center pt-32 px-8 text-center opacity-20 italic">
+          <div className="flex flex-col items-center justify-center pt-32 px-8 text-center opacity-20">
             <CheckCircle2 className="w-16 h-16 mx-auto mb-4" />
-            <p className="text-sm font-black uppercase tracking-widest italic">
+            <p className="text-sm font-semibold uppercase tracking-widest">
               Seluruh order P2P telah terisi atau diselesaikan.
             </p>
           </div>
@@ -195,7 +195,7 @@ export default function OrderHistoryPage() {
 
       {/* Floating Support Button */}
       <button 
-        className="fixed bottom-24 right-6 w-14 h-14 gold-gradient rounded-2xl shadow-2xl flex items-center justify-center text-white hover:scale-110 transition-all active:scale-95 z-40 border border-white/20"
+        className="fixed bottom-24 right-6 w-14 h-14 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl shadow-2xl flex items-center justify-center text-white hover:scale-110 transition-all active:scale-95 z-40 border border-white/20"
         onClick={() => toast({ title: "Bantuan P2P", description: "Menghubungkan ke asisten intelijen AliBank..." })}
       >
         <div className="relative">

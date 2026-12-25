@@ -66,7 +66,7 @@ const ASSETS: AssetConfig[] = [
   { symbol: 'BTC', name: 'Bitcoin', icon: Bitcoin, color: 'bg-orange-500' },
   { symbol: 'ETH', name: 'Ethereum', icon: Cpu, color: 'bg-blue-500' },
   { symbol: 'USDT', name: 'TetherUS', icon: Zap, color: 'bg-[#0D9488]' },
-  { symbol: 'IDR', name: 'Rupiah', icon: () => <span className="text-white font-black text-[10px]">Rp</span>, color: 'bg-rose-600' },
+  { symbol: 'IDR', name: 'Rupiah', icon: () => <span className="text-white font-semibold text-[10px]">Rp</span>, color: 'bg-rose-600' },
 ];
 
 export default function ConvertPage() {
@@ -294,12 +294,12 @@ export default function ConvertPage() {
         <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mb-6">
           <CheckCircle2 className="w-12 h-12 text-green-600" />
         </div>
-        <h2 className="text-2xl font-black italic uppercase mb-2">Swap Berhasil</h2>
-        <Card className="w-full max-w-sm bg-card border border-border/50 rounded-[2rem] p-8 mb-8 text-center shadow-lg">
-          <p className="text-[10px] font-black text-muted-foreground uppercase">Total Diterima</p>
-          <p className="text-3xl font-black text-primary italic">{convertedDisplay} {toAsset}</p>
+        <h2 className="text-2xl font-serif font-bold mb-2">Swap Berhasil</h2>
+        <Card className="w-full max-w-sm bg-white border border-[#DFDAD0]/50 rounded-2xl p-8 mb-8 text-center shadow-lg">
+          <p className="text-[10px] font-semibold text-muted-foreground uppercase">Total Diterima</p>
+          <p className="text-3xl font-semibold text-primary">{convertedDisplay} {toAsset}</p>
         </Card>
-        <Button className="w-full max-w-sm h-14 gold-gradient text-white font-black italic uppercase rounded-2xl" onClick={() => router.push('/')}>Selesai</Button>
+        <Button className="w-full max-w-sm h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-2xl" onClick={() => router.push('/')}>Selesai</Button>
       </div>
     );
   }
@@ -309,11 +309,11 @@ export default function ConvertPage() {
       {isMobile ? (
         <div className="flex flex-col flex-1 overflow-hidden">
           {/* HEADER */}
-          <header className="px-6 h-16 flex items-center justify-between sticky top-0 bg-background border-b border-border/50 z-50">
+          <header className="px-6 h-16 flex items-center justify-between sticky top-0 bg-[#FAF9F6] border-b border-[#DFDAD0] z-50">
             <button onClick={() => router.back()} className="p-1 hover:bg-muted rounded-full transition-colors text-foreground">
               <ArrowLeft className="w-6 h-6" />
             </button>
-            <h1 className="text-base font-black uppercase italic tracking-widest text-foreground">Swap</h1>
+            <h1 className="text-base font-serif font-bold tracking-widest text-foreground">Swap</h1>
             <button className="p-1 hover:bg-muted rounded-full transition-colors text-foreground/60">
               <Settings2 className="w-5 h-5" />
             </button>
@@ -329,37 +329,37 @@ export default function ConvertPage() {
                     placeholder="0" 
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full bg-transparent text-6xl font-black italic outline-none tracking-tighter text-foreground placeholder:text-foreground/10" 
+                    className="w-full bg-transparent text-6xl font-semibold outline-none tracking-tight text-foreground placeholder:text-foreground/10" 
                   />
-                  <p className="text-sm font-medium text-muted-foreground italic mt-1">${fromUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                  <p className="text-sm font-medium text-muted-foreground mt-1">${fromUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-border shadow-xl transition-all active:scale-95 text-foreground">
+                      <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-[#DFDAD0] shadow-xl transition-all active:scale-95 text-foreground">
                         <div className={cn("w-8 h-8 rounded-full flex items-center justify-center p-1.5 shadow-inner", currentFromAsset.color)}>
                           <currentFromAsset.icon className="text-white w-full h-full" />
                         </div>
-                        <span className="text-sm font-black italic uppercase tracking-tighter">{fromAsset}</span>
+                        <span className="text-sm font-semibold uppercase tracking-tight">{fromAsset}</span>
                         <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                       </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-card border-border text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
+                    <DropdownMenuContent className="bg-white border-[#DFDAD0] text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
                       {ASSETS.filter(a => a.symbol !== toAsset).map((a) => (
                         <DropdownMenuItem key={a.symbol} onClick={() => setFromAsset(a.symbol)} className="rounded-xl p-3 flex items-center gap-3 cursor-pointer focus:bg-muted">
                           <div className={cn("w-6 h-6 rounded-full flex items-center justify-center p-1", a.color)}><a.icon className="text-white w-full h-full" /></div>
-                          <span className="font-black italic uppercase text-xs text-foreground">{a.symbol}</span>
+                          <span className="font-semibold uppercase text-xs text-foreground">{a.symbol}</span>
                         </DropdownMenuItem>
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <div className="flex items-center gap-1.5 mr-1">
-                     <span className={cn("text-[10px] font-black uppercase italic", isInsufficient ? "text-rose-500" : "text-muted-foreground")}>
+                     <span className={cn("text-[10px] font-semibold uppercase", isInsufficient ? "text-rose-500" : "text-muted-foreground")}>
                         {userBalance.toFixed(fromAsset === 'IDR' ? 0 : 4)} {fromAsset}
                      </span>
                      <button 
                       onClick={() => setAmount(userBalance.toString())}
-                      className="text-blue-500 font-black text-[9px] uppercase hover:underline"
+                      className="text-blue-500 font-semibold text-[9px] uppercase hover:underline"
                     >
                       Maks
                     </button>
@@ -382,32 +382,32 @@ export default function ConvertPage() {
             <div className="px-6 py-4 space-y-2">
               <div className="flex justify-between items-center h-20">
                 <div className="flex-1 flex flex-col">
-                  <div className="text-6xl font-black italic tracking-tighter text-foreground">
+                  <div className="text-6xl font-semibold tracking-tight text-foreground">
                     {convertedDisplay}
                   </div>
-                  <p className="text-sm font-medium text-muted-foreground italic mt-1">${toUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                  <p className="text-sm font-medium text-muted-foreground mt-1">${toUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-border shadow-xl transition-all active:scale-95 text-foreground">
+                      <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-[#DFDAD0] shadow-xl transition-all active:scale-95 text-foreground">
                         <div className={cn("w-8 h-8 rounded-full flex items-center justify-center p-1.5 shadow-inner", currentToAsset.color)}>
                           <currentToAsset.icon className="text-white w-full h-full" />
                         </div>
-                        <span className="text-sm font-black italic uppercase tracking-tighter">{toAsset}</span>
+                        <span className="text-sm font-semibold uppercase tracking-tight">{toAsset}</span>
                         <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                       </button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-card border-border text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
+                    <DropdownMenuContent className="bg-white border-[#DFDAD0] text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
                       {ASSETS.filter(a => a.symbol !== fromAsset).map((a) => (
                         <DropdownMenuItem key={a.symbol} onClick={() => setToAsset(a.symbol)} className="rounded-xl p-3 flex items-center gap-3 cursor-pointer focus:bg-muted">
                           <div className={cn("w-6 h-6 rounded-full flex items-center justify-center p-1", a.color)}><a.icon className="text-white w-full h-full" /></div>
-                          <span className="font-black italic uppercase text-xs text-foreground">{a.symbol}</span>
+                          <span className="font-semibold uppercase text-xs text-foreground">{a.symbol}</span>
                         </DropdownMenuItem>
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  <div className="flex items-center gap-1.5 text-[9px] font-mono font-bold text-muted-foreground/40 italic mr-1">
+                  <div className="flex items-center gap-1.5 text-[9px] font-mono font-bold text-muted-foreground/40 mr-1">
                     <span>Wallet 1 / AliBank</span>
                     <Pencil className="w-2.5 h-2.5" />
                   </div>
@@ -427,22 +427,22 @@ export default function ConvertPage() {
           </main>
 
           {/* FOOTER CTA */}
-          <footer className="p-6 bg-background pb-12 space-y-4">
+          <footer className="p-6 bg-[#FAF9F6] pb-12 space-y-4">
             <Button 
               disabled={!amount || parseFloat(amount) <= 0 || isProcessing}
               onClick={handleConvert}
               className={cn(
-                "w-full h-16 rounded-3xl font-black italic uppercase transition-all duration-300 border-none shadow-none text-base",
+                "w-full h-16 rounded-3xl font-semibold uppercase transition-all duration-300 border-none shadow-none text-base",
                 isInsufficient 
                   ? "bg-muted text-muted-foreground/40" 
                   : (!amount || parseFloat(amount) <= 0)
                     ? "bg-muted text-muted-foreground/40"
-                    : "gold-gradient text-white shadow-2xl shadow-primary/20 hover:scale-[1.02] active:scale-95"
+                    : "bg-[#111111] hover:bg-[#222222] text-white shadow-2xl shadow-primary/20 hover:scale-[1.02] active:scale-95"
               )}
             >
               {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : (isInsufficient ? "Dana tidak cukup" : !amount ? "Pilih jumlah" : "Konfirmasi Swap")}
             </Button>
-            <p className="text-center text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tighter">
+            <p className="text-center text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tight">
               Termasuk biaya MM sebesar 0.875%.
             </p>
           </footer>
@@ -455,16 +455,16 @@ export default function ConvertPage() {
           {/* MAIN CONTAINER */}
           <main className="lg:ml-64 flex-1 flex flex-col min-w-0 bg-[#FAF9F6] text-[#111111]">
             {/* HEADER */}
-            <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0]/50 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
-              <h2 className="text-xl font-black uppercase italic tracking-tight flex items-center gap-3">
+            <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0]/50 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+              <h2 className="text-xl font-serif font-bold tracking-tight flex items-center gap-3">
                 <span>Convert & Swap Assets</span>
               </h2>
               <div className="flex items-center gap-6">
                 <button className="p-2 hover:bg-muted rounded-full relative" onClick={() => router.back()}>
                   <ArrowLeft className="w-5 h-5 text-muted-foreground" />
                 </button>
-                <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-border">
-                  <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-black italic text-[10px] uppercase">
+                <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-[#DFDAD0]">
+                  <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-semibold text-[10px] uppercase">
                     {userData?.name?.[0] || user?.email?.[0] || "U"}
                   </div>
                 </div>
@@ -477,49 +477,49 @@ export default function ConvertPage() {
                 {/* LEFT / CENTER COLUMN (FORM) */}
                 <div className="lg:col-span-2 space-y-8 animate-in fade-in slide-in-from-bottom duration-500">
                   {/* TRANSACTION FORM PANEL */}
-                  <Card className="rounded-[2.5rem] bg-card border border-border p-8 shadow-sm space-y-8">
+                  <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-8 shadow-sm space-y-8">
                     <div className="space-y-6">
                       
                       {/* FROM ASSET CONTAINER */}
-                      <div className="p-6 bg-muted/40 rounded-2xl border border-border/50 flex items-center justify-between">
+                      <div className="p-6 bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] flex items-center justify-between">
                         <div className="flex-1 flex flex-col mr-4">
-                          <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-1.5 pl-0.5">Dari</label>
+                          <label className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest mb-1.5 pl-0.5">Dari</label>
                           <input 
                             type="number" 
                             placeholder="0" 
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
-                            className="bg-transparent border-none text-5xl font-black tracking-tighter italic text-foreground focus:outline-none focus:ring-0 w-full placeholder:text-muted-foreground/20"
+                            className="bg-transparent border-none text-5xl font-semibold tracking-tight text-foreground focus:outline-none focus:ring-0 w-full placeholder:text-muted-foreground/20"
                           />
-                          <span className="text-[10px] font-bold text-muted-foreground italic mt-1">${fromUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                          <span className="text-[10px] font-bold text-muted-foreground mt-1">${fromUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex flex-col items-end gap-2 shrink-0">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-border shadow-xl transition-all active:scale-95 text-foreground">
+                              <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-[#DFDAD0] shadow-xl transition-all active:scale-95 text-foreground">
                                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center p-1.5 shadow-inner", currentFromAsset.color)}>
                                   <currentFromAsset.icon className="text-white w-full h-full" />
                                 </div>
-                                <span className="text-sm font-black italic uppercase tracking-tighter">{fromAsset}</span>
+                                <span className="text-sm font-semibold uppercase tracking-tight">{fromAsset}</span>
                                 <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                               </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent className="bg-card border-border text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
+                            <DropdownMenuContent className="bg-white border-[#DFDAD0] text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
                               {ASSETS.filter(a => a.symbol !== toAsset).map((a) => (
                                 <DropdownMenuItem key={a.symbol} onClick={() => setFromAsset(a.symbol)} className="rounded-xl p-3 flex items-center gap-3 cursor-pointer focus:bg-muted">
                                   <div className={cn("w-6 h-6 rounded-full flex items-center justify-center p-1", a.color)}><a.icon className="text-white w-full h-full" /></div>
-                                  <span className="font-black italic uppercase text-xs text-foreground">{a.symbol}</span>
+                                  <span className="font-semibold uppercase text-xs text-foreground">{a.symbol}</span>
                                 </DropdownMenuItem>
                               ))}
                             </DropdownMenuContent>
                           </DropdownMenu>
                           <div className="flex items-center gap-2 mr-1">
-                            <span className={cn("text-[10px] font-black uppercase italic", isInsufficient ? "text-rose-500" : "text-muted-foreground")}>
+                            <span className={cn("text-[10px] font-semibold uppercase", isInsufficient ? "text-rose-500" : "text-muted-foreground")}>
                               Saldo: {userBalance.toFixed(fromAsset === 'IDR' ? 0 : 4)} {fromAsset}
                             </span>
                             <button 
                               onClick={() => setAmount(userBalance.toString())}
-                              className="text-blue-500 font-black text-[9px] uppercase hover:underline"
+                              className="text-blue-500 font-semibold text-[9px] uppercase hover:underline"
                             >
                               Maks
                             </button>
@@ -538,35 +538,35 @@ export default function ConvertPage() {
                       </div>
 
                       {/* TO ASSET CONTAINER */}
-                      <div className="p-6 bg-muted/40 rounded-2xl border border-border/50 flex items-center justify-between">
+                      <div className="p-6 bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] flex items-center justify-between">
                         <div className="flex-1 flex flex-col mr-4">
-                          <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-1.5 pl-0.5">Ke</label>
-                          <div className="text-5xl font-black tracking-tighter italic text-foreground h-[60px] flex items-center leading-none">
+                          <label className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest mb-1.5 pl-0.5">Ke</label>
+                          <div className="text-5xl font-semibold tracking-tight text-foreground h-[60px] flex items-center leading-none">
                             {convertedDisplay}
                           </div>
-                          <span className="text-[10px] font-bold text-muted-foreground italic mt-1">${toUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                          <span className="text-[10px] font-bold text-muted-foreground mt-1">${toUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex flex-col items-end gap-2 shrink-0">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-border shadow-xl transition-all active:scale-95 text-foreground">
+                              <button className="flex items-center gap-2 bg-muted hover:bg-muted/80 pl-2 pr-4 py-2 rounded-full border border-[#DFDAD0] shadow-xl transition-all active:scale-95 text-foreground">
                                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center p-1.5 shadow-inner", currentToAsset.color)}>
                                   <currentToAsset.icon className="text-white w-full h-full" />
                                 </div>
-                                <span className="text-sm font-black italic uppercase tracking-tighter">{toAsset}</span>
+                                <span className="text-sm font-semibold uppercase tracking-tight">{toAsset}</span>
                                 <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                               </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent className="bg-card border-border text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
+                            <DropdownMenuContent className="bg-white border-[#DFDAD0] text-foreground rounded-2xl p-2 min-w-[140px] shadow-2xl">
                               {ASSETS.filter(a => a.symbol !== fromAsset).map((a) => (
                                 <DropdownMenuItem key={a.symbol} onClick={() => setToAsset(a.symbol)} className="rounded-xl p-3 flex items-center gap-3 cursor-pointer focus:bg-muted">
                                   <div className={cn("w-6 h-6 rounded-full flex items-center justify-center p-1", a.color)}><a.icon className="text-white w-full h-full" /></div>
-                                  <span className="font-black italic uppercase text-xs text-foreground">{a.symbol}</span>
+                                  <span className="font-semibold uppercase text-xs text-foreground">{a.symbol}</span>
                                 </DropdownMenuItem>
                               ))}
                             </DropdownMenuContent>
                           </DropdownMenu>
-                          <div className="flex items-center gap-1 text-[9px] font-mono font-bold text-muted-foreground/30 italic mr-1">
+                          <div className="flex items-center gap-1 text-[9px] font-mono font-bold text-muted-foreground/30 mr-1">
                             <span>Wallet 1 / AliBank</span>
                             <Pencil className="w-2.5 h-2.5" />
                           </div>
@@ -581,17 +581,17 @@ export default function ConvertPage() {
                         disabled={!amount || parseFloat(amount) <= 0 || isProcessing}
                         onClick={handleConvert}
                         className={cn(
-                          "w-full h-16 rounded-2xl font-black italic uppercase transition-all duration-300 border-none shadow-none text-base",
+                          "w-full h-16 rounded-2xl font-semibold uppercase transition-all duration-300 border-none shadow-none text-base",
                           isInsufficient 
                             ? "bg-muted text-muted-foreground/40" 
                             : (!amount || parseFloat(amount) <= 0)
                               ? "bg-muted text-muted-foreground/40"
-                              : "gold-gradient text-white shadow-2xl shadow-primary/20 hover:scale-[1.01] active:scale-95"
+                              : "bg-[#111111] hover:bg-[#222222] text-white shadow-2xl shadow-primary/20 hover:scale-[1.01] active:scale-95"
                         )}
                       >
                         {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : (isInsufficient ? "Dana tidak cukup" : !amount ? "Pilih jumlah" : "Konfirmasi Swap")}
                       </Button>
-                      <p className="text-center text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tighter">
+                      <p className="text-center text-[10px] font-bold text-muted-foreground/50 uppercase tracking-tight">
                         Termasuk biaya MM sebesar 0.875%.
                       </p>
                     </div>
@@ -601,51 +601,51 @@ export default function ConvertPage() {
                 {/* RIGHT COLUMN (DETAILS & SECURE INFO) */}
                 <div className="space-y-8 text-foreground animate-in fade-in slide-in-from-right duration-500">
                   {/* TRANSACTION METRICS CARD */}
-                  <Card className="rounded-[2.5rem] bg-card border border-border p-6 shadow-sm space-y-6">
-                    <h3 className="text-xs font-black uppercase italic text-muted-foreground tracking-widest pl-1">Metrik Swap</h3>
+                  <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-6 shadow-sm space-y-6">
+                    <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-widest pl-1">Metrik Swap</h3>
                     <div className="space-y-4 text-xs">
-                      <div className="flex justify-between items-center py-2.5 border-b border-border">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Kurs Penukaran</span>
-                        <span className="font-black text-foreground">{`1 ${fromAsset} = ${(prices[fromAsset]/prices[toAsset]/MARKUP).toFixed(4)} ${toAsset}`}</span>
+                        <span className="font-semibold text-foreground">{`1 ${fromAsset} = ${(prices[fromAsset]/prices[toAsset]/MARKUP).toFixed(4)} ${toAsset}`}</span>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Biaya Jaringan</span>
-                        <span className="font-black text-foreground">$0.0004</span>
+                        <span className="font-semibold text-foreground">$0.0004</span>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Batas Toleransi Selip</span>
-                        <div className="flex items-center gap-1 text-foreground font-black">
+                        <div className="flex items-center gap-1 text-foreground font-semibold">
                           <span>2%</span>
                           <Pencil className="w-2.5 h-2.5 text-muted-foreground/30" />
                         </div>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Dampak Harga</span>
-                        <span className="font-black text-foreground">0%</span>
+                        <span className="font-semibold text-foreground">0%</span>
                       </div>
-                      <div className="flex justify-between items-center py-2.5 border-b border-border">
+                      <div className="flex justify-between items-center py-2.5 border-b border-[#DFDAD0]">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Minimum Diterima</span>
-                        <span className="font-black text-foreground">{`${(convertedRaw * 0.98).toFixed(toAsset === 'IDR' ? 0 : 4)} ${toAsset}`}</span>
+                        <span className="font-semibold text-foreground">{`${(convertedRaw * 0.98).toFixed(toAsset === 'IDR' ? 0 : 4)} ${toAsset}`}</span>
                       </div>
                       <div className="flex justify-between items-center py-2.5">
                         <span className="text-[10px] font-bold text-muted-foreground uppercase">Penerima</span>
-                        <span className="font-black text-foreground">Wallet 1 / AliBank</span>
+                        <span className="font-semibold text-foreground">Wallet 1 / AliBank</span>
                       </div>
                     </div>
                   </Card>
 
                   {/* SECURITY SSL CARD */}
-                  <Card className="rounded-[2.5rem] bg-card border border-border p-6 shadow-sm space-y-4">
+                  <Card className="rounded-2xl bg-white border border-[#DFDAD0] p-6 shadow-sm space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500">
                         <ShieldCheck className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-black uppercase italic leading-none mb-1">Enkripsi Nodes</h4>
+                        <h4 className="text-xs font-semibold uppercase leading-none mb-1">Enkripsi Nodes</h4>
                         <span className="text-[8px] font-bold text-muted-foreground/50 uppercase">Secure SSL Gateway</span>
                       </div>
                     </div>
-                    <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase italic pl-1">
+                    <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase pl-1">
                       Transaksi swap ini dilakukan secara instan di dalam ledger blockchain privat AliBank. Seluruh aset Anda dijamin 100% aman dan dilindungi enkripsi end-to-end.
                     </p>
                   </Card>
@@ -664,11 +664,11 @@ function DetailRow({ label, value, edit = false, icon = false }: { label: string
   return (
     <div className="flex justify-between items-center">
       <div className="flex items-center gap-1.5">
-        <span className="text-[11px] font-medium text-muted-foreground italic">{label}</span>
+        <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
         {icon && <Info className="w-3 h-3 text-muted-foreground/20" />}
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-[11px] font-black italic text-foreground">{value}</span>
+        <span className="text-[11px] font-semibold text-foreground">{value}</span>
         {edit && <Pencil className="w-2.5 h-2.5 text-muted-foreground/30" />}
         {label === "Tarif" && <ChevronDown className="w-3 h-3 text-muted-foreground/30 rotate-[-90deg]" />}
       </div>

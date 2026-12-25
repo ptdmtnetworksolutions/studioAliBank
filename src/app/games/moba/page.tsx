@@ -1306,11 +1306,11 @@ export default function MobaGamePage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center shadow-lg">
+            <div className="w-9 h-9 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-lg">
               <Crown className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-sm md:text-base font-black italic uppercase tracking-tighter leading-none">
+              <h1 className="text-sm md:text-base font-serif font-bold tracking-tight leading-none">
                 ALIBANK ARENA
               </h1>
               <span className="text-[8px] font-bold text-amber-400 uppercase tracking-widest">
@@ -1324,16 +1324,16 @@ export default function MobaGamePage() {
         <div className="flex items-center gap-3">
           {gameState === 'playing' ? (
             <div className="flex items-center gap-2">
-              <Badge className="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-black">
+              <Badge className="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-semibold">
                 <Coins className="w-3.5 h-3.5 mr-1" /> {gold} G
               </Badge>
-              <Badge className="bg-green-500/10 text-green-400 border border-green-500/20 text-xs font-black">
+              <Badge className="bg-green-500/10 text-green-400 border border-green-500/20 text-xs font-semibold">
                 ⚔️ {kills} / {deaths} / {assists}
               </Badge>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Badge className="bg-primary/10 text-primary border border-primary/20 text-xs font-black uppercase italic">
+              <Badge className="bg-primary/10 text-primary border border-primary/20 text-xs font-semibold uppercase">
                 <Cpu className="w-3.5 h-3.5 mr-1" />
                 {(userData?.cryptoBalances?.ALX || 0).toFixed(2)} ALX
               </Badge>
@@ -1363,7 +1363,7 @@ export default function MobaGamePage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase italic transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold uppercase transition-all ${
                   activeTab === tab.id 
                     ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20" 
                     : "text-slate-400 hover:text-white"
@@ -1380,20 +1380,20 @@ export default function MobaGamePage() {
             {activeTab === 'arena' && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 {/* HERO BANNER PREVIEW */}
-                <Card className="rounded-[2.5rem] bg-gradient-to-r from-slate-900 via-slate-900/90 to-amber-950/40 border border-white/10 p-6 md:p-8 relative overflow-hidden shadow-2xl">
+                <Card className="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/90 to-amber-950/40 border border-white/10 p-6 md:p-8 relative overflow-hidden shadow-2xl">
                   <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
                     <div className="space-y-4 text-center md:text-left">
                       <div className="flex items-center justify-center md:justify-start gap-2">
-                        <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[9px] font-black uppercase italic">
+                        <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[9px] font-semibold uppercase">
                           {selectedHero.role}
                         </Badge>
                         {selectedSkin && (
-                          <Badge className="bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[9px] font-black uppercase italic">
+                          <Badge className="bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[9px] font-semibold uppercase">
                             SKIN {selectedSkin.tier.toUpperCase()}
                           </Badge>
                         )}
                       </div>
-                      <h2 className="text-3xl md:text-5xl font-black italic uppercase tracking-tighter text-white">
+                      <h2 className="text-3xl md:text-5xl font-serif font-bold tracking-tight text-white">
                         {selectedSkin?.name || selectedHero.name}
                       </h2>
                       <p className="text-xs md:text-sm text-slate-400 font-bold max-w-lg">
@@ -1403,20 +1403,20 @@ export default function MobaGamePage() {
                       {/* STATS OVERVIEW */}
                       <div className="flex items-center justify-center md:justify-start gap-6 pt-2">
                         <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">Physical ATK</p>
-                          <p className="text-sm font-black text-amber-400">{selectedHero.atk + (selectedSkin?.bonusAtk || 0)}</p>
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase">Physical ATK</p>
+                          <p className="text-sm font-semibold text-amber-400">{selectedHero.atk + (selectedSkin?.bonusAtk || 0)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">HP Base</p>
-                          <p className="text-sm font-black text-green-400">{selectedHero.hp + (selectedSkin?.bonusHp || 0)}</p>
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase">HP Base</p>
+                          <p className="text-sm font-semibold text-green-400">{selectedHero.hp + (selectedSkin?.bonusHp || 0)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">Armor</p>
-                          <p className="text-sm font-black text-blue-400">{selectedHero.armor}</p>
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase">Armor</p>
+                          <p className="text-sm font-semibold text-blue-400">{selectedHero.armor}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">Speed</p>
-                          <p className="text-sm font-black text-purple-400">{selectedHero.speed}</p>
+                          <p className="text-[10px] font-semibold text-slate-400 uppercase">Speed</p>
+                          <p className="text-sm font-semibold text-purple-400">{selectedHero.speed}</p>
                         </div>
                       </div>
                     </div>
@@ -1434,14 +1434,14 @@ export default function MobaGamePage() {
                   {/* SOLO MATCH */}
                   <Card 
                     onClick={() => { setGameMode('solo'); startBattle(); }}
-                    className="rounded-[2rem] bg-slate-900/60 border border-white/10 p-6 hover:border-amber-500/50 hover:bg-slate-900 transition-all cursor-pointer group shadow-xl"
+                    className="rounded-2xl bg-slate-900/60 border border-white/10 p-6 hover:border-amber-500/50 hover:bg-slate-900 transition-all cursor-pointer group shadow-xl"
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                         <Play className="w-7 h-7" />
                       </div>
                       <div className="space-y-1">
-                        <h3 className="text-lg font-black italic uppercase tracking-tight text-white">
+                        <h3 className="text-lg font-semibold uppercase tracking-tight text-white">
                           SOLO VS BOT PRO
                         </h3>
                         <p className="text-xs text-slate-400 font-bold">
@@ -1454,7 +1454,7 @@ export default function MobaGamePage() {
                   {/* MABAR ONLINE MULTIPLAYER */}
                   <Card 
                     onClick={() => setGameMode('mabar')}
-                    className={`rounded-[2rem] bg-slate-900/60 border p-6 transition-all cursor-pointer group shadow-xl ${
+                    className={`rounded-2xl bg-slate-900/60 border p-6 transition-all cursor-pointer group shadow-xl ${
                       gameMode === 'mabar' ? "border-amber-500 bg-amber-500/5" : "border-white/10 hover:border-amber-500/50"
                     }`}
                   >
@@ -1463,7 +1463,7 @@ export default function MobaGamePage() {
                         <Users className="w-7 h-7" />
                       </div>
                       <div className="space-y-1">
-                        <h3 className="text-lg font-black italic uppercase tracking-tight text-white">
+                        <h3 className="text-lg font-semibold uppercase tracking-tight text-white">
                           MABAR REAL-TIME MULTIPLAYER
                         </h3>
                         <p className="text-xs text-slate-400 font-bold">
@@ -1476,12 +1476,12 @@ export default function MobaGamePage() {
 
                 {/* MABAR ONLINE ROOM PANEL */}
                 {gameMode === 'mabar' && (
-                  <Card className="rounded-[2.5rem] bg-slate-900 border border-amber-500/30 p-6 md:p-8 space-y-6 shadow-2xl">
+                  <Card className="rounded-2xl bg-slate-900 border border-amber-500/30 p-6 md:p-8 space-y-6 shadow-2xl">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <Users className="w-6 h-6 text-amber-400" />
                         <div>
-                          <h3 className="text-lg font-black italic uppercase text-white">
+                          <h3 className="text-lg font-semibold uppercase text-white">
                             Lobby Mabar Online
                           </h3>
                           <p className="text-xs text-slate-400 font-bold">
@@ -1490,7 +1490,7 @@ export default function MobaGamePage() {
                         </div>
                       </div>
                       {roomCode && (
-                        <Badge className="bg-amber-500 text-slate-950 font-black text-xs px-3 py-1">
+                        <Badge className="bg-amber-500 text-slate-950 font-semibold text-xs px-3 py-1">
                           ROOM: {roomCode}
                         </Badge>
                       )}
@@ -1500,14 +1500,14 @@ export default function MobaGamePage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                         {/* CREATE ROOM */}
                         <div className="p-6 bg-slate-950/60 rounded-2xl border border-white/5 space-y-4">
-                          <h4 className="text-sm font-black italic uppercase text-white">Buat Ruangan Baru</h4>
+                          <h4 className="text-sm font-semibold uppercase text-white">Buat Ruangan Baru</h4>
                           <p className="text-xs text-slate-400 font-bold">
                             Jadilah Host dan undang teman dengan membagikan 6 digit Kode Room.
                           </p>
                           <Button 
                             onClick={createMabarRoom} 
                             disabled={isConnectingRoom}
-                            className="w-full h-12 gold-gradient text-white font-black italic uppercase rounded-xl"
+                            className="w-full h-12 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase rounded-xl"
                           >
                             {isConnectingRoom ? <Loader2 className="w-5 h-5 animate-spin" /> : "BUAT ROOM SEKARANG"}
                           </Button>
@@ -1515,7 +1515,7 @@ export default function MobaGamePage() {
 
                         {/* JOIN ROOM */}
                         <div className="p-6 bg-slate-950/60 rounded-2xl border border-white/5 space-y-4">
-                          <h4 className="text-sm font-black italic uppercase text-white">Gabung Ruangan Teman</h4>
+                          <h4 className="text-sm font-semibold uppercase text-white">Gabung Ruangan Teman</h4>
                           <div className="flex gap-2">
                             <Input 
                               placeholder="Masukkan Kode Room (misal: ALX-1234)" 
@@ -1526,7 +1526,7 @@ export default function MobaGamePage() {
                             <Button 
                               onClick={joinMabarRoom} 
                               disabled={isConnectingRoom || !inputRoomCode.trim()}
-                              className="h-12 px-6 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black italic uppercase rounded-xl"
+                              className="h-12 px-6 bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold uppercase rounded-xl"
                             >
                               GABUNG
                             </Button>
@@ -1539,12 +1539,12 @@ export default function MobaGamePage() {
                         <div className="grid grid-cols-2 gap-4">
                           {/* HOST BOX */}
                           <div className="p-5 rounded-2xl bg-slate-950/80 border border-amber-500/30 flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl gold-gradient flex items-center justify-center font-black text-xl text-white">
+                            <div className="w-12 h-12 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center font-semibold text-xl text-white">
                               👑
                             </div>
                             <div>
-                              <span className="text-[9px] font-black text-amber-400 uppercase">HOST PLAYER 1</span>
-                              <p className="text-sm font-black text-white">{roomData?.hostName || "Host"}</p>
+                              <span className="text-[9px] font-semibold text-amber-400 uppercase">HOST PLAYER 1</span>
+                              <p className="text-sm font-semibold text-white">{roomData?.hostName || "Host"}</p>
                               <Badge className="bg-blue-500/20 text-blue-400 text-[8px] font-bold mt-1">
                                 {roomData?.hostHero || selectedHero.name}
                               </Badge>
@@ -1553,12 +1553,12 @@ export default function MobaGamePage() {
 
                           {/* GUEST BOX */}
                           <div className="p-5 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center gap-4">
-                            <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center font-black text-xl text-purple-300">
+                            <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center font-semibold text-xl text-purple-300">
                               ⚔️
                             </div>
                             <div>
-                              <span className="text-[9px] font-black text-purple-400 uppercase">CHALLENGER PLAYER 2</span>
-                              <p className="text-sm font-black text-white">
+                              <span className="text-[9px] font-semibold text-purple-400 uppercase">CHALLENGER PLAYER 2</span>
+                              <p className="text-sm font-semibold text-white">
                                 {roomData?.guestName || "Menunggu pemain..."}
                               </p>
                               {roomData?.guestHero ? (
@@ -1576,7 +1576,7 @@ export default function MobaGamePage() {
                         {isHost ? (
                           <Button
                             onClick={launchMabarMatch}
-                            className="w-full h-14 gold-gradient text-white font-black italic uppercase text-base rounded-2xl shadow-xl tracking-wider"
+                            className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase text-base rounded-2xl shadow-xl tracking-wider"
                           >
                             MULAI PERTEMPURAN MABAR
                           </Button>
@@ -1592,7 +1592,7 @@ export default function MobaGamePage() {
 
                 {/* HERO ROSTER SELECTION */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-black uppercase italic text-slate-400 tracking-widest">
+                  <h3 className="text-xs font-semibold uppercase text-slate-400 tracking-widest">
                     PILIH HERO ANDA
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
@@ -1623,11 +1623,11 @@ export default function MobaGamePage() {
                             {hero.portrait}
                           </div>
                           <div>
-                            <p className="text-xs font-black text-white truncate">{hero.name.split(' ')[0]}</p>
+                            <p className="text-xs font-semibold text-white truncate">{hero.name.split(' ')[0]}</p>
                             <span className="text-[8px] font-bold text-slate-400 uppercase">{hero.role}</span>
                           </div>
                           {!isOwned && (
-                            <Badge className="bg-amber-500 text-slate-950 text-[8px] font-black h-4 px-1 border-none">
+                            <Badge className="bg-amber-500 text-slate-950 text-[8px] font-semibold h-4 px-1 border-none">
                               {hero.priceAlx} ALX
                             </Badge>
                           )}
@@ -1644,7 +1644,7 @@ export default function MobaGamePage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* SPELLS */}
                   <div className="p-5 bg-slate-900/60 rounded-2xl border border-white/10 space-y-3">
-                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Battle Spell Aktif</span>
+                    <span className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">Battle Spell Aktif</span>
                     <div className="flex gap-2">
                       {BATTLE_SPELLS.map(spell => (
                         <button
@@ -1657,7 +1657,7 @@ export default function MobaGamePage() {
                           }`}
                         >
                           <span className="text-xl block">{spell.icon}</span>
-                          <span className="text-[9px] font-black uppercase mt-1 block">{spell.name}</span>
+                          <span className="text-[9px] font-semibold uppercase mt-1 block">{spell.name}</span>
                         </button>
                       ))}
                     </div>
@@ -1665,7 +1665,7 @@ export default function MobaGamePage() {
 
                   {/* EMBLEM */}
                   <div className="p-5 bg-slate-900/60 rounded-2xl border border-white/10 space-y-3">
-                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Emblem Set Aktif</span>
+                    <span className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">Emblem Set Aktif</span>
                     <div className="flex gap-2">
                       {MOBA_EMBLEMS.slice(0, 4).map(emblem => (
                         <button
@@ -1678,7 +1678,7 @@ export default function MobaGamePage() {
                           }`}
                         >
                           <span className="text-xl block">{emblem.icon}</span>
-                          <span className="text-[9px] font-black uppercase mt-1 block">Lv.{emblemLevels[emblem.id] || 1}</span>
+                          <span className="text-[9px] font-semibold uppercase mt-1 block">Lv.{emblemLevels[emblem.id] || 1}</span>
                         </button>
                       ))}
                     </div>
@@ -1691,7 +1691,7 @@ export default function MobaGamePage() {
             {activeTab === 'shop' && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-black italic uppercase text-white">TOKO HERO & SKIN KOLEKSI</h2>
+                  <h2 className="text-2xl font-serif font-bold text-white">TOKO HERO & SKIN KOLEKSI</h2>
                   <p className="text-xs text-slate-400 font-bold">
                     Gunakan koin ALX Anda untuk membuka hero dan skin eksklusif berstatus bonus!
                   </p>
@@ -1706,13 +1706,13 @@ export default function MobaGamePage() {
                       <Card key={skin.id} className="rounded-3xl bg-slate-900/80 border border-white/10 overflow-hidden shadow-xl space-y-4">
                         <div className="h-44 bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/30 flex items-center justify-center text-7xl relative">
                           {skin.avatarUrl}
-                          <Badge className="absolute top-4 right-4 bg-amber-500 text-slate-950 font-black text-[9px] uppercase">
+                          <Badge className="absolute top-4 right-4 bg-amber-500 text-slate-950 font-semibold text-[9px] uppercase">
                             {skin.tier}
                           </Badge>
                         </div>
                         <div className="p-5 space-y-3">
                           <div>
-                            <h4 className="text-base font-black italic uppercase text-white">{skin.name}</h4>
+                            <h4 className="text-base font-semibold uppercase text-white">{skin.name}</h4>
                             <span className="text-[10px] font-bold text-slate-400 uppercase">{skin.heroName}</span>
                           </div>
                           <p className="text-xs text-slate-400">{skin.tagline}</p>
@@ -1732,8 +1732,8 @@ export default function MobaGamePage() {
                                 buySkinWithAlx(skin);
                               }
                             }}
-                            className={`w-full h-11 font-black italic uppercase text-xs rounded-xl ${
-                              isOwned ? "bg-green-600 text-white" : "gold-gradient text-white"
+                            className={`w-full h-11 font-semibold uppercase text-xs rounded-xl ${
+                              isOwned ? "bg-green-600 text-white" : "bg-[#111111] hover:bg-[#222222] text-white"
                             }`}
                           >
                             {isOwned ? "PASANG SKIN" : `BELI DENGAN ${skin.priceAlx} ALX`}
@@ -1750,7 +1750,7 @@ export default function MobaGamePage() {
             {activeTab === 'emblem' && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-black italic uppercase text-white">SET EMBLEM & TALENTA</h2>
+                  <h2 className="text-2xl font-serif font-bold text-white">SET EMBLEM & TALENTA</h2>
                   <p className="text-xs text-slate-400 font-bold">
                     Tingkatkan level emblem untuk menambah atribut dasar hero secara permanen.
                   </p>
@@ -1767,14 +1767,14 @@ export default function MobaGamePage() {
                               {emblem.icon}
                             </div>
                             <div>
-                              <h4 className="text-base font-black italic uppercase text-white">{emblem.name}</h4>
+                              <h4 className="text-base font-semibold uppercase text-white">{emblem.name}</h4>
                               <span className="text-[10px] font-bold text-amber-400 uppercase">LEVEL {currentLv} / 60</span>
                             </div>
                           </div>
                           <Button
                             onClick={() => upgradeEmblem(emblem)}
                             disabled={currentLv >= 60}
-                            className="h-10 px-4 gold-gradient text-white font-black text-xs uppercase rounded-xl"
+                            className="h-10 px-4 bg-[#111111] hover:bg-[#222222] text-white font-semibold text-xs uppercase rounded-xl"
                           >
                             UPGRADE (+1)
                           </Button>
@@ -1783,7 +1783,7 @@ export default function MobaGamePage() {
                         <p className="text-xs text-slate-400">{emblem.description}</p>
 
                         <div className="p-4 rounded-2xl bg-slate-950/80 border border-white/5 space-y-1">
-                          <span className="text-[9px] font-black text-amber-400 uppercase">Talenta Pasif: {emblem.talentName}</span>
+                          <span className="text-[9px] font-semibold text-amber-400 uppercase">Talenta Pasif: {emblem.talentName}</span>
                           <p className="text-xs text-slate-300 font-medium">{emblem.talentDesc}</p>
                         </div>
                       </Card>
@@ -1797,7 +1797,7 @@ export default function MobaGamePage() {
             {activeTab === 'builds' && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-black italic uppercase text-white">KATALOG EQUIPMENT MOBA</h2>
+                  <h2 className="text-2xl font-serif font-bold text-white">KATALOG EQUIPMENT MOBA</h2>
                   <p className="text-xs text-slate-400 font-bold">
                     Item build yang dapat Anda beli saat bertempur menggunakan E-Gold game.
                   </p>
@@ -1807,8 +1807,8 @@ export default function MobaGamePage() {
                   {MOBA_ITEMS.map(item => (
                     <Card key={item.id} className="rounded-2xl bg-slate-900/60 border border-white/10 p-5 space-y-2">
                       <div className="flex justify-between items-start">
-                        <h4 className="text-sm font-black italic uppercase text-white">{item.name}</h4>
-                        <Badge className="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[9px] font-black">
+                        <h4 className="text-sm font-semibold uppercase text-white">{item.name}</h4>
+                        <Badge className="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[9px] font-semibold">
                           {item.cost} G
                         </Badge>
                       </div>
@@ -1834,7 +1834,7 @@ export default function MobaGamePage() {
           {announcement && (
             <div className="absolute top-20 left-1/2 -translate-x-1/2 z-40 text-center animate-in zoom-in-90 duration-200 pointer-events-none">
               <div className="px-8 py-3 rounded-2xl bg-gradient-to-r from-red-600/90 via-amber-600/90 to-red-600/90 border-2 border-amber-400 shadow-2xl backdrop-blur-md">
-                <h2 className="text-2xl md:text-4xl font-black italic uppercase tracking-tighter text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+                <h2 className="text-2xl md:text-4xl font-serif font-bold tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
                   {announcement.text}
                 </h2>
                 {announcement.sub && (
@@ -1859,7 +1859,7 @@ export default function MobaGamePage() {
             <div className="absolute top-4 left-4 z-30 flex gap-2">
               <Button
                 onClick={() => setIsShopOpen(!isShopOpen)}
-                className="h-10 px-3 bg-slate-900/90 border border-amber-500/40 text-amber-400 font-black text-xs uppercase rounded-xl flex items-center gap-1.5 backdrop-blur-md"
+                className="h-10 px-3 bg-slate-900/90 border border-amber-500/40 text-amber-400 font-semibold text-xs uppercase rounded-xl flex items-center gap-1.5 backdrop-blur-md"
               >
                 <ShoppingBag className="w-4 h-4" />
                 SHOP ({gold} G)
@@ -1869,7 +1869,7 @@ export default function MobaGamePage() {
             {/* QUICK BUY BAR (CURRENT ITEMS) */}
             <div className="absolute top-4 right-4 z-30 flex gap-1">
               {activeItems.map((item, idx) => (
-                <div key={idx} className="w-8 h-8 rounded-lg bg-slate-900/90 border border-white/20 flex items-center justify-center text-xs font-black text-amber-400 shadow-md">
+                <div key={idx} className="w-8 h-8 rounded-lg bg-slate-900/90 border border-white/20 flex items-center justify-center text-xs font-semibold text-amber-400 shadow-md">
                   {item.name[0]}
                 </div>
               ))}
@@ -1880,7 +1880,7 @@ export default function MobaGamePage() {
           {isShopOpen && (
             <div className="absolute inset-4 z-40 bg-slate-950/95 border border-amber-500/40 rounded-3xl p-6 overflow-y-auto space-y-4 backdrop-blur-lg">
               <div className="flex justify-between items-center border-b border-white/10 pb-3">
-                <h3 className="text-lg font-black italic uppercase text-white">EQUIPMENT SHOP ({gold} E-GOLD)</h3>
+                <h3 className="text-lg font-semibold uppercase text-white">EQUIPMENT SHOP ({gold} E-GOLD)</h3>
                 <Button onClick={() => setIsShopOpen(false)} className="p-2 bg-white/10 text-white rounded-xl">
                   <X className="w-5 h-5" />
                 </Button>
@@ -1891,15 +1891,15 @@ export default function MobaGamePage() {
                   <div key={item.id} className="p-4 rounded-xl bg-slate-900 border border-white/10 space-y-2 flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between">
-                        <h4 className="text-xs font-black uppercase text-white">{item.name}</h4>
-                        <span className="text-xs font-black text-amber-400">{item.cost} G</span>
+                        <h4 className="text-xs font-semibold uppercase text-white">{item.name}</h4>
+                        <span className="text-xs font-semibold text-amber-400">{item.cost} G</span>
                       </div>
                       <p className="text-[10px] text-slate-300 mt-1">{item.desc}</p>
                     </div>
                     <Button 
                       onClick={() => buyEquipment(item)}
                       disabled={gold < item.cost}
-                      className="w-full h-8 mt-2 gold-gradient text-white text-[10px] font-black uppercase rounded-lg"
+                      className="w-full h-8 mt-2 bg-[#111111] hover:bg-[#222222] text-white text-[10px] font-semibold uppercase rounded-lg"
                     >
                       Beli
                     </Button>
@@ -1921,7 +1921,7 @@ export default function MobaGamePage() {
             >
               <div 
                 style={{ transform: `translate(${joystickPos.x}px, ${joystickPos.y}px)` }}
-                className="w-12 h-12 rounded-full gold-gradient shadow-lg flex items-center justify-center pointer-events-none"
+                className="w-12 h-12 rounded-full bg-[#111111] hover:bg-[#222222] text-white shadow-lg flex items-center justify-center pointer-events-none"
               >
                 <div className="w-4 h-4 rounded-full bg-white/40" />
               </div>
@@ -1932,7 +1932,7 @@ export default function MobaGamePage() {
               {/* RECALL */}
               <button
                 onClick={startRecall}
-                className="w-12 h-12 rounded-2xl bg-slate-900 border border-blue-500/40 text-blue-400 font-black text-[10px] flex flex-col items-center justify-center active:scale-95 transition-transform"
+                className="w-12 h-12 rounded-2xl bg-slate-900 border border-blue-500/40 text-blue-400 font-semibold text-[10px] flex flex-col items-center justify-center active:scale-95 transition-transform"
               >
                 <RotateCcw className="w-4 h-4 mb-0.5" />
                 RECALL
@@ -1942,11 +1942,11 @@ export default function MobaGamePage() {
               <button
                 onClick={triggerSpell}
                 disabled={cdSpell > 0}
-                className="w-12 h-12 rounded-2xl bg-slate-900 border border-amber-500/40 text-amber-400 font-black text-[10px] flex flex-col items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50"
+                className="w-12 h-12 rounded-2xl bg-slate-900 border border-amber-500/40 text-amber-400 font-semibold text-[10px] flex flex-col items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50"
               >
                 <span className="text-base">{selectedSpell.icon}</span>
                 {cdSpell > 0 && (
-                  <span className="absolute inset-0 bg-black/70 rounded-2xl flex items-center justify-center text-xs font-black text-white">
+                  <span className="absolute inset-0 bg-black/70 rounded-2xl flex items-center justify-center text-xs font-semibold text-white">
                     {cdSpell}s
                   </span>
                 )}
@@ -1956,11 +1956,11 @@ export default function MobaGamePage() {
               <button
                 onClick={triggerSkill1}
                 disabled={cdS1 > 0}
-                className="w-14 h-14 rounded-full bg-slate-900 border-2 border-blue-500 text-blue-400 font-black text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-blue-500/10"
+                className="w-14 h-14 rounded-full bg-slate-900 border-2 border-blue-500 text-blue-400 font-semibold text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-blue-500/10"
               >
                 S1
                 {cdS1 > 0 && (
-                  <span className="absolute inset-0 bg-black/70 rounded-full flex items-center justify-center text-xs font-black text-white">
+                  <span className="absolute inset-0 bg-black/70 rounded-full flex items-center justify-center text-xs font-semibold text-white">
                     {cdS1}s
                   </span>
                 )}
@@ -1970,11 +1970,11 @@ export default function MobaGamePage() {
               <button
                 onClick={triggerSkill2}
                 disabled={cdS2 > 0}
-                className="w-14 h-14 rounded-full bg-slate-900 border-2 border-purple-500 text-purple-400 font-black text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-purple-500/10"
+                className="w-14 h-14 rounded-full bg-slate-900 border-2 border-purple-500 text-purple-400 font-semibold text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-purple-500/10"
               >
                 S2
                 {cdS2 > 0 && (
-                  <span className="absolute inset-0 bg-black/70 rounded-full flex items-center justify-center text-xs font-black text-white">
+                  <span className="absolute inset-0 bg-black/70 rounded-full flex items-center justify-center text-xs font-semibold text-white">
                     {cdS2}s
                   </span>
                 )}
@@ -1984,11 +1984,11 @@ export default function MobaGamePage() {
               <button
                 onClick={triggerUltimate}
                 disabled={cdUlt > 0}
-                className="w-16 h-16 rounded-full gold-gradient text-white font-black text-sm flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-xl shadow-amber-500/20"
+                className="w-16 h-16 rounded-full bg-[#111111] hover:bg-[#222222] text-white font-semibold text-sm flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-xl shadow-amber-500/20"
               >
                 ULT
                 {cdUlt > 0 && (
-                  <span className="absolute inset-0 bg-black/70 rounded-full flex items-center justify-center text-xs font-black text-white">
+                  <span className="absolute inset-0 bg-black/70 rounded-full flex items-center justify-center text-xs font-semibold text-white">
                     {cdUlt}s
                   </span>
                 )}
@@ -1997,7 +1997,7 @@ export default function MobaGamePage() {
               {/* BASIC ATTACK BUTTON */}
               <button
                 onClick={triggerBasicAttack}
-                className="w-18 h-18 w-20 h-20 rounded-full bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 font-black text-sm flex items-center justify-center shadow-2xl active:scale-90 transition-transform border-4 border-amber-300"
+                className="w-18 h-18 w-20 h-20 rounded-full bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 font-semibold text-sm flex items-center justify-center shadow-2xl active:scale-90 transition-transform border-4 border-amber-300"
               >
                 <Sword className="w-8 h-8" />
               </button>
@@ -2009,12 +2009,12 @@ export default function MobaGamePage() {
       {/* GAME OVER VICTORY / DEFEAT SCREEN */}
       {(gameState === 'win' || gameState === 'loss') && (
         <div className="flex-1 flex items-center justify-center p-6">
-          <Card className="max-w-md w-full p-8 rounded-[2.5rem] bg-slate-900 border border-amber-500/40 text-center space-y-6 shadow-2xl">
+          <Card className="max-w-md w-full p-8 rounded-2xl bg-slate-900 border border-amber-500/40 text-center space-y-6 shadow-2xl">
             <div className="text-6xl animate-bounce">
               {gameState === 'win' ? "🏆" : "💀"}
             </div>
             <div className="space-y-2">
-              <h2 className={`text-4xl font-black italic uppercase tracking-tighter ${
+              <h2 className={`text-4xl font-semibold uppercase tracking-tighter ${
                 gameState === 'win' ? "text-amber-400" : "text-rose-500"
               }`}>
                 {gameState === 'win' ? "VICTORY!" : "DEFEAT"}
@@ -2027,15 +2027,15 @@ export default function MobaGamePage() {
             <div className="p-4 rounded-2xl bg-slate-950 border border-white/5 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-400">KDA Akhir</span>
-                <span className="font-black text-white">{kills} / {deaths} / {assists}</span>
+                <span className="font-semibold text-white">{kills} / {deaths} / {assists}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Total E-Gold</span>
-                <span className="font-black text-amber-400">{gold} G</span>
+                <span className="font-semibold text-amber-400">{gold} G</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Level Akhir</span>
-                <span className="font-black text-blue-400">Level {playerLevel}</span>
+                <span className="font-semibold text-blue-400">Level {playerLevel}</span>
               </div>
             </div>
 
@@ -2044,7 +2044,7 @@ export default function MobaGamePage() {
                 <Button
                   onClick={claimReward}
                   disabled={isClaiming || hasClaimed}
-                  className="w-full h-14 gold-gradient text-white font-black italic uppercase text-sm rounded-xl shadow-xl flex items-center justify-center gap-2"
+                  className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white font-semibold uppercase text-sm rounded-xl shadow-xl flex items-center justify-center gap-2"
                 >
                   {isClaiming ? <Loader2 className="w-5 h-5 animate-spin" /> : hasClaimed ? "REWARD SUDAH DIKLAIM" : "KLAIM 0.1 ALX REWARD"}
                 </Button>
@@ -2052,7 +2052,7 @@ export default function MobaGamePage() {
               <Button
                 variant="outline"
                 onClick={() => setGameState('lobby')}
-                className="w-full h-12 rounded-xl font-black italic uppercase border-white/10 text-white hover:bg-white/5"
+                className="w-full h-12 rounded-xl font-semibold uppercase border-white/10 text-white hover:bg-white/5"
               >
                 KEMBALI KE LOBBY
               </Button>

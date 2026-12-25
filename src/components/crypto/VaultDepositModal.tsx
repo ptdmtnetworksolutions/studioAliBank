@@ -102,19 +102,19 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="max-w-md bg-[#0d0f10] border-white/10 rounded-[2.5rem] p-0 overflow-hidden shadow-2xl">
+      <DialogContent className="max-w-md bg-[#0d0f10] border-white/10 rounded-2xl p-0 overflow-hidden shadow-2xl">
         
         {/* Header Gradient Bar */}
-        <div className="h-1 w-full gold-gradient" />
+        <div className="h-1 w-full bg-[#111111] hover:bg-[#222222] text-white" />
 
         <div className="p-8 space-y-6">
           <DialogHeader>
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl gold-gradient flex items-center justify-center shadow-xl">
+              <div className="w-14 h-14 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center shadow-xl">
                 <Cpu className="w-7 h-7 text-white" />
               </div>
               <div>
-                <DialogTitle className="text-xl font-black italic uppercase tracking-tight text-white">
+                <DialogTitle className="text-xl font-semibold uppercase tracking-tight text-white">
                   Deposit ke Vault
                 </DialogTitle>
                 <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest mt-0.5">
@@ -127,7 +127,7 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
           {/* Info Kontrak */}
           <div className="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
             <div>
-              <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">Kontrak Vault</p>
+              <p className="text-[8px] font-semibold text-white/30 uppercase tracking-widest">Kontrak Vault</p>
               <p className="text-[10px] font-mono font-bold text-white/60 mt-0.5">{VAULT_CONTRACT.slice(0, 16)}...{VAULT_CONTRACT.slice(-8)}</p>
             </div>
             <a
@@ -156,7 +156,7 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
                   <CheckCircle2 className="w-10 h-10 text-green-400" />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-black italic text-white uppercase">BERHASIL!</h3>
+                  <h3 className="text-2xl font-semibold text-white uppercase">BERHASIL!</h3>
                   <p className="text-[10px] font-bold text-white/40 uppercase mt-1">
                     {amount} ETH berhasil masuk ke AliBankVault
                   </p>
@@ -165,11 +165,11 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
 
               <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-[9px] font-black text-white/30 uppercase">Saldo Anda di Kontrak</p>
-                  <p className="text-sm font-black italic text-green-400">{parseFloat(onChainBalance || '0').toFixed(8)} ETH</p>
+                  <p className="text-[9px] font-semibold text-white/30 uppercase">Saldo Anda di Kontrak</p>
+                  <p className="text-sm font-semibold text-green-400">{parseFloat(onChainBalance || '0').toFixed(8)} ETH</p>
                 </div>
                 <div className="border-t border-white/10 pt-3">
-                  <p className="text-[9px] font-black text-white/30 uppercase mb-2">Hash Transaksi</p>
+                  <p className="text-[9px] font-semibold text-white/30 uppercase mb-2">Hash Transaksi</p>
                   <div className="flex items-center gap-2">
                     <p className="text-[9px] font-mono text-white/50 break-all flex-1">{txHash}</p>
                     <button onClick={copyTxHash} className="text-white/30 hover:text-white transition-colors shrink-0">
@@ -186,13 +186,13 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
                   rel="noopener noreferrer"
                   className="flex-1"
                 >
-                  <Button className="w-full h-12 bg-white/10 text-white hover:bg-white/20 border-none rounded-2xl font-black uppercase text-[10px] tracking-widest">
+                  <Button className="w-full h-12 bg-white/10 text-white hover:bg-white/20 border-none rounded-2xl font-semibold uppercase text-[10px] tracking-widest">
                     <ExternalLink className="w-4 h-4 mr-2" /> Lihat di Etherscan
                   </Button>
                 </a>
                 <Button
                   onClick={handleClose}
-                  className="flex-1 h-12 gold-gradient text-white border-none rounded-2xl font-black uppercase text-[10px] tracking-widest"
+                  className="flex-1 h-12 bg-[#111111] hover:bg-[#222222] text-white border-none rounded-2xl font-semibold uppercase text-[10px] tracking-widest"
                 >
                   Selesai
                 </Button>
@@ -205,12 +205,12 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
                 <div className="w-24 h-24 rounded-full border-4 border-primary/20 flex items-center justify-center">
                   <Loader2 className="w-12 h-12 text-primary animate-spin" />
                 </div>
-                <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full gold-gradient flex items-center justify-center">
+                <div className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center">
                   <Globe className="w-4 h-4 text-white animate-pulse" />
                 </div>
               </div>
               <div className="space-y-2">
-                <p className="text-sm font-black italic text-white uppercase">
+                <p className="text-sm font-semibold text-white uppercase">
                   {step === 'depositing' ? 'Menunggu Konfirmasi MetaMask...' : 'Memproses di Blockchain...'}
                 </p>
                 <p className="text-[10px] font-bold text-white/40 uppercase leading-relaxed">
@@ -225,7 +225,7 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
                   href={`https://etherscan.io/tx/${txHash}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary text-[10px] font-black uppercase flex items-center gap-1 hover:underline"
+                  className="text-primary text-[10px] font-semibold uppercase flex items-center gap-1 hover:underline"
                 >
                   <ExternalLink className="w-3 h-3" /> Pantau di Etherscan
                 </a>
@@ -238,11 +238,11 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex gap-3">
                   <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
-                    <p className="text-[10px] font-black text-amber-300 uppercase">MetaMask Tidak Ditemukan</p>
+                    <p className="text-[10px] font-semibold text-amber-300 uppercase">MetaMask Tidak Ditemukan</p>
                     <p className="text-[9px] font-bold text-white/40 uppercase mt-1 leading-relaxed">
                       Install ekstensi MetaMask di Chrome/Firefox, lalu refresh halaman ini.
                     </p>
-                    <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" className="text-amber-400 text-[9px] font-black uppercase flex items-center gap-1 mt-2 hover:underline">
+                    <a href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" className="text-amber-400 text-[9px] font-semibold uppercase flex items-center gap-1 mt-2 hover:underline">
                       Download MetaMask <ExternalLink className="w-2.5 h-2.5" />
                     </a>
                   </div>
@@ -265,7 +265,7 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
               <Button
                 onClick={handleConnect}
                 disabled={!isWalletAvailable || step === 'connecting' || step === 'switching_network'}
-                className="w-full h-14 gold-gradient text-white border-none rounded-2xl font-black italic uppercase tracking-widest shadow-xl hover:scale-[1.01] transition-all"
+                className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white border-none rounded-2xl font-semibold uppercase tracking-widest shadow-xl hover:scale-[1.01] transition-all"
               >
                 {step === 'connecting' ? (
                   <><Loader2 className="w-5 h-5 animate-spin mr-2" /> Menghubungkan...</>
@@ -287,21 +287,21 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
                     <ShieldCheck className="w-4 h-4 text-green-400" />
                   </div>
                   <div>
-                    <p className="text-[9px] font-black text-green-400 uppercase">Wallet Terhubung</p>
+                    <p className="text-[9px] font-semibold text-green-400 uppercase">Wallet Terhubung</p>
                     <p className="text-[9px] font-mono text-white/50 mt-0.5">{walletAddress?.slice(0, 8)}...{walletAddress?.slice(-6)}</p>
                   </div>
                 </div>
                 {onChainBalance && (
                   <div className="text-right">
-                    <p className="text-[8px] font-black text-white/30 uppercase">Saldo di Vault</p>
-                    <p className="text-[10px] font-black text-white/70">{parseFloat(onChainBalance).toFixed(8)} ETH</p>
+                    <p className="text-[8px] font-semibold text-white/30 uppercase">Saldo di Vault</p>
+                    <p className="text-[10px] font-semibold text-white/70">{parseFloat(onChainBalance).toFixed(8)} ETH</p>
                   </div>
                 )}
               </div>
 
               {/* Preset amount buttons */}
               <div className="space-y-2">
-                <label className="text-[9px] font-black text-white/40 uppercase tracking-widest">Pilih Cepat</label>
+                <label className="text-[9px] font-semibold text-white/40 uppercase tracking-widest">Pilih Cepat</label>
                 <div className="grid grid-cols-4 gap-2">
                   {presetAmounts.map((preset) => (
                     <button
@@ -322,7 +322,7 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
 
               {/* Input jumlah */}
               <div className="space-y-2">
-                <label className="text-[9px] font-black text-white/40 uppercase tracking-widest">Jumlah Deposit (ETH)</label>
+                <label className="text-[9px] font-semibold text-white/40 uppercase tracking-widest">Jumlah Deposit (ETH)</label>
                 <div className="relative">
                   <Zap className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                   <Input
@@ -332,9 +332,9 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
                     onChange={(e) => setAmount(e.target.value)}
                     step="0.001"
                     min="0"
-                    className="h-16 pl-12 pr-16 bg-white/5 border-white/10 rounded-2xl font-black italic text-xl text-white placeholder:text-white/20 focus:ring-2 focus:ring-primary/30"
+                    className="h-16 pl-12 pr-16 bg-white/5 border-white/10 rounded-2xl font-semibold text-xl text-white placeholder:text-white/20 focus:ring-2 focus:ring-primary/30"
                   />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-white/30 uppercase">ETH</span>
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-white/30 uppercase">ETH</span>
                 </div>
                 {gasEstimate && (
                   <p className="text-[9px] font-bold text-white/30 uppercase ml-1">
@@ -355,7 +355,7 @@ export function VaultDepositModal({ open, onClose }: VaultDepositModalProps) {
               <Button
                 onClick={handleDeposit}
                 disabled={!amount || parseFloat(amount) <= 0 || isLoading}
-                className="w-full h-14 gold-gradient text-white border-none rounded-2xl font-black italic uppercase tracking-widest shadow-xl hover:scale-[1.01] transition-all disabled:opacity-50 disabled:scale-100"
+                className="w-full h-14 bg-[#111111] hover:bg-[#222222] text-white border-none rounded-2xl font-semibold uppercase tracking-widest shadow-xl hover:scale-[1.01] transition-all disabled:opacity-50 disabled:scale-100"
               >
                 <span className="flex items-center gap-3">
                   DEPOSIT KE VAULT <ArrowRight className="w-5 h-5" />

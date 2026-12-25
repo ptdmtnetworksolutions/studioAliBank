@@ -97,7 +97,7 @@ export function GasStation() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/50 hover:bg-muted transition-all group active:scale-95 border border-border shadow-sm">
+        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF9F6] hover:bg-muted transition-all group active:scale-95 border border-[#DFDAD0] shadow-sm">
           <div className="w-5 h-5 flex items-center justify-center relative">
              <Fuel className={cn("w-4 h-4 transition-colors", isError ? "text-rose-500" : "text-muted-foreground group-hover:text-primary")} />
              <div className={cn(
@@ -116,29 +116,29 @@ export function GasStation() {
         </button>
       </PopoverTrigger>
       
-      <PopoverContent className="w-[360px] rounded-[2.5rem] p-8 bg-popover border border-border shadow-2xl z-[100]" align="end" sideOffset={15}>
+      <PopoverContent className="w-[360px] rounded-2xl p-8 bg-popover border border-[#DFDAD0] shadow-2xl z-[100]" align="end" sideOffset={15}>
         <div className="space-y-8">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <h3 className="text-sm font-black text-foreground italic uppercase">Gas Terminal Pro</h3>
+              <h3 className="text-sm font-semibold text-foreground uppercase">Gas Terminal Pro</h3>
               <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Real-time Network Feed</p>
             </div>
             <div className="flex items-center gap-2">
               <Switch checked={isEip1559} onCheckedChange={setIsEip1559} className="scale-75 data-[state=checked]:bg-primary" />
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-tighter italic">EIP 1559</span>
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-tight">EIP 1559</span>
             </div>
           </div>
 
           {isError ? (
             <div className="p-6 rounded-2xl bg-rose-500/5 border border-rose-500/10 text-center space-y-4">
                <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-               <p className="text-[10px] font-bold text-rose-600 uppercase italic">Node Jaringan Sedang Offline</p>
-               <Button onClick={() => { setIsLoading(true); fetchGasPrices(); }} size="sm" variant="outline" className="h-8 rounded-lg text-[9px] font-black uppercase">Hubungkan Kembali</Button>
+               <p className="text-[10px] font-bold text-rose-600 uppercase">Node Jaringan Sedang Offline</p>
+               <Button onClick={() => { setIsLoading(true); fetchGasPrices(); }} size="sm" variant="outline" className="h-8 rounded-lg text-[9px] font-semibold uppercase">Hubungkan Kembali</Button>
             </div>
           ) : (
             <>
               <div className="space-y-4">
-                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Pilih Node Jaringan</label>
+                <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest ml-1">Pilih Node Jaringan</label>
                 <Select 
                   value={selectedNetwork.id} 
                   onValueChange={(val) => {
@@ -147,22 +147,22 @@ export function GasStation() {
                     setIsLoading(true);
                   }}
                 >
-                  <SelectTrigger className="h-14 rounded-2xl bg-muted/50 border-border px-5 focus:ring-0 focus:ring-offset-0 group hover:border-primary/20 transition-all text-foreground">
+                  <SelectTrigger className="h-14 rounded-2xl bg-[#FAF9F6] border-[#DFDAD0] px-5 focus:ring-0 focus:ring-offset-0 group hover:border-primary/20 transition-all text-foreground">
                     <div className="flex items-center gap-3">
                       <div className={cn("w-6 h-6 rounded-full flex items-center justify-center", selectedNetwork.color)}>
                         <selectedNetwork.icon className="w-5 h-5" />
                       </div>
-                      <SelectValue className="font-bold uppercase italic" />
+                      <SelectValue className="font-bold uppercase" />
                     </div>
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl border-border shadow-2xl p-2 bg-popover text-foreground">
+                  <SelectContent className="rounded-2xl border-[#DFDAD0] shadow-2xl p-2 bg-popover text-foreground">
                     {NETWORKS.map(net => (
                       <SelectItem key={net.id} value={net.id} className="rounded-xl p-3 focus:bg-muted cursor-pointer">
                         <div className="flex items-center gap-3">
                           <div className={cn("w-5 h-5 rounded-full flex items-center justify-center", net.color)}>
                             <net.icon className="w-4 h-4" />
                           </div>
-                          <span className="font-black italic text-xs uppercase">{net.name}</span>
+                          <span className="font-semibold text-xs uppercase">{net.name}</span>
                         </div>
                       </SelectItem>
                     ))}
@@ -170,18 +170,18 @@ export function GasStation() {
                 </Select>
               </div>
 
-              <div className="flex items-center justify-between px-1 bg-muted/30 p-4 rounded-2xl border border-border">
-                <span className="text-[11px] font-black text-muted-foreground uppercase italic">Base Network Fee</span>
-                <span className="text-sm font-black text-foreground italic">
+              <div className="flex items-center justify-between px-1 bg-[#FAF9F6] p-4 rounded-2xl border border-[#DFDAD0]">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase">Base Network Fee</span>
+                <span className="text-sm font-semibold text-foreground">
                   {isLoading ? "0.00" : parseFloat(gasData?.estimatedBaseFee || "0").toFixed(4)} GWEI
                 </span>
               </div>
 
-              <Card className="border-border bg-muted/20 rounded-3xl p-6 shadow-none">
+              <Card className="border-[#DFDAD0] bg-muted/20 rounded-3xl p-6 shadow-none">
                 <div className="space-y-6">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-green-600" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground italic">Priority Tips (GWEI)</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Priority Tips (GWEI)</span>
                   </div>
                   
                   <div className="space-y-5">
@@ -211,7 +211,7 @@ export function GasStation() {
 
               <Button 
                 onClick={() => router.push('/crypto/convert')}
-                className="w-full h-16 bg-foreground text-background hover:opacity-90 rounded-3xl font-black italic uppercase text-xs tracking-[0.2em] transition-all active:scale-95 shadow-xl"
+                className="w-full h-16 bg-foreground text-background hover:opacity-90 rounded-3xl font-semibold uppercase text-xs tracking-[0.2em] transition-all active:scale-95 shadow-xl"
               >
                 GET MORE {selectedNetwork.symbol} <RefreshCw className={cn("w-4 h-4 ml-2", isLoading && "animate-spin")} />
               </Button>
@@ -220,7 +220,7 @@ export function GasStation() {
 
           <div className="flex items-center justify-center gap-3 opacity-40 grayscale">
             <LogoIcon className="w-4 h-4" />
-            <span className="text-[8px] font-black uppercase tracking-[0.3em] italic text-foreground">AliBank Infrastructure V3</span>
+            <span className="text-[8px] font-semibold uppercase tracking-[0.3em] text-foreground">AliBank Infrastructure V3</span>
           </div>
         </div>
       </PopoverContent>
@@ -236,11 +236,11 @@ function GasPriceRow({ label, value, color, desc }: { label: string, value: stri
           <span className={cn("text-sm font-black italic", color || "text-foreground")}>{label}</span>
           <Info className="w-3 h-3 text-muted-foreground/30" />
         </div>
-        <p className="text-[8px] font-bold text-muted-foreground uppercase italic">{desc}</p>
+        <p className="text-[8px] font-bold text-muted-foreground uppercase">{desc}</p>
       </div>
       <div className="flex items-center gap-1.5">
-        <span className="text-base font-black text-foreground italic tracking-tighter">{value}</span>
-        <span className="text-[9px] font-black text-muted-foreground uppercase italic">GWEI</span>
+        <span className="text-base font-semibold text-foreground tracking-tight">{value}</span>
+        <span className="text-[9px] font-semibold text-muted-foreground uppercase">GWEI</span>
       </div>
     </div>
   );

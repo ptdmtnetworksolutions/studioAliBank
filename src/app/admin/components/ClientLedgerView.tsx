@@ -373,7 +373,7 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
     <div className="animate-in fade-in duration-700 space-y-10">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h2 className="text-3xl font-black italic uppercase tracking-tighter text-foreground">Buku Besar & Matriks Hutang</h2>
+          <h2 className="text-3xl font-serif font-bold tracking-tight text-foreground">Buku Besar & Matriks Hutang</h2>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Terminal Rekonsiliasi Aset Ilegal (IDR & Kripto)</p>
         </div>
         <div className="relative w-full max-w-md">
@@ -390,7 +390,7 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
       {!selectedUser ? (
         <div className="space-y-6">
           <div className="flex items-center justify-between px-2">
-            <h4 className="text-[10px] font-black uppercase text-muted-foreground tracking-widest italic">
+            <h4 className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest">
               Daftar Nasabah Terdaftar ({suggestions.length} dari {allUsers?.length || 0} Akun)
             </h4>
           </div>
@@ -400,26 +400,26 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
               <Card 
                 key={u.id}
                 onClick={() => setSelectedUser(u)}
-                className="p-6 rounded-[2rem] bg-card border border-border/50 hover:border-primary/40 cursor-pointer transition-all hover:scale-[1.02] active:scale-95 group shadow-sm"
+                className="p-6 rounded-2xl bg-white border border-[#DFDAD0]/50 hover:border-primary/40 cursor-pointer transition-all hover:scale-[1.02] active:scale-95 group shadow-sm"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl gold-gradient flex items-center justify-center p-0.5 shrink-0">
-                    <div className="w-full h-full rounded-2xl bg-background flex items-center justify-center overflow-hidden">
+                  <div className="w-12 h-12 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center p-0.5 shrink-0">
+                    <div className="w-full h-full rounded-2xl bg-[#FAF9F6] flex items-center justify-center overflow-hidden">
                       <UserAvatar avatarUrl={u.avatarUrl} photoURL={u.photoURL} name={u.name} email={u.email} size={48} />
                     </div>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h5 className="text-sm font-black italic uppercase text-foreground leading-none truncate">{u.name}</h5>
+                    <h5 className="text-sm font-semibold uppercase text-foreground leading-none truncate">{u.name}</h5>
                     <p className="text-[9px] font-bold text-muted-foreground mt-1.5 uppercase truncate">{u.email}</p>
                     <div className="flex items-center gap-2 mt-2 flex-wrap">
                       <span className="text-[8px] font-mono font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
                         UID: {u.accountNumber || '-'}
                       </span>
-                      <span className="text-[9px] font-black italic text-foreground">
+                      <span className="text-[9px] font-semibold text-foreground">
                         Rp {(u.totalBalance || 0).toLocaleString('id-ID')}
                       </span>
                       {(u.cryptoBalances?.ALX || 0) > 0 && (
-                        <span className="text-[9px] font-black italic text-primary">
+                        <span className="text-[9px] font-semibold text-primary">
                           • {(u.cryptoBalances?.ALX || 0).toLocaleString('id-ID', { maximumFractionDigits: 4 })} ALX
                         </span>
                       )}
@@ -434,22 +434,22 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
       ) : (
         <div className="space-y-10 animate-in slide-in-from-bottom-6 duration-700">
           {/* USER CONTEXT PANEL */}
-          <div className="flex flex-col md:flex-row items-center gap-8 bg-card p-8 rounded-[3rem] shadow-sm relative overflow-hidden border border-border/50">
+          <div className="flex flex-col md:flex-row items-center gap-8 bg-card p-8 rounded-2xl shadow-sm relative overflow-hidden border border-[#DFDAD0]">
             <div className="absolute top-0 right-0 p-8 opacity-5"><ShieldCheck className="w-48 h-48 text-primary" /></div>
             
-            <div className="w-32 h-32 rounded-[2.5rem] gold-gradient flex items-center justify-center p-1.5 shadow-2xl relative z-10">
-              <div className="w-full h-full rounded-[2.2rem] bg-background flex items-center justify-center overflow-hidden border-[6px] border-background">
+            <div className="w-32 h-32 rounded-2xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center p-1.5 shadow-2xl relative z-10">
+              <div className="w-full h-full rounded-[2.2rem] bg-[#FAF9F6] flex items-center justify-center overflow-hidden border-[6px] border-background">
                 <UserAvatar avatarUrl={selectedUser?.avatarUrl} photoURL={selectedUser?.photoURL} name={selectedUser?.name} email={selectedUser?.email} size={128} />
               </div>
             </div>
 
             <div className="flex-1 text-center md:text-left space-y-2 relative z-10">
-              <h3 className="text-3xl font-black italic uppercase tracking-tighter">{selectedUser.name}</h3>
+              <h3 className="text-3xl font-semibold uppercase tracking-tight">{selectedUser.name}</h3>
               <p className="text-xs font-bold text-muted-foreground uppercase">{selectedUser.email}</p>
               <div className="flex flex-wrap gap-4 pt-4 justify-center md:justify-start">
-                 <div className="p-3 bg-muted rounded-xl border border-border"><p className="text-[8px] font-black text-muted-foreground uppercase">UID Rekening</p><p className="text-xs font-mono font-bold">{selectedUser.accountNumber}</p></div>
-                 <div className="p-3 bg-muted rounded-xl border border-border"><p className="text-[8px] font-black text-muted-foreground uppercase">Level</p><p className="text-xs font-black italic uppercase">{selectedUser.tier || 'Regular'}</p></div>
-                 <div className="p-3 bg-muted rounded-xl border border-border"><p className="text-[8px] font-black text-muted-foreground uppercase">Audit Status</p><p className={cn("text-xs font-black italic uppercase", ledgerStats.totalTotalDebt > 1000 ? "text-rose-600" : "text-green-600")}>{ledgerStats.totalTotalDebt > 1000 ? 'RISIKO TINGGI' : 'BERSIH'}</p></div>
+                 <div className="p-3 bg-muted rounded-xl border border-[#DFDAD0]"><p className="text-[8px] font-semibold text-muted-foreground uppercase">UID Rekening</p><p className="text-xs font-mono font-bold">{selectedUser.accountNumber}</p></div>
+                 <div className="p-3 bg-muted rounded-xl border border-[#DFDAD0]"><p className="text-[8px] font-semibold text-muted-foreground uppercase">Level</p><p className="text-xs font-semibold uppercase">{selectedUser.tier || 'Regular'}</p></div>
+                 <div className="p-3 bg-muted rounded-xl border border-[#DFDAD0]"><p className="text-[8px] font-semibold text-muted-foreground uppercase">Audit Status</p><p className={cn("text-xs font-semibold uppercase", ledgerStats.totalTotalDebt > 1000 ? "text-rose-600" : "text-green-600")}>{ledgerStats.totalTotalDebt > 1000 ? 'RISIKO TINGGI' : 'BERSIH'}</p></div>
               </div>
             </div>
 
@@ -460,7 +460,7 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
 
           {/* TOTAL DEBT ALERT */}
           {ledgerStats.totalTotalDebt > 1000 && (
-            <Card className="p-8 bg-rose-600 text-white rounded-[2.5rem] border-none shadow-2xl relative overflow-hidden">
+            <Card className="p-8 bg-rose-600 text-white rounded-2xl border-none shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 p-8 opacity-10"><Skull className="w-32 h-32" /></div>
               <div className="flex flex-col md:flex-row items-center gap-8 relative z-10">
                 <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center animate-pulse shrink-0">
@@ -468,18 +468,18 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
                 </div>
                 <div className="flex-1 space-y-4">
                   <div>
-                    <h4 className="text-2xl font-black uppercase italic tracking-tighter">DETEKSI HUTANG MULTI-ASET ILEGAL</h4>
-                    <p className="text-sm font-bold uppercase opacity-80">Total kewajiban nasabah yang tidak ter-audit: <span className="underline decoration-2 text-yellow-300 font-black">Rp {ledgerStats.totalTotalDebt.toLocaleString()}</span></p>
+                    <h4 className="text-2xl font-semibold uppercase tracking-tight">DETEKSI HUTANG MULTI-ASET ILEGAL</h4>
+                    <p className="text-sm font-bold uppercase opacity-80">Total kewajiban nasabah yang tidak ter-audit: <span className="underline decoration-2 text-yellow-300 font-semibold">Rp {ledgerStats.totalTotalDebt.toLocaleString()}</span></p>
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {ledgerStats.illegalDebtIdr > 1000 && (
-                      <div className="bg-black/10 p-3 rounded-xl"><p className="text-[9px] font-black uppercase">Hutang IDR</p><p className="text-xs font-black italic">Rp {ledgerStats.illegalDebtIdr.toLocaleString()}</p></div>
+                      <div className="bg-black/10 p-3 rounded-xl"><p className="text-[9px] font-semibold uppercase">Hutang IDR</p><p className="text-xs font-semibold">Rp {ledgerStats.illegalDebtIdr.toLocaleString()}</p></div>
                     )}
                     {ledgerStats.cryptoDebtBreakdown.map((c: any) => (
                       <div key={c.asset} className="bg-black/10 p-3 rounded-xl">
-                        <p className="text-[9px] font-black uppercase">Hutang {c.asset}</p>
-                        <p className="text-xs font-black italic">{c.amount.toFixed(6)} {c.asset}</p>
+                        <p className="text-[9px] font-semibold uppercase">Hutang {c.asset}</p>
+                        <p className="text-xs font-semibold">{c.amount.toFixed(6)} {c.asset}</p>
                       </div>
                     ))}
                   </div>
@@ -511,19 +511,19 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <Card className="lg:col-span-8 border-none bg-card rounded-[3rem] overflow-hidden shadow-sm">
-              <div className="p-8 border-b border-border bg-muted/30 flex justify-between items-center">
-                <h4 className="text-lg font-black italic uppercase tracking-tighter flex items-center gap-3">
+            <Card className="lg:col-span-8 border-none bg-card rounded-2xl overflow-hidden shadow-sm">
+              <div className="p-8 border-b border-[#DFDAD0] bg-[#FAF9F6] flex justify-between items-center">
+                <h4 className="text-lg font-semibold uppercase tracking-tight flex items-center gap-3">
                   <History className="w-5 h-5 text-primary" /> Log Riwayat Transaksi Resmi
                 </h4>
-                <button className="h-10 px-5 rounded-xl gold-gradient text-white flex items-center gap-2 text-[10px] font-black uppercase italic shadow-lg">
+                <button className="h-10 px-5 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-[10px] font-semibold uppercase shadow-lg">
                   <Download className="w-3.5 h-3.5 mr-2" /> Download Laporan Forensik
                 </button>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left min-w-[800px]">
-                  <thead className="bg-muted/50 text-[10px] font-black uppercase text-muted-foreground tracking-widest border-b border-border">
+                  <thead className="bg-[#FAF9F6] text-[10px] font-semibold uppercase text-muted-foreground tracking-widest border-b border-[#DFDAD0]">
                     <tr>
                       <th className="px-8 py-6">Timestamp</th>
                       <th className="px-8 py-6">Aktivitas</th>
@@ -535,20 +535,20 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
                     {isLoading ? (
                       <tr><td colSpan={4} className="py-20 text-center"><Loader2 className="w-10 h-10 animate-spin text-primary mx-auto" /></td></tr>
                     ) : userTxs.map((tx) => (
-                      <tr key={tx.id} className="hover:bg-muted/30 transition-colors">
+                      <tr key={tx.id} className="hover:bg-[#FAF9F6] transition-colors">
                         <td className="px-8 py-5">
                           <p className="text-[10px] font-mono font-bold text-muted-foreground">
                             {tx.timestamp?.toDate ? tx.timestamp.toDate().toLocaleString('id-ID') : tx.date}
                           </p>
                         </td>
                         <td className="px-8 py-5">
-                          <Badge variant="outline" className="border-none text-[8px] font-black uppercase px-2 h-4 bg-muted text-foreground mb-1">{tx.category || 'Aktivitas'}</Badge>
-                          <p className="text-[10px] font-black uppercase italic text-foreground">{tx.description}</p>
+                          <Badge variant="outline" className="border-none text-[8px] font-semibold uppercase px-2 h-4 bg-muted text-foreground mb-1">{tx.category || 'Aktivitas'}</Badge>
+                          <p className="text-[10px] font-semibold uppercase text-foreground">{tx.description}</p>
                         </td>
                         <td className="px-8 py-5">
-                          <p className="text-[10px] font-black uppercase italic">{tx.gateway || "Internal Node"}</p>
+                          <p className="text-[10px] font-semibold uppercase">{tx.gateway || "Internal Node"}</p>
                         </td>
-                        <td className="px-8 py-5 text-right font-black italic">
+                        <td className="px-8 py-5 text-right font-semibold">
                           <span className={tx.type === 'income' ? "text-green-600" : "text-rose-600"}>
                             {tx.type === 'income' ? '+' : '-'}
                             {tx.amount ? `Rp${tx.amount.toLocaleString()}` : `${tx.cryptoAmount || tx.toAmount || tx.fromAmount || 0} ${tx.cryptoCurrency || tx.toCurrency || tx.fromCurrency}`}
@@ -558,9 +558,9 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
                     ))}
                     {!isLoading && userTxs.length === 0 && (
                       <tr>
-                        <td colSpan={4} className="py-20 text-center opacity-40 italic">
+                        <td colSpan={4} className="py-20 text-center opacity-40">
                           <Skull className="w-12 h-12 mx-auto mb-2" />
-                          <p className="text-xs font-black uppercase">TIDAK ADA RIWAYAT SAH DITEMUKAN UNTUK SALDO INI.</p>
+                          <p className="text-xs font-semibold uppercase">TIDAK ADA RIWAYAT SAH DITEMUKAN UNTUK SALDO INI.</p>
                         </td>
                       </tr>
                     )}
@@ -570,16 +570,16 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
             </Card>
 
             <div className="lg:col-span-4 space-y-6">
-              <h4 className="text-sm font-black uppercase italic tracking-widest px-2 flex items-center gap-2">
+              <h4 className="text-sm font-semibold uppercase tracking-widest px-2 flex items-center gap-2">
                 <HandCoins className="w-4 h-4 text-primary" /> Piutang Bank (Pending)
               </h4>
               
               {pendingTopups.length > 0 ? (
                 <div className="space-y-4">
                   {pendingTopups.map((req) => (
-                    <Card key={req.id} className="p-6 rounded-[2rem] bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-4">
+                    <Card key={req.id} className="p-6 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-4">
                       <div className="flex justify-between items-start">
-                        <Badge className="bg-amber-500 text-white font-black text-[8px] h-5 uppercase italic">PENDING VERIFICATION</Badge>
+                        <Badge className="bg-amber-500 text-white font-semibold text-[8px] h-5 uppercase">PENDING VERIFICATION</Badge>
                         <Clock className="w-4 h-4 text-amber-500" />
                       </div>
                       <p className="text-[10px] font-bold text-foreground leading-relaxed uppercase">
@@ -589,9 +589,9 @@ export function ClientLedgerView({ allUsers, globalSearch = "" }: { allUsers: an
                   ))}
                 </div>
               ) : (
-                <Card className="p-8 rounded-[2rem] border-2 border-dashed border-border flex flex-col items-center justify-center text-center opacity-40 space-y-3">
+                <Card className="p-8 rounded-2xl border-2 border-dashed border-[#DFDAD0] flex flex-col items-center justify-center text-center opacity-40 space-y-3">
                    <CheckCircle2 className="w-10 h-10" />
-                   <p className="text-[10px] font-bold uppercase italic leading-tight">Tidak ada piutang pending.</p>
+                   <p className="text-[10px] font-bold uppercase leading-tight">Tidak ada piutang pending.</p>
                 </Card>
               )}
             </div>
@@ -612,12 +612,12 @@ function LedgerStatCard({ label, value, sub, icon: Icon, color, isAnomaly }: any
         <div className={cn("w-12 h-12 rounded-2xl bg-muted flex items-center justify-center", color)}>
           <Icon className="w-6 h-6" />
         </div>
-        {isAnomaly && <Badge className="bg-rose-600 text-white font-black text-[7px] uppercase italic">ANOMALY</Badge>}
+        {isAnomaly && <Badge className="bg-rose-600 text-white font-semibold text-[7px] uppercase">ANOMALY</Badge>}
       </div>
       <div>
-        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest leading-none mb-1.5">{label}</p>
+        <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1.5">{label}</p>
         <p className={cn("text-xl font-black italic tracking-tighter truncate", color)}>{value}</p>
-        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60 italic">{sub}</p>
+        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60">{sub}</p>
       </div>
     </Card>
   );

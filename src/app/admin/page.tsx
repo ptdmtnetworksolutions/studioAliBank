@@ -285,7 +285,7 @@ function AdminContent() {
     }
   };
 
-  if (userLoading || !user || !isAuthorized) return <div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin text-primary w-10 h-10" /></div>;
+  if (userLoading || !user || !isAuthorized) return <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]"><Loader2 className="animate-spin text-primary w-10 h-10" /></div>;
 
   const NavItems = () => (
     <>
@@ -305,20 +305,20 @@ function AdminContent() {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
-      <aside className="hidden md:flex w-72 bg-card border-r border-border flex-col fixed top-0 h-screen z-50">
+    <div className="min-h-screen bg-[#FAF9F6] text-foreground transition-colors duration-300">
+      <aside className="hidden md:flex w-72 bg-card border-r border-[#DFDAD0] flex-col fixed top-0 h-screen z-50">
         <div className="p-8 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl gold-gradient p-2 flex items-center justify-center shadow-lg"><LogoIcon className="text-white" /></div>
-          <span className="font-bold text-xl tracking-tighter italic uppercase">AliBank</span>
+          <div className="w-10 h-10 rounded-xl bg-[#111111] hover:bg-[#222222] text-white p-2 flex items-center justify-center shadow-lg"><LogoIcon className="text-white" /></div>
+          <span className="font-bold text-xl tracking-tight uppercase">AliBank</span>
         </div>
         <nav className="flex-1 px-4 space-y-2 pt-4 overflow-y-auto no-scrollbar">
           <NavItems />
         </nav>
         <div className="p-6 mt-auto space-y-6">
-          <div className="bg-muted/50 rounded-2xl p-4 border border-border">
+          <div className="bg-[#FAF9F6] rounded-2xl p-4 border border-[#DFDAD0]">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[10px] font-black uppercase text-muted-foreground">Tema</span>
-              <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="w-8 h-8 rounded-lg bg-background border border-border flex items-center justify-center">
+              <span className="text-[10px] font-semibold uppercase text-muted-foreground">Tema</span>
+              <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="w-8 h-8 rounded-lg bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-center">
                 {theme === 'dark' ? <Sun className="w-4 h-4 text-primary" /> : <Moon className="w-4 h-4" />}
               </button>
             </div>
@@ -327,8 +327,8 @@ function AdminContent() {
         </div>
       </aside>
 
-      <main className="md:ml-72 flex-1 flex flex-col min-w-0 bg-background min-h-screen">
-        <header className="h-20 bg-card border-b border-border flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
+      <main className="md:ml-72 flex-1 flex flex-col min-w-0 bg-[#FAF9F6] min-h-screen">
+        <header className="h-20 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
           <div className="flex items-center gap-4">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -336,18 +336,18 @@ function AdminContent() {
                   <Menu className="w-6 h-6 text-foreground" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[85vw] p-0 bg-card border-r border-border">
+              <SheetContent side="left" className="w-[85vw] p-0 bg-card border-r border-[#DFDAD0]">
                 <SheetHeader className="p-8 flex-row items-center gap-3 text-left">
-                  <div className="w-10 h-10 rounded-xl gold-gradient p-2 flex items-center justify-center shadow-lg"><LogoIcon className="text-white" /></div>
+                  <div className="w-10 h-10 rounded-xl bg-[#111111] hover:bg-[#222222] text-white p-2 flex items-center justify-center shadow-lg"><LogoIcon className="text-white" /></div>
                   <div>
-                    <SheetTitle className="font-bold text-xl tracking-tighter italic uppercase">AliBank</SheetTitle>
+                    <SheetTitle className="font-bold text-xl tracking-tight uppercase">AliBank</SheetTitle>
                     <SheetDescription className="text-[8px] font-bold uppercase text-muted-foreground">Control Center V3</SheetDescription>
                   </div>
                 </SheetHeader>
                 <nav className="px-4 space-y-2 py-4 h-[calc(100vh-160px)] overflow-y-auto no-scrollbar">
                   <NavItems />
                 </nav>
-                <div className="p-6 border-t border-border mt-auto">
+                <div className="p-6 border-t border-[#DFDAD0] mt-auto">
                    <SidebarItem icon={LogOut} label="Keluar" className="text-rose-500" onClick={handleAdminLogout} />
                 </div>
               </SheetContent>
@@ -366,11 +366,11 @@ function AdminContent() {
 
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
-              <p className="text-sm font-black leading-none">{user?.displayName || "Super Admin"}</p>
+              <p className="text-sm font-semibold leading-none">{user?.displayName || "Super Admin"}</p>
               <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase">AliBank Web3 Node</p>
             </div>
-            <div className="w-10 h-10 rounded-3xl gold-gradient p-[2px]">
-              <div className="w-full h-full rounded-3xl bg-background flex items-center justify-center overflow-hidden border-2 border-background">
+            <div className="w-10 h-10 rounded-3xl bg-[#111111] hover:bg-[#222222] text-white p-[2px]">
+              <div className="w-full h-full rounded-3xl bg-[#FAF9F6] flex items-center justify-center overflow-hidden border-2 border-background">
                 <UserAvatar photoURL={user?.photoURL} name={user?.displayName || "Super Admin"} email={user?.email} size={40} />
               </div>
             </div>
@@ -426,12 +426,12 @@ function AdminContent() {
 function SidebarItem({ icon: Icon, label, active, onClick, className }: any) {
   return (
     <button onClick={onClick} className={cn("w-full flex items-center justify-between px-6 py-4 rounded-2xl transition-all duration-300 group", active ? "bg-primary/10 text-primary shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground", className)}>
-      <div className="flex items-center gap-4"><Icon className={cn("w-5 h-5", active ? "text-primary" : "text-muted-foreground")} /><span className={cn("text-sm font-black italic uppercase tracking-tight", active ? "opacity-100" : "opacity-80")}>{label}</span></div>
+      <div className="flex items-center gap-4"><Icon className={cn("w-5 h-5", active ? "text-primary" : "text-muted-foreground")} /><span className={cn("text-sm font-semibold uppercase tracking-tight", active ? "opacity-100" : "opacity-80")}>{label}</span></div>
       {active && <div className="w-1.5 h-1.5 rounded-full bg-primary" />}
     </button>
   );
 }
 
 export default function AdminControlPage() {
-  return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><Loader2 className="animate-spin text-primary w-10 h-10" /></div>}><AdminContent /></Suspense>;
+  return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]"><Loader2 className="animate-spin text-primary w-10 h-10" /></div>}><AdminContent /></Suspense>;
 }

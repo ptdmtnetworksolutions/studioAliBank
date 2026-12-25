@@ -452,23 +452,23 @@ function MobileHomePageContent() {
   };
 
   if (!mounted || userLoading || !user) return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6]">
       <Loader2 className="w-8 h-8 animate-spin text-primary" />
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-background pb-32">
+    <div className="min-h-screen bg-[#FAF9F6] pb-32">
       {/* HEADER SECTION */}
-      <header className="px-4 h-14 flex items-center justify-between sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/40">
+      <header className="px-4 h-14 flex items-center justify-between sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0]">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-border cursor-pointer shrink-0" onClick={() => router.push('/profile')}>
+          <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-[#DFDAD0] cursor-pointer shrink-0" onClick={() => router.push('/profile')}>
             <UserAvatar avatarUrl={userData?.avatarUrl} photoURL={user?.photoURL} name={userData?.name} email={user?.email} size={32} />
           </div>
           <div className="relative cursor-pointer shrink-0" onClick={() => router.push('/notifications')}>
             <MessageSquareText className="w-6 h-6" />
             {unreadNotifications && unreadNotifications.length > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 bg-primary text-primary-foreground text-[9px] font-black rounded-full flex items-center justify-center border-2 border-background px-1">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 bg-primary text-primary-foreground text-[9px] font-semibold rounded-full flex items-center justify-center border-2 border-background px-1">
                 {unreadNotifications.length}
               </span>
             )}
@@ -476,8 +476,8 @@ function MobileHomePageContent() {
         </div>
         
         <div className="flex bg-muted/60 p-1 rounded-lg">
-          <button onClick={() => switchTab('bursa')} className={cn("px-4 py-1.5 text-[10px] font-black uppercase italic rounded-md transition-all", activeTab === 'bursa' ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")}>Bursa</button>
-          <button onClick={() => switchTab('dompet')} className={cn("px-4 py-1.5 text-[10px] font-black uppercase italic rounded-md transition-all", activeTab === 'dompet' ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")}>Dompet</button>
+          <button onClick={() => switchTab('bursa')} className={cn("px-4 py-1.5 text-[10px] font-semibold uppercase rounded-md transition-all", activeTab === 'bursa' ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")}>Bursa</button>
+          <button onClick={() => switchTab('dompet')} className={cn("px-4 py-1.5 text-[10px] font-semibold uppercase rounded-md transition-all", activeTab === 'dompet' ? "bg-background shadow-sm text-foreground" : "text-muted-foreground")}>Dompet</button>
         </div>
 
         <div className="flex items-center gap-3">
@@ -493,7 +493,7 @@ function MobileHomePageContent() {
             <div className="flex items-center gap-3">
               <ShieldAlert className="w-6 h-6 shrink-0" />
               <div>
-                <p className="text-xs font-black uppercase italic leading-none">Restriksi Akun Aktif</p>
+                <p className="text-xs font-semibold uppercase leading-none">Restriksi Akun Aktif</p>
                 <p className="text-[8px] font-bold uppercase opacity-80 mt-1">Harap lunasi kewajiban Rp{debtInfo.totalDebtValIdr.toLocaleString('id-ID')}</p>
               </div>
             </div>
@@ -507,10 +507,10 @@ function MobileHomePageContent() {
         
         {/* ESTIMATED BALANCE DISPLAY */}
         <div className="space-y-1">
-          <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest italic leading-none">
+          <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none">
             {activeTab === 'bursa' ? "Total Nilai Estimasi (IDR)" : "Total Nilai Estimasi (USD)"}
           </p>
-          <h1 className="text-4xl font-black italic tracking-tighter">
+          <h1 className="text-4xl font-serif font-bold tracking-tight">
             {activeTab === 'bursa' 
               ? `Rp${totalValueCalculated.toLocaleString('id-ID', { maximumFractionDigits: 0 })}` 
               : `US$${totalValueUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
@@ -539,13 +539,13 @@ function MobileHomePageContent() {
               className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-primary/10 to-amber-500/5 border border-primary/20 flex items-center justify-between cursor-pointer hover:border-primary/40 transition-all shadow-sm"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-white shadow-md">
+                <div className="w-11 h-11 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center text-white shadow-md">
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-xs font-black uppercase italic tracking-tight text-foreground">Mesin EDC Mandiri (NFC SoftPOS)</p>
-                    <Badge className="bg-emerald-500/10 text-emerald-500 border-none text-[7px] font-black uppercase px-1.5 py-0">Siap Tap</Badge>
+                    <p className="text-xs font-semibold uppercase tracking-tight text-foreground">Mesin EDC Mandiri (NFC SoftPOS)</p>
+                    <Badge className="bg-emerald-500/10 text-emerald-500 border-none text-[7px] font-semibold uppercase px-1.5 py-0">Siap Tap</Badge>
                   </div>
                   <p className="text-[8px] font-bold text-muted-foreground uppercase mt-0.5">Beli Kripto instan cukup Tap Kartu Debit/Kredit ke HP</p>
                 </div>
@@ -555,26 +555,26 @@ function MobileHomePageContent() {
 
             {/* INTERACTIVE GAMES SECTION */}
             <section className="space-y-4">
-              <h3 className="text-xs font-black uppercase italic text-muted-foreground tracking-widest">Game Populer</h3>
+              <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-widest">Game Populer</h3>
               <div className="grid grid-cols-2 gap-4">
-                <Card className="p-4 bg-muted/40 border border-border/80 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-muted/80 transition-all shadow-sm" onClick={() => router.push('/crypto/trade-pro/btc')}>
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-black italic shrink-0">Tx</div>
+                <Card className="p-4 bg-[#FAF9F6] border border-[#DFDAD0] rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-muted/80 transition-all shadow-sm" onClick={() => router.push('/crypto/trade-pro/btc')}>
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-semibold shrink-0">Tx</div>
                   <div className="min-w-0">
-                    <p className="text-xs font-black uppercase italic leading-tight">Trade X</p>
+                    <p className="text-xs font-semibold uppercase leading-tight">Trade X</p>
                     <span className="text-[7px] font-bold text-muted-foreground uppercase leading-none block mt-0.5">Trading Game</span>
                   </div>
                 </Card>
-                <Card className="p-4 bg-muted/40 border border-border/80 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-muted/80 transition-all shadow-sm" onClick={() => router.push('/games/spin')}>
+                <Card className="p-4 bg-[#FAF9F6] border border-[#DFDAD0] rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-muted/80 transition-all shadow-sm" onClick={() => router.push('/games/spin')}>
                   <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center text-orange-500 shrink-0"><RotateCw className="w-5 h-5" /></div>
                   <div className="min-w-0">
-                    <p className="text-xs font-black uppercase italic leading-tight">Ali Spin</p>
+                    <p className="text-xs font-semibold uppercase leading-tight">Ali Spin</p>
                     <span className="text-[7px] font-bold text-muted-foreground uppercase leading-none block mt-0.5">Fortune Wheel</span>
                   </div>
                 </Card>
-                <Card className="p-4 bg-muted/40 border border-border/80 rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-muted/80 transition-all shadow-sm col-span-2" onClick={() => router.push('/games/moba')}>
+                <Card className="p-4 bg-[#FAF9F6] border border-[#DFDAD0] rounded-2xl flex items-center gap-3 cursor-pointer hover:bg-muted/80 transition-all shadow-sm col-span-2" onClick={() => router.push('/games/moba')}>
                   <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500 shrink-0"><Gamepad2 className="w-5 h-5" /></div>
                   <div className="min-w-0">
-                    <p className="text-xs font-black uppercase italic leading-tight font-extrabold text-primary">AliBank MOBA</p>
+                    <p className="text-xs font-semibold uppercase leading-tight font-extrabold text-primary">AliBank MOBA</p>
                     <span className="text-[7px] font-bold text-muted-foreground uppercase leading-none block mt-0.5">Pertempuran Hero & Klaim Token ALX</span>
                   </div>
                 </Card>
@@ -584,7 +584,7 @@ function MobileHomePageContent() {
             {/* DYNAMIC MARKET ASSETS LIST */}
             <section className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-black uppercase italic text-muted-foreground tracking-widest">Aset Populer</h3>
+                <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-widest">Aset Populer</h3>
                 {isLoading && <Loader2 className="w-4 h-4 animate-spin text-primary" />}
               </div>
               <div className="space-y-6">
@@ -606,7 +606,7 @@ function MobileHomePageContent() {
                                 if (fallback) fallback.classList.remove('hidden');
                               }}
                             />
-                            <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-lg font-black text-[10px] text-slate-400">
+                            <div className="hidden absolute inset-0 flex items-center justify-center bg-muted rounded-lg font-semibold text-[10px] text-slate-400">
                               {coin.symbol[0]}
                             </div>
                           </>
@@ -614,14 +614,14 @@ function MobileHomePageContent() {
                       </div>
                       <div>
                         <div className="flex items-center gap-1">
-                          <span className="text-sm font-black italic uppercase text-foreground">{coin.symbol}</span>
+                          <span className="text-sm font-semibold uppercase text-foreground">{coin.symbol}</span>
                           {coin.isNative && <Badge className="bg-primary/20 text-primary text-[6px] h-3 px-1 border-none leading-none">V3</Badge>}
                         </div>
                         <p className="text-[8px] font-bold text-muted-foreground uppercase">Rp{coin.baseIdr.toLocaleString('id-ID', { maximumFractionDigits: 0 })}</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-black italic text-foreground">${coin.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</p>
+                      <p className="text-sm font-semibold text-foreground">${coin.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</p>
                       <p className={cn("text-[9px] font-black italic leading-none mt-0.5", coin.change >= 0 ? "text-green-500" : "text-rose-500")}>
                         {coin.change >= 0 ? '+' : ''}{coin.change.toFixed(2)}%
                       </p>
@@ -635,7 +635,7 @@ function MobileHomePageContent() {
           /* DOMPET MODE VIEWS */
           <div className="space-y-6 animate-in slide-in-from-right-10 duration-500">
             {/* Wallet Address bar */}
-            <div className="flex items-center gap-3 bg-muted/30 px-3 py-2.5 rounded-2xl border border-border/50">
+            <div className="flex items-center gap-3 bg-[#FAF9F6] px-3 py-2.5 rounded-2xl border border-[#DFDAD0]">
               <span className="text-[10px] font-mono text-muted-foreground truncate flex-1 uppercase">
                 {userData?.walletAddress || "0xNoWalletInitialized"}
               </span>
@@ -646,7 +646,7 @@ function MobileHomePageContent() {
 
             {/* Token list with actual balances */}
             <div className="space-y-4">
-              <h3 className="text-xs font-black uppercase italic text-muted-foreground tracking-widest">Aset Saya</h3>
+              <h3 className="text-xs font-semibold uppercase text-muted-foreground tracking-widest">Aset Saya</h3>
               
               <div className="space-y-5">
                 {/* ALX */}
@@ -658,7 +658,7 @@ function MobileHomePageContent() {
                   change="+1.14%"
                   isUp={true}
                   icon={LogoIcon} 
-                  color="gold-gradient text-white"
+                  color="bg-[#111111] hover:bg-[#222222] text-white"
                   networkBadge="ALX"
                 />
 
@@ -672,7 +672,7 @@ function MobileHomePageContent() {
                      change={vaultStakingYieldAlx > 0 ? `+${vaultStakingYieldAlx.toFixed(6)} ALX (Yield)` : "+0.000000 ALX (Yield)"}
                      isUp={true}
                      icon={() => (
-                       <div className="w-full h-full flex items-center justify-center p-1 font-black text-xs">
+                       <div className="w-full h-full flex items-center justify-center p-1 font-semibold text-xs">
                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 text-white">
                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
@@ -732,7 +732,7 @@ function MobileHomePageContent() {
                   usdValue={(userData?.totalBalance ?? 0) / currentUsdtRate} 
                   change="+0.22%"
                   isUp={true}
-                  icon={() => <span className="font-black text-[10px]">Rp</span>} 
+                  icon={() => <span className="font-semibold text-[10px]">Rp</span>} 
                   color="bg-rose-600 text-white font-bold"
                   networkBadge="FIAT"
                 />
@@ -749,10 +749,10 @@ function MobileHomePageContent() {
 function ActionBtn({ icon: Icon, label, onClick }: any) {
   return (
     <button className="flex flex-col items-center gap-2 group" onClick={onClick}>
-      <div className="w-full aspect-square rounded-2xl bg-muted border border-border flex items-center justify-center transition-transform active:scale-95 group-hover:bg-muted/80">
+      <div className="w-full aspect-square rounded-2xl bg-muted border border-[#DFDAD0] flex items-center justify-center transition-transform active:scale-95 group-hover:bg-muted/80">
         <Icon className="w-5 h-5 text-foreground" />
       </div>
-      <span className="text-[10px] font-black uppercase italic tracking-widest text-muted-foreground">{label}</span>
+      <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{label}</span>
     </button>
   );
 }
@@ -767,18 +767,18 @@ function WalletAssetRow({ name, symbol, amount, usdValue, change, isUp, icon: Ic
             <Icon className="w-full h-full" />
           </div>
           <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-muted border-2 border-background rounded-full flex items-center justify-center">
-            <span className="text-[6px] font-black text-muted-foreground">{networkBadge}</span>
+            <span className="text-[6px] font-semibold text-muted-foreground">{networkBadge}</span>
           </div>
         </div>
         <div>
-          <h4 className="text-sm font-black italic uppercase text-foreground leading-none">{name}</h4>
+          <h4 className="text-sm font-semibold uppercase text-foreground leading-none">{name}</h4>
           <p className={cn("text-[9px] font-black uppercase mt-1 leading-none", isUp ? "text-green-500" : "text-rose-500")}>
             {change}
           </p>
         </div>
       </div>
       <div className="text-right">
-        <p className="text-sm font-black italic text-foreground leading-none">
+        <p className="text-sm font-semibold text-foreground leading-none">
           US${usdValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
         <p className={cn("text-[9px] font-bold text-muted-foreground uppercase mt-1 leading-none", amount <= 0 && "opacity-20")}>
@@ -792,7 +792,7 @@ function WalletAssetRow({ name, symbol, amount, usdValue, change, isUp, icon: Ic
 export default function MobileHomePage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6]">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     }>

@@ -201,39 +201,39 @@ export default function DebtRepaymentPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-background pb-20 font-body transition-colors duration-300">
-      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-background z-50 border-b border-border/50">
+    <div className="min-h-screen bg-[#FAF9F6] pb-20 font-body transition-colors duration-300">
+      <header className="px-4 h-14 flex items-center justify-between sticky top-0 bg-[#FAF9F6] z-50 border-b border-[#DFDAD0]">
         <button onClick={() => router.back()} className="p-2 hover:bg-muted rounded-full transition-colors">
           <ArrowLeft className="w-6 h-6" />
         </button>
-        <h1 className="text-sm font-black italic uppercase tracking-widest">Restrukturisasi Hutang</h1>
+        <h1 className="text-sm font-serif font-bold tracking-widest">Restrukturisasi Hutang</h1>
         <div className="w-10" />
       </header>
 
       <main className="container mx-auto px-6 pt-8 max-w-lg space-y-8">
         <div className="text-center space-y-2">
-          <div className="w-16 h-16 rounded-[2rem] bg-rose-500/10 mx-auto flex items-center justify-center mb-4"><ShieldAlert className="text-rose-600 w-8 h-8" /></div>
-          <h2 className="text-3xl font-black italic uppercase tracking-tighter">PROGRAM CICILAN V3</h2>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase italic leading-relaxed">Legalkan dana ilegal Anda melalui program cicilan 12 bulan AliBank.</p>
+          <div className="w-16 h-16 rounded-2xl bg-rose-500/10 mx-auto flex items-center justify-center mb-4"><ShieldAlert className="text-rose-600 w-8 h-8" /></div>
+          <h2 className="text-3xl font-serif font-bold tracking-tight">PROGRAM CICILAN V3</h2>
+          <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed">Legalkan dana ilegal Anda melalui program cicilan 12 bulan AliBank.</p>
         </div>
 
-        <Card className="liquid-glass border-none rounded-[2.5rem] p-8 space-y-8 shadow-2xl relative overflow-hidden">
+        <Card className="liquid-glass border-none rounded-2xl p-8 space-y-8 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-5"><FileText className="w-24 h-24" /></div>
           
           <div className="space-y-6 relative z-10">
             <div>
-              <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-1">Total Kewajiban Pokok</p>
-              <h3 className="text-3xl font-black italic text-foreground">Rp {debtInfo.totalDebtValIdr.toLocaleString()}</h3>
+              <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest mb-1">Total Kewajiban Pokok</p>
+              <h3 className="text-3xl font-semibold text-foreground">Rp {debtInfo.totalDebtValIdr.toLocaleString()}</h3>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-muted/50 border border-border">
-                <p className="text-[8px] font-black text-muted-foreground uppercase">Tenor</p>
-                <p className="text-sm font-black italic">12 Bulan</p>
+              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0]">
+                <p className="text-[8px] font-semibold text-muted-foreground uppercase">Tenor</p>
+                <p className="text-sm font-semibold">12 Bulan</p>
               </div>
-              <div className="p-4 rounded-2xl bg-muted/50 border border-border">
-                <p className="text-[8px] font-black text-muted-foreground uppercase">Bunga (Fixed)</p>
-                <p className="text-sm font-black italic text-green-600">5.00% p.a</p>
+              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0]">
+                <p className="text-[8px] font-semibold text-muted-foreground uppercase">Bunga (Fixed)</p>
+                <p className="text-sm font-semibold text-green-600">5.00% p.a</p>
               </div>
             </div>
 
@@ -242,7 +242,7 @@ export default function DebtRepaymentPage() {
             <div className="space-y-4">
               <div className="flex justify-between items-center text-[10px] font-bold uppercase text-muted-foreground">
                 <span>Cicilan Per Bulan</span>
-                <span className="text-base font-black text-primary italic">Rp {schedule.monthlyInstallment.toLocaleString()}</span>
+                <span className="text-base font-semibold text-primary">Rp {schedule.monthlyInstallment.toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center text-[10px] font-bold uppercase text-muted-foreground">
                 <span>Total Bunga</span>
@@ -255,19 +255,19 @@ export default function DebtRepaymentPage() {
         <section className="space-y-4">
           <div className="flex items-center gap-3 px-1">
              <AlertCircle className="w-5 h-5 text-rose-600" />
-             <h4 className="text-xs font-black uppercase italic text-rose-600">Ketentuan & Denda</h4>
+             <h4 className="text-xs font-semibold uppercase text-rose-600">Ketentuan & Denda</h4>
           </div>
-          <Card className="p-6 rounded-[2rem] bg-rose-600/5 border border-rose-600/10 space-y-4">
+          <Card className="p-6 rounded-2xl bg-rose-600/5 border border-rose-600/10 space-y-4">
             <div className="flex gap-4">
               <Clock className="w-6 h-6 text-rose-600 shrink-0" />
-              <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase italic">
-                Keterlambatan pembayaran cicilan bulanan akan dikenakan denda sebesar <span className="text-rose-600 font-black">1% per hari</span> dari nilai angsuran bulanan.
+              <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase">
+                Keterlambatan pembayaran cicilan bulanan akan dikenakan denda sebesar <span className="text-rose-600 font-semibold">1% per hari</span> dari nilai angsuran bulanan.
               </p>
             </div>
             <div className="flex gap-4">
               <CheckCircle2 className="w-6 h-6 text-green-600 shrink-0" />
-              <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase italic">
-                Status akun Anda akan berubah menjadi <span className="text-green-600 font-black">"Legal"</span> segera setelah kontrak ini disetujui.
+              <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase">
+                Status akun Anda akan berubah menjadi <span className="text-green-600 font-semibold">"Legal"</span> segera setelah kontrak ini disetujui.
               </p>
             </div>
           </Card>
@@ -277,13 +277,13 @@ export default function DebtRepaymentPage() {
           <Button 
             onClick={handleStartInstallment}
             disabled={isProcessing || debtInfo.totalDebtValIdr <= 0}
-            className="w-full h-16 gold-gradient text-white rounded-[2rem] font-black italic uppercase shadow-xl flex items-center justify-center gap-3"
+            className="w-full h-16 bg-[#111111] hover:bg-[#222222] text-white rounded-2xl font-semibold uppercase shadow-xl flex items-center justify-center gap-3"
           >
             {isProcessing ? <Loader2 className="w-6 h-6 animate-spin" /> : (
               <>SETUJUI KONTRAK & AKTIFKAN CICILAN <Zap className="w-5 h-5" /></>
             )}
           </Button>
-          <p className="text-[8px] text-center text-muted-foreground font-bold uppercase tracking-widest italic px-4">
+          <p className="text-[8px] text-center text-muted-foreground font-bold uppercase tracking-widest px-4">
             Dengan menekan tombol di atas, Anda menyetujui restrukturisasi aset sesuai dengan kebijakan likuiditas AliBank V3.
           </p>
         </div>
