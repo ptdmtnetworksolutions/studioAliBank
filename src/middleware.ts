@@ -24,6 +24,7 @@ const WAF_INJECTION_REGEX =
 
 const STRICT_RATE_LIMIT_PREFIXES = [
   "/api/auth",
+  "/api/web3/siwe",
   "/api/transfer",
   "/api/crypto/withdraw",
   "/api/crypto/claim-rewards",

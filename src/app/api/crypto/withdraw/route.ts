@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ethers } from 'ethers';
+import { withWalletTxLock, getSafeEip1559Overrides } from '@/lib/web3-tx-engine';
 import { AliBankVaultABI } from '@/lib/abi/AliBankVault';
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp as initAdminApp, getApps as getAdminApps, App as AdminApp } from 'firebase-admin/app';
@@ -434,10 +435,24 @@ export async function POST(request: NextRequest) {
           }, { status: 400 });
         }
 
-        const txResponse = await contract.transfer(recipient, amountWei);
+        const txResponse = await withWalletTxLock(wallet.address, async () => {
+          const [hotBal, feeOverrides] = await Promise.all([
+            contract.balanceOf(wallet.address),
+            getSafeEip1559Overrides(provider, 'POLYGON'),
+          ]);
+          if (hotBal < amountWei) {
+            throw new Error('Likuiditas ALX di brankas operasional sedang direbalancing. Coba lagi beberapa saat.');
+          }
+          const estGas = await contract.transfer.estimateGas(recipient, amountWei);
+          const gasLimit = (estGas * BigInt(120)) / BigInt(100);
+          return contract.transfer(recipient, amountWei, { gasLimit, ...feeOverrides });
+        });
         txHash = txResponse.hash;
-        usedNetwork = 'Polygon Mainnet';
-        txResponse.wait(1).catch((e: any) => console.error('[ALX Tx Wait Error]:', e));
+        usedNetwork = 'Polygon Mainnet (EIP-1559 Verified)';
+        await Promise.race([
+          txResponse.wait(1),
+          new Promise((res) => setTimeout(res, 25000)),
+        ]).catch((e: any) => console.error('[ALX Tx Wait Error]:', e));
       } else if (asset === 'USDT') {
         const provider = await getWorkingPolygonProvider(config?.polygonRpcUrl);
         const wallet = new ethers.Wallet(privateKey, provider);
@@ -445,10 +460,24 @@ export async function POST(request: NextRequest) {
         const contract = new ethers.Contract(tokenAddress, ERC20_ABI, wallet);
         const amountUnits = ethers.parseUnits(numAmount.toString(), 6);
 
-        const txResponse = await contract.transfer(recipient, amountUnits);
+        const txResponse = await withWalletTxLock(wallet.address, async () => {
+          const [hotBal, feeOverrides] = await Promise.all([
+            contract.balanceOf(wallet.address),
+            getSafeEip1559Overrides(provider, 'POLYGON'),
+          ]);
+          if (hotBal < amountUnits) {
+            throw new Error('Likuiditas USDT di brankas operasional sedang direbalancing. Coba lagi beberapa saat.');
+          }
+          const estGas = await contract.transfer.estimateGas(recipient, amountUnits);
+          const gasLimit = (estGas * BigInt(120)) / BigInt(100);
+          return contract.transfer(recipient, amountUnits, { gasLimit, ...feeOverrides });
+        });
         txHash = txResponse.hash;
-        usedNetwork = 'Polygon Mainnet (USDT)';
-        txResponse.wait(1).catch((e: any) => console.error('[USDT Tx Wait Error]:', e));
+        usedNetwork = 'Polygon Mainnet (USDT EIP-1559 Verified)';
+        await Promise.race([
+          txResponse.wait(1),
+          new Promise((res) => setTimeout(res, 25000)),
+        ]).catch((e: any) => console.error('[USDT Tx Wait Error]:', e));
       } else if (asset === 'ETH') {
         const rpcUrl = config?.ethereumRpcUrl || 'https://ethereum-rpc.publicnode.com';
         const provider = new ethers.JsonRpcProvider(rpcUrl, 1, { staticNetwork: true });
@@ -500,13 +529,23 @@ export async function POST(request: NextRequest) {
       } else if (asset === 'POL' || asset === 'MATIC') {
         const provider = await getWorkingPolygonProvider(config?.polygonRpcUrl);
         const wallet = new ethers.Wallet(privateKey, provider);
-        const txResponse = await wallet.sendTransaction({
-          to: recipient,
-          value: ethers.parseEther(numAmount.toString()),
+        const txResponse = await withWalletTxLock(wallet.address, async () => {
+          const valWei = ethers.parseEther(numAmount.toString());
+          const [hotBal, feeOverrides] = await Promise.all([
+            provider.getBalance(wallet.address),
+            getSafeEip1559Overrides(provider, 'POLYGON'),
+          ]);
+          if (hotBal <= valWei) {
+            throw new Error('Likuiditas POL di brankas operasional tidak mencukupi.');
+          }
+          return wallet.sendTransaction({ to: recipient, value: valWei, gasLimit: BigInt(21000), ...feeOverrides });
         });
         txHash = txResponse.hash;
-        usedNetwork = 'Polygon Mainnet (Native POL)';
-        txResponse.wait(1).catch((e: any) => console.error('[POL Tx Wait Error]:', e));
+        usedNetwork = 'Polygon Mainnet (Native POL EIP-1559)';
+        await Promise.race([
+          txResponse.wait(1),
+          new Promise((res) => setTimeout(res, 25000)),
+        ]).catch((e: any) => console.error('[POL Tx Wait Error]:', e));
       }
     } catch (onChainError: any) {
       console.error('[On-Chain Transaction Error]:', onChainError.message);

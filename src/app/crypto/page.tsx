@@ -43,6 +43,7 @@ import { doc } from "firebase/firestore";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { GasStation } from "@/components/crypto/GasStation";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { Web3CommandCenter } from "@/components/crypto/Web3CommandCenter";
 import { UserAvatar } from "@/components/ui/user-avatar";
 
 const MARKUP = 1.02; 
@@ -222,7 +223,7 @@ export default function DesktopDiscoverPage() {
                 key={tab}
                 onClick={() => setActiveSubTab(tab)}
                 className={cn(
-                  "pb-4 text-sm font-bold transition-all relative uppercase italic tracking-tighter",
+                  "pb-4 text-sm font-bold transition-all relative uppercase tracking-wider",
                   activeSubTab === tab ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2.5px] after:bg-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -230,6 +231,8 @@ export default function DesktopDiscoverPage() {
               </button>
             ))}
           </div>
+
+          <Web3CommandCenter />
 
           {activeSubTab === "Tokens" ? (
             <div className="space-y-10 animate-in fade-in duration-700">
