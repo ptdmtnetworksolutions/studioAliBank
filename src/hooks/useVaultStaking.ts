@@ -182,7 +182,7 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
     } catch (e) {
       // Fallback ke Binance API langsung jika API internal gagal
       try {
-        const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT');
+        const res = await fetch('/api/market/ticker?symbol=ETHUSDT');
         const data = await res.json();
         if (data.price) {
           currentEthPrice = parseFloat(data.price);

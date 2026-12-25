@@ -62,7 +62,7 @@ export function DesktopAppShell({ children }: { children: React.ReactNode }) {
       <div className="hidden lg:block shrink-0">
         <Sidebar />
       </div>
-      <div className="flex-1 min-w-0 flex flex-col bg-[#FAF9F6]">
+      <div className="flex-1 min-w-0 lg:pl-64 flex flex-col bg-[#FAF9F6]">
         {children}
       </div>
     </div>

@@ -146,47 +146,60 @@ export default function TradeProPage() {
 
   useEffect(() => {
     setMounted(true);
-    const initial = Array.from({ length: 150 }, (_, i) => generateCandle(i, price, 150));
-    setCandles(initial);
   }, []);
-
-  function generateCandle(index: number, basePrice: number, total: number) {
-    const time = new Date(Date.now() - (total - index) * 5000);
-    const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const open = basePrice + (Math.random() * 0.4 - 0.2);
-    const close = open + (Math.random() * 0.6 - 0.3);
-    const high = Math.max(open, close) + Math.random() * 0.15;
-    const low = Math.min(open, close) - Math.random() * 0.15;
-    return { time: timeStr, open, close, high, low, isUp: close >= open, body: [open, close], wick: [low, high] };
-  }
 
   useEffect(() => {
     if (!mounted) return;
-    const interval = setInterval(() => {
-      const move = Math.random() * 0.06 - 0.03;
-      setPrice(prev => {
-        const next = prev + move;
-        setCandles(prevCandles => {
-          const last = prevCandles[prevCandles.length - 1];
-          const updatedLast = {
-            ...last,
-            close: next,
-            high: Math.max(last.high, next),
-            low: Math.min(last.low, next),
-            isUp: next >= last.open,
-            body: [last.open, next],
-            wick: [Math.min(last.low, next), Math.max(last.high, next)]
-          };
-          if (Date.now() % 5000 < 1000) {
-            return [...prevCandles.slice(1), generateCandle(150, next, 150)];
+    let cancelled = false;
+    const marketSymbol = symbol === 'USDT' ? 'USDTIDRT' : `${symbol}USDT`;
+
+    const loadRealMarket = async () => {
+      try {
+        const [kRes, tRes] = await Promise.all([
+          fetch(`/api/market/klines?symbol=${encodeURIComponent(marketSymbol)}&interval=1m&limit=80`, { cache: 'no-store' }),
+          fetch(`/api/market/ticker?symbol=${encodeURIComponent(marketSymbol)}`, { cache: 'no-store' }),
+        ]);
+        if (!cancelled && tRes.ok) {
+          const tj = await tRes.json();
+          const lp = parseFloat(tj?.lastPrice || '0');
+          if (lp > 0) setPrice(lp);
+        }
+        if (!cancelled && kRes.ok) {
+          const kj = await kRes.json();
+          if (Array.isArray(kj) && kj.length > 0) {
+            const parsed = kj.map((k: any) => {
+              const tMs = Array.isArray(k) ? Number(k[0]) : Number(k.openTime || k.time || Date.now());
+              const open = parseFloat(Array.isArray(k) ? k[1] : k.open) || 0;
+              const high = parseFloat(Array.isArray(k) ? k[2] : k.high) || open;
+              const low = parseFloat(Array.isArray(k) ? k[3] : k.low) || open;
+              const close = parseFloat(Array.isArray(k) ? k[4] : k.close) || open;
+              const timeStr = new Date(tMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              return {
+                time: timeStr,
+                open,
+                close,
+                high,
+                low,
+                isUp: close >= open,
+                body: [Math.min(open, close), Math.max(open, close)],
+                wick: [low, high],
+              };
+            });
+            setCandles(parsed);
+            const latestClose = parsed[parsed.length - 1]?.close;
+            if (latestClose > 0) setPrice(latestClose);
           }
-          return [...prevCandles.slice(0, -1), updatedLast];
-        });
-        return next;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [mounted]);
+        }
+      } catch {}
+    };
+
+    loadRealMarket();
+    const timer = setInterval(loadRealMarket, 8000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [mounted, symbol]);
 
   useEffect(() => {
     if (isTrading && timeLeft > 0) {
@@ -322,21 +335,21 @@ export default function TradeProPage() {
   if (!mounted) return null;
 
   return (
-    <div className="h-screen bg-[#0F1113] text-white flex flex-col font-body overflow-hidden">
-      <header className="px-4 h-16 flex items-center justify-between bg-[#171A1D] border-b border-white/5 shrink-0">
+    <div className="min-h-screen lg:h-screen bg-[#FAF9F6] text-[#111111] flex flex-col font-body overflow-hidden">
+      <header className="px-4 h-16 flex items-center justify-between bg-white border-b border-[#DFDAD0] shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center relative cursor-pointer active:scale-95 transition-transform" onClick={() => router.push('/profile')}>
-            <User className="w-5 h-5 text-white/60" />
-            <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-[#171A1D] flex items-center justify-center text-[8px] font-semibold text-white">7</div>
+          <div className="w-10 h-10 rounded-full bg-[#FAF9F6] border border-[#EAE6DF] flex items-center justify-center relative cursor-pointer active:scale-95 transition-transform" onClick={() => router.push('/profile')}>
+            <User className="w-5 h-5 text-[#666666]" />
+            <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white flex items-center justify-center text-[8px] font-semibold text-white">7</div>
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 cursor-pointer group" onClick={() => router.push('/')}>
-              <span className="text-sm font-semibold tracking-tight uppercase text-white">
+              <span className="text-sm font-semibold tracking-tight uppercase text-[#111111]">
                 {stakeCurrency === 'IDR' ? `Rp ${(userData?.totalBalance ?? 0).toLocaleString()}` : `${(userData?.cryptoBalances?.[stakeCurrency] ?? 0).toFixed(6)} ${stakeCurrency}`}
               </span>
-              <ChevronDown className="w-3 h-3 text-white/40 group-hover:text-primary transition-colors" />
+              <ChevronDown className="w-3 h-3 text-[#777777] group-hover:text-primary transition-colors" />
             </div>
-            <span className="text-[8px] font-bold text-white/30 uppercase tracking-widest leading-none">{stakeCurrency} Akun Anda</span>
+            <span className="text-[8px] font-bold text-[#888888] uppercase tracking-widest leading-none">{stakeCurrency} Akun Anda</span>
           </div>
         </div>
         <button onClick={() => router.push('/topup')} className="w-10 h-10 bg-[#26A69A] rounded-xl flex items-center justify-center shadow-lg shadow-green-500/20 active:scale-95 transition-transform">
@@ -344,30 +357,30 @@ export default function TradeProPage() {
         </button>
       </header>
 
-      <div className="px-4 h-12 flex items-center justify-between bg-[#1C2024] shrink-0 border-b border-white/5">
-        <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-lg border border-white/5 cursor-pointer active:bg-white/10 transition-colors">
+      <div className="px-4 h-12 flex items-center justify-between bg-[#FAF9F6] shrink-0 border-b border-[#EAE6DF]">
+        <div className="flex items-center gap-2 bg-[#FAF9F6] border border-[#EAE6DF] px-3 py-1.5 rounded-lg border border-white/5 cursor-pointer active:bg-[#F3EFE8] transition-colors">
           <div className="w-5 h-5 rounded bg-primary flex items-center justify-center p-1">
             <LogoIcon className="text-black" />
           </div>
           <span className="text-xs font-semibold uppercase tracking-tight">{symbol} Index - <span className="text-green-500">90%</span></span>
-          <ChevronDown className="w-3 h-3 text-white/40" />
+          <ChevronDown className="w-3 h-3 text-[#777777]" />
         </div>
         <div className="flex items-center gap-4">
-          <Settings2 className="w-4 h-4 text-white/60" />
-          <div className="text-[10px] font-semibold bg-white/10 px-2 py-1 rounded text-white/80">5s</div>
-          <Activity className="w-4 h-4 text-white/60" />
+          <Settings2 className="w-4 h-4 text-[#666666]" />
+          <div className="text-[10px] font-semibold bg-[#F3EFE8] px-2 py-1 rounded text-[#111111]">1m Live</div>
+          <Activity className="w-4 h-4 text-[#666666]" />
         </div>
       </div>
 
-      <main className="flex-1 relative overflow-hidden flex flex-col bg-[#0F1113]">
+      <main className="flex-1 relative overflow-hidden flex flex-col bg-white">
         <div className="flex-1 relative">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={visibleCandles} margin={{ top: 20, right: 0, bottom: 20, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={true} horizontal={true} stroke="rgba(255,255,255,0.03)" />
-              <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{fontSize: 9, fill: 'rgba(255,255,255,0.3)'}} minTickGap={30} />
-              <YAxis domain={['auto', 'auto']} orientation="right" axisLine={false} tickLine={false} tick={{fontSize: 9, fill: 'rgba(255,255,255,0.3)'}} />
+              <CartesianGrid strokeDasharray="3 3" vertical={true} horizontal={true} stroke="rgba(17,17,17,0.06)" />
+              <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{fontSize: 9, fill: '#666666'}} minTickGap={30} />
+              <YAxis domain={['auto', 'auto']} orientation="right" axisLine={false} tickLine={false} tick={{fontSize: 9, fill: '#666666'}} />
               <Tooltip content={() => null} />
-              <ReferenceLine y={price} stroke="rgba(255,255,255,0.2)" strokeDasharray="2 2" isFront />
+              <ReferenceLine y={price} stroke="rgba(17,17,17,0.25)" strokeDasharray="2 2" isFront />
               <Bar dataKey="body" isAnimationActive={false} barSize={zoomLevel > 60 ? 4 : 8}>
                 {visibleCandles.map((entry, index) => (
                   <Cell key={`body-${index}`} fill={entry.isUp ? "#26A69A" : "#EF5350"} />
@@ -385,37 +398,37 @@ export default function TradeProPage() {
           </ResponsiveContainer>
 
           <div className="absolute right-0 top-0 bottom-0 pointer-events-none flex flex-col justify-center pr-1">
-             <div className="bg-white text-black px-2 py-1 rounded-l-md font-semibold text-[10px] shadow-xl z-30">{currentFormattedPrice}</div>
+             <div className="bg-[#111111] text-white px-2.5 py-1 rounded-l-md font-semibold text-[10px] shadow-xl z-30">{currentFormattedPrice}</div>
           </div>
 
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1 bg-[#1C2024]/80 backdrop-blur p-1 rounded-lg border border-white/5 z-20">
-            <button onClick={() => handleZoom('out')} className="w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded active:scale-90 transition-transform"><Minus className="w-4 h-4 text-white/60" /></button>
-            <div className="w-px h-4 bg-white/10 self-center" />
-            <button onClick={() => handleZoom('in')} className="w-10 h-10 flex items-center justify-center hover:bg-white/10 rounded active:scale-90 transition-transform"><Plus className="w-4 h-4 text-white/60" /></button>
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1 bg-white/95 backdrop-blur p-1 rounded-xl border border-[#DFDAD0] shadow-sm z-20">
+            <button onClick={() => handleZoom('out')} className="w-10 h-10 flex items-center justify-center hover:bg-[#F3EFE8] rounded active:scale-90 transition-transform"><Minus className="w-4 h-4 text-[#666666]" /></button>
+            <div className="w-px h-4 bg-[#F3EFE8] self-center" />
+            <button onClick={() => handleZoom('in')} className="w-10 h-10 flex items-center justify-center hover:bg-[#F3EFE8] rounded active:scale-90 transition-transform"><Plus className="w-4 h-4 text-[#666666]" /></button>
           </div>
         </div>
 
-        <div className="h-8 bg-[#171A1D] border-t border-white/5 px-4 flex items-center justify-between shrink-0">
-           <span className="text-[9px] font-semibold uppercase tracking-widest text-white/30">Fixed Time mode</span>
+        <div className="h-8 bg-[#FAF9F6] border-t border-[#DFDAD0] px-4 flex items-center justify-between shrink-0">
+           <span className="text-[9px] font-semibold uppercase tracking-widest text-[#888888]">Fixed Time mode</span>
            <div className="flex items-center gap-1">
-              <span className="text-[9px] font-bold text-white/30 uppercase">Profit:</span>
+              <span className="text-[9px] font-bold text-[#888888] uppercase">Profit:</span>
               <span className="text-[10px] font-semibold text-green-500">Yield 90% (Reward ALX)</span>
-              <HelpCircle className="w-3 h-3 text-white/10" />
+              <HelpCircle className="w-3 h-3 text-[#999999]" />
            </div>
         </div>
 
-        <div className="bg-[#171A1D] p-4 space-y-4 pb-8 shrink-0">
+        <div className="bg-white p-4 sm:p-6 space-y-4 border-t border-[#DFDAD0] shrink-0">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-[#1C2024] rounded-xl p-1 flex items-center justify-between border border-white/5 h-14">
-              <button onClick={() => setDuration(Math.max(5, duration - 15))} className="w-10 h-full flex items-center justify-center hover:bg-white/5 rounded-lg transition-colors"><Minus className="w-4 h-4 text-white/40" /></button>
+            <div className="bg-[#FAF9F6] rounded-xl p-1 flex items-center justify-between border border-[#DFDAD0] h-14">
+              <button onClick={() => setDuration(Math.max(5, duration - 15))} className="w-10 h-full flex items-center justify-center hover:bg-[#FAF9F6] border border-[#EAE6DF] rounded-lg transition-colors"><Minus className="w-4 h-4 text-[#777777]" /></button>
               <div className="flex-1 text-center">
                 <p className="text-base font-semibold">{duration >= 60 ? `${duration/60} min` : `${duration} s`}</p>
               </div>
-              <button onClick={() => setDuration(duration + 15)} className="w-10 h-full flex items-center justify-center hover:bg-white/5 rounded-lg transition-colors"><Plus className="w-4 h-4 text-white/40" /></button>
+              <button onClick={() => setDuration(duration + 15)} className="w-10 h-full flex items-center justify-center hover:bg-[#FAF9F6] border border-[#EAE6DF] rounded-lg transition-colors"><Plus className="w-4 h-4 text-[#777777]" /></button>
             </div>
 
-            <div className="bg-[#1C2024] rounded-xl p-1 flex items-center justify-between border border-white/5 h-14 relative">
-              <button onClick={() => setAmount(prev => Math.max(0, prev - (stakeCurrency === 'IDR' ? 50000 : 0.001)))} className="w-8 h-full flex items-center justify-center hover:bg-white/5 rounded-lg transition-colors"><Minus className="w-3 h-3 text-white/40" /></button>
+            <div className="bg-[#FAF9F6] rounded-xl p-1 flex items-center justify-between border border-[#DFDAD0] h-14 relative">
+              <button onClick={() => setAmount(prev => Math.max(0, prev - (stakeCurrency === 'IDR' ? 50000 : 0.001)))} className="w-8 h-full flex items-center justify-center hover:bg-[#FAF9F6] border border-[#EAE6DF] rounded-lg transition-colors"><Minus className="w-3 h-3 text-[#777777]" /></button>
               
               <div className="flex-1 text-center flex flex-col items-center justify-center overflow-hidden">
                 <DropdownMenu>
@@ -424,7 +437,7 @@ export default function TradeProPage() {
                       {stakeCurrency} <ChevronDown className="w-2 h-2" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="bg-[#1C2024] border-white/10 text-white rounded-xl">
+                  <DropdownMenuContent className="bg-white border-[#DFDAD0] text-[#111111] rounded-xl">
                     {(['IDR', 'ALX', 'USDT', 'ETH', 'BTC'] as const).map((curr) => (
                       <DropdownMenuItem key={curr} onClick={() => { setStakeCurrency(curr); setAmount(curr === 'IDR' ? 100000 : 0.01); }} className="font-semibold text-[10px] uppercase focus:bg-primary/20">
                         {curr}
@@ -437,11 +450,11 @@ export default function TradeProPage() {
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
-                  className="w-full bg-transparent text-center text-sm font-semibold outline-none border-none p-0 focus:ring-0 appearance-none text-white"
+                  className="w-full bg-transparent text-center text-sm font-semibold outline-none border-none p-0 focus:ring-0 appearance-none text-[#111111]"
                 />
               </div>
 
-              <button onClick={() => setAmount(prev => prev + (stakeCurrency === 'IDR' ? 50000 : 0.001))} className="w-8 h-full flex items-center justify-center hover:bg-white/5 rounded-lg transition-colors"><Plus className="w-3 h-3 text-white/40" /></button>
+              <button onClick={() => setAmount(prev => prev + (stakeCurrency === 'IDR' ? 50000 : 0.001))} className="w-8 h-full flex items-center justify-center hover:bg-[#FAF9F6] border border-[#EAE6DF] rounded-lg transition-colors"><Plus className="w-3 h-3 text-[#777777]" /></button>
             </div>
           </div>
 
@@ -456,18 +469,18 @@ export default function TradeProPage() {
             >
               <div className="text-left">
                 <span className="text-[11px] font-semibold uppercase tracking-tight block leading-none">Down</span>
-                <p className="text-[8px] font-bold text-white/60 uppercase mt-1">Meleset</p>
+                <p className="text-[8px] font-bold text-white/85 uppercase mt-1">Turun</p>
               </div>
               <TrendingDown className="w-6 h-6" />
             </button>
 
-            <button className="w-20 h-full bg-[#1C2024] rounded-2xl border border-white/5 flex items-center justify-center active:scale-95 transition-transform shadow-inner">
+            <button className="w-20 h-full bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] flex items-center justify-center active:scale-95 transition-transform shadow-inner">
               {isTrading ? (
                 <div className="flex flex-col items-center">
                   <span className="text-primary font-semibold text-lg leading-none">{timeLeft}</span>
-                  <span className="text-[7px] text-white/20 font-bold uppercase mt-0.5">SEC</span>
+                  <span className="text-[7px] text-[#999999] font-bold uppercase mt-0.5">SEC</span>
                 </div>
-              ) : <Clock className="w-6 h-6 text-white/40" />}
+              ) : <Clock className="w-6 h-6 text-[#777777]" />}
             </button>
 
             <button 
@@ -480,7 +493,7 @@ export default function TradeProPage() {
             >
               <div className="text-left">
                 <span className="text-[11px] font-semibold uppercase tracking-tight block leading-none">Up</span>
-                <p className="text-[8px] font-bold text-white/60 uppercase mt-1">Naik</p>
+                <p className="text-[8px] font-bold text-white/85 uppercase mt-1">Naik</p>
               </div>
               <TrendingUp className="w-6 h-6" />
             </button>
@@ -488,7 +501,7 @@ export default function TradeProPage() {
         </div>
       </main>
 
-      <footer className="h-16 bg-[#171A1D] border-t border-white/5 flex items-center justify-around shrink-0 px-2 pb-safe">
+      <footer className="h-16 bg-[#FAF9F6] border-t border-[#DFDAD0] flex items-center justify-around shrink-0 px-2 pb-safe">
         <button className="flex flex-col items-center gap-1 group w-full" onClick={() => router.push('/')}>
           <LayoutGrid className="w-5 h-5" />
           <span className="text-[8px] font-semibold uppercase text-primary">Beranda</span>

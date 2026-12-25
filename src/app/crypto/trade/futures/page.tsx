@@ -115,29 +115,27 @@ export default function FuturesPage() {
     return () => clearInterval(interval);
   }, [fetchMarketData]);
 
-  // FIX: LOGIKA ORDER BOOK UNTUK MENCEGAH NILAI NEGATIF (-0.00)
+  // Live Order Book dari OKX/Bybit via /api/market/orderbook (ZERO Math.random)
   useEffect(() => {
-    if (!mounted || livePrice <= 0) return;
-    
-    // Gunakan step yang wajar untuk koin harga tinggi
-    const step = livePrice > 100 ? 0.5 : 0.001; 
-    
-    setOrderBook({
-      asks: Array.from({ length: 5 }, (_, i) => ({ 
-        price: (livePrice + (i * step) + 0.1).toFixed(1), 
-        amount: (Math.random() * 2).toFixed(3), 
-        width: 20 + Math.random() * 60 
-      })),
-      bids: Array.from({ length: 5 }, (_, i) => {
-        const priceVal = livePrice - (i * step) - 0.1;
-        return { 
-          price: Math.max(0.1, priceVal).toFixed(1), 
-          amount: (Math.random() * 2).toFixed(3), 
-          width: 20 + Math.random() * 60 
-        };
-      })
-    });
-  }, [livePrice, mounted]);
+    if (!mounted) return;
+    let cancelled = false;
+    const syncOrderBook = async () => {
+      try {
+        const res = await fetch('/api/market/orderbook?symbol=BTCUSDT', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const j = await res.json();
+        if (j?.ok) {
+          setOrderBook({
+            asks: (j.asks || []).slice(0, 5).map((r: any) => ({ price: r.price, amount: r.amount, width: r.depth || 25 })),
+            bids: (j.bids || []).slice(0, 5).map((r: any) => ({ price: r.price, amount: r.amount, width: r.depth || 25 })),
+          });
+        }
+      } catch {}
+    };
+    syncOrderBook();
+    const t = setInterval(syncOrderBook, 10000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, [mounted]);
 
   // CALCULATION LOGIC
   const costUsdt = useMemo(() => {
@@ -316,9 +314,9 @@ export default function FuturesPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-[#0F1113] text-white flex flex-col font-body select-none">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex flex-col font-body select-none">
       {/* Header Tabs */}
-      <header className="px-4 h-14 flex items-center justify-between border-b border-white/5 sticky top-0 bg-[#0F1113] z-50">
+      <header className="px-4 h-14 flex items-center justify-between border-b border-[#DFDAD0] sticky top-0 bg-[#FAF9F6] z-50">
         <div className="flex items-center gap-5 overflow-x-auto no-scrollbar">
           {['USDⓈ-M', 'COIN-M', 'Option', 'Smart M'].map((tab) => (
             <button
@@ -326,7 +324,7 @@ export default function FuturesPage() {
               onClick={() => setActiveTopTab(tab as any)}
               className={cn(
                 "text-base font-black transition-all relative shrink-0 italic uppercase",
-                activeTopTab === tab ? "text-white after:absolute after:-bottom-[15px] after:left-0 after:right-0 after:h-[3px] after:bg-primary" : "text-white/40"
+                activeTopTab === tab ? "text-white after:absolute after:-bottom-[15px] after:left-0 after:right-0 after:h-[3px] after:bg-primary" : "text-[#777777]"
               )}
             >
               {tab}
@@ -335,7 +333,7 @@ export default function FuturesPage() {
         </div>
         <div className="flex items-center gap-4">
           <button className="p-1" onClick={() => router.push('/crypto')}><ArrowLeft className="w-6 h-6" /></button>
-          <Menu className="w-6 h-6 text-white/60" />
+          <Menu className="w-6 h-6 text-[#666666]" />
         </div>
       </header>
 
@@ -346,16 +344,16 @@ export default function FuturesPage() {
             <div className="flex items-center gap-1 cursor-pointer">
               <h1 className="text-xl font-serif font-bold tracking-tight">BTCUSDT</h1>
               <Badge variant="outline" className="bg-white/5 text-[8px] font-semibold h-4 px-1 border-none ml-1 uppercase">Perp</Badge>
-              <ChevronDown className="w-4 h-4 text-white/40" />
+              <ChevronDown className="w-4 h-4 text-[#777777]" />
             </div>
             <span className={cn("text-[11px] font-black italic", priceChange >= 0 ? "text-green-500" : "text-rose-500")}>
               {priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <CandlestickChart className="w-5 h-5 text-white/60" />
+            <CandlestickChart className="w-5 h-5 text-[#666666]" />
             <div className="relative">
-               <MoreHorizontal className="w-5 h-5 text-white/60" />
+               <MoreHorizontal className="w-5 h-5 text-[#666666]" />
                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-primary rounded-full border-2 border-[#0F1113]" />
             </div>
           </div>
@@ -364,12 +362,12 @@ export default function FuturesPage() {
         {/* Leverage & Margin Info */}
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button className="px-4 py-1.5 bg-white/5 rounded-md text-[11px] font-semibold uppercase text-white border border-white/5 shadow-sm shrink-0">Cross</button>
-            <button className="px-4 py-1.5 bg-white/5 rounded-md text-[11px] font-semibold uppercase text-white border border-white/5 shadow-sm shrink-0">{leverage}x</button>
-            <button className="px-3 py-1.5 bg-white/5 rounded-md text-[11px] font-semibold uppercase text-white border border-white/5 shadow-sm shrink-0">S</button>
+            <button className="px-4 py-1.5 bg-white/5 rounded-md text-[11px] font-semibold uppercase text-white border border-[#DFDAD0] shadow-sm shrink-0">Cross</button>
+            <button className="px-4 py-1.5 bg-white/5 rounded-md text-[11px] font-semibold uppercase text-white border border-[#DFDAD0] shadow-sm shrink-0">{leverage}x</button>
+            <button className="px-3 py-1.5 bg-white/5 rounded-md text-[11px] font-semibold uppercase text-white border border-[#DFDAD0] shadow-sm shrink-0">S</button>
           </div>
           <div className="flex flex-col items-end text-right">
-            <p className="text-[9px] font-bold text-white/30 uppercase tracking-tight leading-tight">Funding / Countdown</p>
+            <p className="text-[9px] font-bold text-[#888888] uppercase tracking-tight leading-tight">Funding / Countdown</p>
             <p className="text-[10px] font-semibold text-white/80">-0.00762% / 07:55:01</p>
           </div>
         </div>
@@ -379,26 +377,26 @@ export default function FuturesPage() {
           {/* Left: Input Controls */}
           <div className="col-span-7 space-y-4">
             <div className="bg-white/5 p-0.5 rounded-lg flex relative h-10 overflow-hidden">
-              <button onClick={() => setTradeType('long')} className={cn("flex-1 z-10 text-xs font-black transition-all italic uppercase", tradeSide === 'long' ? "text-white" : "text-white/30")}>Beli</button>
-              <button onClick={() => setTradeType('short')} className={cn("flex-1 z-10 text-xs font-black transition-all italic uppercase", tradeSide === 'short' ? "text-white" : "text-white/30")}>Jual</button>
+              <button onClick={() => setTradeType('long')} className={cn("flex-1 z-10 text-xs font-black transition-all italic uppercase", tradeSide === 'long' ? "text-white" : "text-[#888888]")}>Beli</button>
+              <button onClick={() => setTradeType('short')} className={cn("flex-1 z-10 text-xs font-black transition-all italic uppercase", tradeSide === 'short' ? "text-white" : "text-[#888888]")}>Jual</button>
               <div className={cn("absolute top-0 bottom-0 w-1/2 transition-all duration-300", tradeSide === 'long' ? "left-0 bg-green-500" : "left-1/2 bg-rose-500")} />
             </div>
 
             <div className="flex justify-between items-center px-1">
-              <span className="text-[10px] font-bold text-white/30 uppercase">Tersedia</span>
+              <span className="text-[10px] font-bold text-[#888888] uppercase">Tersedia</span>
               <div className="flex items-center gap-1 text-white font-semibold text-[10px]">
                 <span>{(userData?.cryptoBalances?.USDT || 0).toFixed(2)} USDT</span>
                 <div className="w-4 h-4 rounded bg-primary/10 flex items-center justify-center"><ArrowRightLeft className="w-2.5 h-2.5 text-primary rotate-90" /></div>
               </div>
             </div>
 
-            <div className="bg-white/5 rounded-md p-2.5 flex items-center justify-between border border-white/5 h-11">
-              <div className="flex items-center gap-1.5"><Info className="w-3.5 h-3.5 text-white/30" /><span className="text-xs font-semibold">Market Order</span></div>
-              <ChevronDown className="w-3.5 h-3.5 text-white/30" />
+            <div className="bg-white/5 rounded-md p-2.5 flex items-center justify-between border border-[#DFDAD0] h-11">
+              <div className="flex items-center gap-1.5"><Info className="w-3.5 h-3.5 text-[#888888]" /><span className="text-xs font-semibold">Market Order</span></div>
+              <ChevronDown className="w-3.5 h-3.5 text-[#888888]" />
             </div>
 
             <div className="space-y-1">
-              <div className="flex items-center bg-white/5 rounded-md border border-white/5 overflow-hidden h-11 opacity-50">
+              <div className="flex items-center bg-white/5 rounded-md border border-[#DFDAD0] overflow-hidden h-11 opacity-50">
                 <div className="w-full flex flex-col items-center justify-center">
                   <span className="text-[8px] font-bold text-white/20 uppercase leading-none mt-1">Mark Price</span>
                   <input className="w-full bg-transparent text-center text-xs font-semibold outline-none text-white mb-1" value={livePrice.toFixed(1)} readOnly />
@@ -406,8 +404,8 @@ export default function FuturesPage() {
               </div>
             </div>
 
-            <div className="flex items-center bg-white/5 rounded-md border border-white/5 overflow-hidden h-11">
-              <button className="px-3 text-white/30 font-bold" onClick={() => setAmountUsdt(prev => (parseFloat(prev) || 0).toString())}>-</button>
+            <div className="flex items-center bg-white/5 rounded-md border border-[#DFDAD0] overflow-hidden h-11">
+              <button className="px-3 text-[#888888] font-bold" onClick={() => setAmountUsdt(prev => (parseFloat(prev) || 0).toString())}>-</button>
               <div className="w-full flex flex-col items-center justify-center">
                 <span className="text-[8px] font-bold text-white/20 uppercase leading-none mt-1">Jumlah (USDT)</span>
                 <input 
@@ -418,7 +416,7 @@ export default function FuturesPage() {
                   onChange={(e) => setAmountUsdt(e.target.value)}
                 />
               </div>
-              <button className="px-3 text-white/30 font-bold">+</button>
+              <button className="px-3 text-[#888888] font-bold">+</button>
             </div>
 
             {/* Slider Leverage */}
@@ -436,7 +434,7 @@ export default function FuturesPage() {
               />
             </div>
 
-            <div className="space-y-1 text-[10px] font-bold text-white/30 pt-2 uppercase">
+            <div className="space-y-1 text-[10px] font-bold text-[#888888] pt-2 uppercase">
               <div className="flex justify-between items-center"><span>Cost (Margin)</span><span className="text-white">{costUsdt.toFixed(2)} USDT</span></div>
               <div className="flex justify-between items-center"><span>Platform Fee (0.1%)</span><span className="text-primary">{(parseFloat(amountUsdt) * TRADING_FEE_PERCENT || 0).toFixed(4)} USDT</span></div>
             </div>
@@ -452,7 +450,7 @@ export default function FuturesPage() {
 
           {/* Right: Order Book Simulation */}
           <div className="col-span-5 flex flex-col pt-1">
-            <div className="flex justify-between text-[9px] font-semibold text-white/30 uppercase tracking-tight mb-2">
+            <div className="flex justify-between text-[9px] font-semibold text-[#888888] uppercase tracking-tight mb-2">
               <span>Harga</span>
               <span className="text-right">Jumlah</span>
             </div>
@@ -467,7 +465,7 @@ export default function FuturesPage() {
               ))}
             </div>
 
-            <div className="py-2 flex flex-col items-center justify-center border-y border-white/5 my-2">
+            <div className="py-2 flex flex-col items-center justify-center border-y border-[#DFDAD0] my-2">
               <span className={cn("text-xl font-black italic tracking-tighter leading-none", priceChange >= 0 ? "text-green-500" : "text-rose-500")}>
                 {livePrice.toFixed(1)}
               </span>
@@ -493,12 +491,12 @@ export default function FuturesPage() {
 
         {/* Positions Section */}
         <div className="mt-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/5">
+          <div className="flex items-center justify-between border-b border-[#DFDAD0]">
             <div className="flex gap-6 pb-2">
               <button className="text-sm font-semibold relative text-white uppercase">Posisi ({activePositions?.length || 0})<div className="absolute -bottom-2.5 left-0 right-0 h-0.5 bg-primary" /></button>
-              <button className="text-sm font-semibold text-white/30 uppercase">Open Orders</button>
+              <button className="text-sm font-semibold text-[#888888] uppercase">Open Orders</button>
             </div>
-            <FileText className="w-5 h-5 text-white/40 cursor-pointer" />
+            <FileText className="w-5 h-5 text-[#777777] cursor-pointer" />
           </div>
           
           <div className="space-y-4">
@@ -510,7 +508,7 @@ export default function FuturesPage() {
                 const pnlUsdt = pos.margin * pnlPercent;
                 
                 return (
-                  <Card key={pos.id} className="bg-white/5 border-white/5 rounded-2xl p-5 space-y-4">
+                  <Card key={pos.id} className="bg-white/5 border-[#DFDAD0] rounded-2xl p-5 space-y-4">
                     <div className="flex justify-between items-start">
                       <div className="flex items-center gap-2">
                         <Badge className={cn("font-black text-[9px] uppercase px-2 h-5", pos.side === 'long' ? "bg-green-500 text-[#0F1113]" : "bg-rose-500 text-white")}>
@@ -523,18 +521,18 @@ export default function FuturesPage() {
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-[9px] font-bold text-white/30 uppercase">Unrealized PNL (USDT)</p>
+                        <p className="text-[9px] font-bold text-[#888888] uppercase">Unrealized PNL (USDT)</p>
                         <p className={cn("text-lg font-black italic tracking-tighter", pnlUsdt >= 0 ? "text-green-500" : "text-rose-500")}>
                           {pnlUsdt >= 0 ? '+' : ''}{pnlUsdt.toFixed(2)} ({ (pnlPercent * 100).toFixed(2) }%)
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[9px] font-bold text-white/30 uppercase">Margin</p>
+                        <p className="text-[9px] font-bold text-[#888888] uppercase">Margin</p>
                         <p className="text-sm font-semibold text-white">{pos.margin.toFixed(2)} USDT</p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 pt-2 text-[9px] font-bold text-white/40 uppercase">
+                    <div className="grid grid-cols-3 gap-2 pt-2 text-[9px] font-bold text-[#777777] uppercase">
                       <div><span>Entry Price</span><p className="text-white font-semibold mt-0.5">{pos.entryPrice.toLocaleString()}</p></div>
                       <div><span>Mark Price</span><p className="text-white font-semibold mt-0.5">{livePrice.toLocaleString()}</p></div>
                       <div className="text-right"><span>Liq. Price</span><p className="text-rose-500 font-semibold mt-0.5">{(pos.entryPrice * (pos.side === 'long' ? (1 - 1/pos.leverage) : (1 + 1/pos.leverage))).toFixed(1)}</p></div>

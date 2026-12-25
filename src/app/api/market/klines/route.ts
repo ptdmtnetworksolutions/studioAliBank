@@ -181,6 +181,28 @@ async function fetchCryptoCompareKlines(fsym: string, tsym: string, endpoint: st
   }
 }
 
+async function fetchOkxCandles(symbol: string, interval: string, limit: number) {
+  const base = symbol.toUpperCase().replace(/USDT$|IDRT?$/i, '');
+  if (!base || base === 'ALX') return null;
+  const barMap: Record<string, string> = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1H', '1j': '1H', '4h': '4H', '4j': '4H', '1d': '1D', '1D': '1D', '1H': '1D' };
+  const bar = barMap[interval] || '15m';
+  try {
+    const r = await fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(base + '-USDT')}&bar=${encodeURIComponent(bar)}&limit=${Math.min(limit, 100)}`, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const rows = j?.data;
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    return rows.reverse().map((c: string[]) => [
+      Number(c[0]), c[1], c[2], c[3], c[4], c[5] || '0', Number(c[0]), c[6] || '0', 0, '0', '0', '0'
+    ]);
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const symbol = searchParams.get('symbol');
@@ -200,6 +222,10 @@ export async function GET(request: NextRequest) {
   const sanitizedSymbol = symbol === 'USDTIDR' ? 'USDTIDRT' : symbol;
   const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(sanitizedSymbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`;
 
+  const okxLive = await fetchOkxCandles(symbol, interval, limit);
+  if (okxLive && okxLive.length > 0) {
+    return NextResponse.json(okxLive);
+  }
   const { fsym, tsym } = getCoinNameAndQuote(symbol);
   if (fsym === 'ALX') {
     const realKlines = await getAlxRealPoolKlines(interval, limit);
