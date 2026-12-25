@@ -698,8 +698,8 @@ export default function KycPage() {
       <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex font-sans selection:bg-[#F4B728] selection:text-black">
         <Sidebar />
 
-        <main className="ml-64 flex-1 flex flex-col min-w-0">
-          <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-8 sticky top-0 z-40">
+        <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
+          <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
             <div className="flex items-center gap-3">
               <h2 className="font-serif text-2xl font-bold text-[#111111] tracking-tight">Status Verifikasi KYC</h2>
               <span className="text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 bg-[#FAF9F6] border border-[#DFDAD0] text-[#666666] rounded-sm">
@@ -1501,9 +1501,9 @@ export default function KycPage() {
       <Sidebar />
 
       {/* MAIN CONTAINER */}
-      <main className="ml-64 flex-1 flex flex-col min-w-0">
+      <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
         {/* HEADER */}
-        <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-8 sticky top-0 z-40">
+        <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
           <div className="flex items-center gap-3">
             <h2 className="font-serif text-2xl font-bold text-[#111111] tracking-tight">Verifikasi Identitas KYC</h2>
             <span className="text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 bg-[#FAF9F6] border border-[#DFDAD0] text-[#666666] rounded-sm">

@@ -189,8 +189,8 @@ export default function DesktopDiscoverPage() {
     <div className="min-h-screen bg-background text-foreground flex font-body selection:bg-primary/30">
       <Sidebar />
 
-      <main className="ml-64 flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-card border-b border-border flex items-center justify-between px-8 sticky top-0 z-40">
+      <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
+        <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
           <div className="flex items-center gap-4">
             <h2 className="text-xl font-black text-foreground uppercase italic tracking-tight">Discover</h2>
             <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[8px] font-black h-5 uppercase px-2">

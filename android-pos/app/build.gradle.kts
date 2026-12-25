@@ -11,8 +11,8 @@ android {
         applicationId = "com.alibank.pos"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.2"
+        versionCode = 6
+        versionName = "2.4.0"
     }
 
     buildTypes {
@@ -29,7 +29,7 @@ android {
     buildFeatures {
       compose = true
       aidl = false
-      buildConfig = false
+      buildConfig = true
       shaders = false
     }
 
@@ -79,4 +79,5 @@ dependencies {
   
   // Biometrics
   implementation(libs.androidx.biometric)
+  implementation("androidx.fragment:fragment-ktx:1.8.5")
 }

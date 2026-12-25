@@ -478,19 +478,19 @@ function DashboardContent() {
       <Sidebar />
 
       {/* MAIN CONTAINER */}
-      <main className="ml-64 flex-1 flex flex-col min-w-0">
+      <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
         
         {/* HEADER */}
-        <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-8 sticky top-0 z-40">
+        <header className="h-20 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
           <div className="flex items-center gap-3">
             <h2 className="font-serif text-2xl font-bold text-[#111111] tracking-tight">Dashboard</h2>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] text-[10px] font-mono text-[#666666]">
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] text-[10px] font-mono text-[#666666]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Node Sync: {lastSync || "Connected"}</span>
             </div>
           </div>
-          <div className="flex items-center gap-5">
-            <div className="relative w-80">
+          <div className="flex items-center gap-3 sm:gap-5">
+            <div className="hidden md:block relative w-56 xl:w-80">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
               <input
                 placeholder="Cari transaksi atau aset..."
@@ -498,7 +498,7 @@ function DashboardContent() {
               />
             </div>
             
-            <div className="flex items-center gap-4 border-l border-[#DFDAD0] pl-5">
+            <div className="flex items-center gap-3 sm:gap-4 md:border-l border-[#DFDAD0] md:pl-5">
               <GasStation />
               <div 
                 className="relative cursor-pointer p-2 hover:bg-[#FAF9F6] rounded-sm transition-colors text-[#666666] hover:text-black" 
@@ -524,7 +524,7 @@ function DashboardContent() {
         </header>
 
         {/* CONTAINER CONTENT */}
-        <div className="p-8 space-y-8 max-w-[1400px] w-full mx-auto">
+        <div className="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 space-y-6 lg:space-y-8 max-w-[1400px] w-full mx-auto">
 
           {/* DEBT CRITICAL ALERT CARD */}
           {debtInfo.hasDebt && (
@@ -586,7 +586,7 @@ function DashboardContent() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
             {/* PORTFOLIO OVERVIEW CARD */}
-            <div className="lg:col-span-2 bg-white border border-[#DFDAD0] rounded-sm p-8 shadow-sm flex flex-col justify-between relative overflow-hidden min-h-[300px] space-y-6">
+            <div className="lg:col-span-2 bg-white border border-[#DFDAD0] rounded-sm p-5 sm:p-8 shadow-sm flex flex-col justify-between relative overflow-hidden min-h-[300px] space-y-6">
               {/* Radial Sunburst Guilloche Watermark */}
               <div className="absolute top-0 right-0 w-80 h-80 opacity-[0.035] pointer-events-none -mr-16 -mt-16">
                 <svg viewBox="0 0 200 200" className="w-full h-full text-black" fill="none" stroke="currentColor">
@@ -616,7 +616,7 @@ function DashboardContent() {
                 </div>
                 
                 <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-6 pt-1">
-                  <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-[#111111]">
+                  <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111111] break-words">
                     Rp{totalValueCalculated.toLocaleString('id-ID', { maximumFractionDigits: 0 })}
                   </h1>
                   <span className="text-xl sm:text-2xl font-light text-[#777777]">
@@ -640,7 +640,7 @@ function DashboardContent() {
               </div>
 
               {/* QUICK ACTIONS BAR */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-[#ECE7DE] relative z-10">
+              <div className="grid grid-cols-2 sm:grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-6 border-t border-[#ECE7DE] relative z-10">
                 <DesktopActionBtn icon={DollarSign} label="Beli Crypto" desc="Instan VA / Kartu" onClick={() => router.push('/crypto/buy')} />
                 <DesktopActionBtn icon={ArrowRightLeft} label="Convert" desc="Swap Aset Instan" onClick={() => router.push('/crypto/buy?tab=convert')} />
                 <DesktopActionBtn icon={Send} label="Kirim Aset" desc="Transfer ke Wallet Luar" onClick={() => router.push('/crypto/send')} />

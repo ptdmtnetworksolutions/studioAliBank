@@ -224,6 +224,47 @@ export async function POST(request: NextRequest) {
       paymentChannel: channelId,
       dokuPayload: payload,
     }, true);
+
+    // Sinkronisasi otomatis untuk transaksi Terminal EDC AliBank (orderId diawali EDC-)
+    if (pendingData.isEdcTransaction || String(orderId).toUpperCase().startsWith('EDC-')) {
+      const existingEdc = getLocalDoc(`edc_transactions/${orderId}`);
+      const approvalCode = String(
+        payload.transaction?.approval_code ||
+        payload.card?.approval_code ||
+        existingEdc.data?.approvalCode ||
+        Math.floor(100000 + Math.random() * 900000)
+      );
+      const merchantUid = String(pendingData.merchantUid || existingEdc.data?.merchantUid || userId || '');
+      const edcUpdate = {
+        status: 'APPROVED',
+        settledAt: nowIso,
+        approvalCode,
+        paymentChannel: channelId,
+      };
+      setLocalDoc(`edc_transactions/${orderId}`, edcUpdate, true);
+      if (merchantUid) {
+        setLocalDoc(`merchants/${merchantUid}/edc_transactions/${orderId}`, edcUpdate, true);
+      }
+      if (merchantUid && pendingData.invoiceId) {
+        try {
+          const invSnap = await db
+            .collection('merchants')
+            .doc(merchantUid)
+            .collection('invoices')
+            .where('invoiceId', '==', String(pendingData.invoiceId))
+            .limit(1)
+            .get();
+          if (!invSnap.empty) {
+            await invSnap.docs[0].ref.update({
+              status: 'paid',
+              paidAt: nowIso,
+              approvalCode,
+              paymentChannel: channelId,
+            });
+          }
+        } catch {}
+      }
+    }
     const localLiq = getLocalDoc('system/liquidity');
     setLocalDoc('system/liquidity', {
       totalFiatInjected: Number(localLiq.data?.totalFiatInjected || 0) + fiatAmount,

@@ -139,7 +139,7 @@ export default function DepositsPage() {
   return (
     <TooltipProvider>
       {isMobile ? (
-        <div className="min-h-screen pb-32 bg-[#f8f9fa]">
+        <div className="min-h-screen pb-32 bg-[#FAF9F6]">
           <Navbar />
           <main className="container mx-auto px-4 max-w-6xl">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-12">
@@ -250,14 +250,14 @@ export default function DepositsPage() {
           </main>
         </div>
       ) : (
-        <div className="min-h-screen bg-background text-foreground flex font-body selection:bg-primary/30 w-full">
+        <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex font-body selection:bg-primary/30 w-full">
           {/* SIDEBAR NAVIGATION */}
           <Sidebar />
 
           {/* MAIN CONTAINER */}
-          <main className="ml-64 flex-1 flex flex-col min-w-0 bg-background text-foreground">
+          <main className="lg:ml-64 flex-1 flex flex-col min-w-0 bg-[#FAF9F6] text-[#111111]">
             {/* HEADER */}
-            <header className="h-16 bg-card border-b border-border flex items-center justify-between px-8 sticky top-0 z-40">
+            <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
               <div className="flex items-center gap-4">
                 <h2 className="text-xl font-black text-foreground uppercase italic tracking-tight">Setor & Deposito</h2>
                 <Badge className="bg-primary/10 text-primary border-primary/20 px-3 h-5 rounded-full font-bold uppercase tracking-widest text-[8px]">

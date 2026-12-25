@@ -36,7 +36,8 @@ export function UserAvatar({
       alt={alt}
       width={size}
       height={size}
-      className={cn("w-full h-full object-cover", className)}
+      style={{ width: size, height: size, minWidth: size, minHeight: size }}
+      className={cn("rounded-full object-cover shrink-0", className)}
       onError={() => {
         if (src !== fallbackUrl) {
           setSrc(fallbackUrl);

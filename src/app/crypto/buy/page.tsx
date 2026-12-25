@@ -1516,9 +1516,9 @@ function CryptoBuyPageInner() {
             <Sidebar />
 
           {/* MAIN CONTAINER */}
-          <main className="ml-64 flex-1 flex flex-col min-w-0">
+          <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
             {/* HEADER */}
-            <header className="h-16 bg-card border-b border-border flex items-center justify-between px-8 sticky top-0 z-40">
+            <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
               <h2 className="text-xl font-black text-foreground uppercase italic tracking-tight flex items-center gap-3">
                 <span>Move Crypto & Assets</span>
                 <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black italic h-6 uppercase flex items-center gap-1.5 px-2.5">

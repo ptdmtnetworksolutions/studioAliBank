@@ -290,7 +290,7 @@ export default function ConvertPage() {
 
   if (step === 'success') {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center animate-in zoom-in duration-500">
+      <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex flex-col items-center justify-center p-6 text-center animate-in zoom-in duration-500">
         <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mb-6">
           <CheckCircle2 className="w-12 h-12 text-green-600" />
         </div>
@@ -305,7 +305,7 @@ export default function ConvertPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-body overflow-hidden">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex flex-col font-body overflow-hidden">
       {isMobile ? (
         <div className="flex flex-col flex-1 overflow-hidden">
           {/* HEADER */}
@@ -448,14 +448,14 @@ export default function ConvertPage() {
           </footer>
         </div>
       ) : (
-        <div className="min-h-screen bg-background text-foreground flex font-body selection:bg-primary/30 w-full">
+        <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex font-body selection:bg-primary/30 w-full">
           {/* SIDEBAR NAVIGATION */}
             <Sidebar />
 
           {/* MAIN CONTAINER */}
-          <main className="ml-64 flex-1 flex flex-col min-w-0 bg-background text-foreground">
+          <main className="lg:ml-64 flex-1 flex flex-col min-w-0 bg-[#FAF9F6] text-[#111111]">
             {/* HEADER */}
-            <header className="h-16 bg-card border-b border-border/50 flex items-center justify-between px-8 sticky top-0 z-40">
+            <header className="h-16 bg-white/90 backdrop-blur-md border-b border-[#DFDAD0]/50 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
               <h2 className="text-xl font-black uppercase italic tracking-tight flex items-center gap-3">
                 <span>Convert & Swap Assets</span>
               </h2>

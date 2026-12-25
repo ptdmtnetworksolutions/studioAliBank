@@ -592,7 +592,13 @@ export default function MarketDetailPage() {
           </div>
           <div className="flex items-center gap-3 text-[#666666]">
             <Bell className="w-4 h-4 cursor-pointer" onClick={() => router.push('/notifications')} />
-            <UserAvatar avatarUrl={userData?.avatarUrl} photoURL={user?.photoURL} name={userData?.name} email={user?.email} size={28} />
+            <div
+              className="w-7 h-7 rounded-full bg-white overflow-hidden border border-[#DFDAD0] cursor-pointer shrink-0"
+              onClick={() => router.push('/profile')}
+              title="Profil Pengguna"
+            >
+              <UserAvatar avatarUrl={userData?.avatarUrl} photoURL={user?.photoURL} name={userData?.name} email={user?.email} size={28} />
+            </div>
           </div>
         </header>
 

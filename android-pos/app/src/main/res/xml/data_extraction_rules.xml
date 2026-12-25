@@ -2,8 +2,6 @@
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="AliBankPrefs.xml"/>
-        <exclude domain="database" path="."/>
-        <exclude domain="external" path="."/>
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="AliBankPrefs.xml"/>

@@ -10,8 +10,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.nfc.NfcAdapter
 import android.nfc.Tag
@@ -46,8 +49,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,12 +64,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,40 +89,76 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.example.alibankpos.nfc.EmvCardParser
+import com.example.alibankpos.printer.ReceiptPrinterHelper
+import com.example.alibankpos.security.DeviceIntegrityManager
 import com.example.alibankpos.theme.AliBankPOSTheme
+import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
+import java.util.concurrent.Executors
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
+import android.view.WindowManager
 
 class MainActivity : FragmentActivity() {
 
     companion object {
         private const val TAG = "AliBankPOS"
-        private const val BASE_URL = "https://alibank.tarroz.com"
-        private const val HOME_URL = "$BASE_URL/m/home"
-        private const val FILE_CHOOSER_REQUEST = 2001
+        private const val APP_VERSION = "2.4.0"
+        private const val APP_VERSION_CODE = 6
+        private const val DEFAULT_BASE_URL = "https://alibank.tarroz.com"
+        private const val UPDATE_CHECK_BASE_URL = "https://tarroz.com/api/app-update?app=alibank-edc&versionCode="
+        private const val HOME_PATH = "/m/home"
+        private const val POS_PATH = "/merchant/pos"
     }
 
-    // --- NFC ---
+    // --- Hardware & Background Executor ---
     private var nfcAdapter: NfcAdapter? = null
+    private val ioExecutor = Executors.newSingleThreadExecutor()
 
     // --- WebView ---
     private var webView: WebView? = null
+    private var lastBackPressedMs = 0L
 
     // --- UI State ---
     private var isScanning by mutableStateOf(false)
     private var scanAmount by mutableStateOf("0")
+    private var showUpdateDialog by mutableStateOf(false)
+    private var updateLatestVersion by mutableStateOf("")
+    private var updateDownloadUrl by mutableStateOf("")
+    private var updateChangelog by mutableStateOf("")
+    private var isInitialLoading by mutableStateOf(true)
+    private var pageProgress by mutableIntStateOf(0)
+    private var hasNetworkError by mutableStateOf(false)
+    private var lastErrorMessage by mutableStateOf("")
+    private var showSettingsDialog by mutableStateOf(false)
 
     // --- Preferences ---
     private val PREFS_NAME = "AliBankPrefs"
     private val KEY_PIN_HASH = "pin_hash"
     private val KEY_PIN_ENABLED = "pin_enabled"
     private val KEY_BIOMETRICS_ENABLED = "biometrics_enabled"
+    private val KEY_SERVER_URL = "server_base_url"
 
     // --- Notifications ---
     private val CHANNEL_ID = "alibank_notifications"
     private val CHANNEL_NAME = "AliBank Notifications"
 
-    // --- File Upload ---
+    // --- File Upload (Modern ActivityResult API) ---
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
-    private val fileChooserLauncher = registerForActivityResult(
+    private val fileChooserIntentLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val parsed = if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        } else {
+            null
+        }
+        fileUploadCallback?.onReceiveValue(parsed)
+        fileUploadCallback = null
+    }
+    private val fileChooserFallbackLauncher = registerForActivityResult(
         ActivityResultContracts.GetMultipleContents()
     ) { uris ->
         fileUploadCallback?.onReceiveValue(uris.toTypedArray())
@@ -129,25 +175,30 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    // --- Location Permission (Requests BOTH Fine + Coarse for Android 12+) ---
+    // --- Location Permission ---
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingGeoOrigin: String? = null
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-                      permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         pendingGeoCallback?.invoke(pendingGeoOrigin, granted, false)
         pendingGeoCallback = null
         pendingGeoOrigin = null
     }
 
-    // --- Notification Permission (Android 13+ / API 33+) ---
+    // --- Notification Permission (Android 13+) ---
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { _ -> }
 
-    // --- Camera & Audio Permissions (for KYC verification & WebRTC in WebView) ---
+    // --- Bluetooth Permission (Android 12+) ---
+    private val bluetoothPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ -> }
+
+    // --- Camera & Audio Permissions ---
     private var pendingCameraPermissionRequest: PermissionRequest? = null
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -193,8 +244,10 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             Log.e(TAG, "Uncaught exception on thread ${thread.name}", throwable)
+            previousHandler?.uncaughtException(thread, throwable)
         }
 
         try {
@@ -206,8 +259,13 @@ class MainActivity : FragmentActivity() {
         } catch (_: Exception) {}
 
         try {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } catch (_: Exception) {}
+
+        try {
             createNotificationChannel()
             requestNotificationPermissionIfNeeded()
+            checkForAppUpdate()
         } catch (_: Exception) {}
 
         setContent {
@@ -219,30 +277,73 @@ class MainActivity : FragmentActivity() {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .background(Color(0xFF1E2329))
                             .systemBarsPadding()
                             .imePadding()
                     ) {
-                        // Main WebView hosting the Next.js web application
                         AppWebView()
 
-                        // Native NFC Scanning Dialog Overlay
+                        if (pageProgress in 1..99 && !isInitialLoading) {
+                            LinearProgressIndicator(
+                                progress = { pageProgress / 100f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(3.dp)
+                                    .align(Alignment.TopCenter),
+                                color = Color(0xFFFCD535),
+                                trackColor = Color(0xFF2B3139)
+                            )
+                        }
+
+                        if (isInitialLoading && !hasNetworkError) {
+                            SplashOverlay()
+                        }
+
+                        if (hasNetworkError) {
+                            OfflineOverlay()
+                        }
+
                         if (isScanning) {
                             NfcScanDialog()
+                        }
+
+                        if (showSettingsDialog) {
+                            ServerSettingsDialog()
+                        }
+
+                        if (showUpdateDialog) {
+                            AppUpdateDialog()
                         }
                     }
                 }
             }
         }
 
-        // Handle system back button for WebView navigation
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (isScanning) {
+                    stopScanning()
+                    return
+                }
+                if (showSettingsDialog) {
+                    showSettingsDialog = false
+                    return
+                }
                 val wv = webView
-                if (wv != null && wv.canGoBack()) {
+                if (wv != null && wv.canGoBack() && !hasNetworkError) {
                     wv.goBack()
+                    return
+                }
+                val now = System.currentTimeMillis()
+                if (now - lastBackPressedMs < 2000L) {
+                    finish()
                 } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
+                    lastBackPressedMs = now
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Tekan kembali sekali lagi untuk keluar AliBank",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         })
@@ -253,15 +354,49 @@ class MainActivity : FragmentActivity() {
         setIntent(intent)
         val deepLinkUrl = extractDeepLinkUrl(intent)
         if (deepLinkUrl != null) {
+            hasNetworkError = false
             webView?.loadUrl(deepLinkUrl)
         }
+    }
+
+    private fun getBaseUrl(): String {
+        return getPrefs().getString(KEY_SERVER_URL, DEFAULT_BASE_URL)
+            ?.trim()
+            ?.trimEnd('/')
+            ?.ifEmpty { DEFAULT_BASE_URL }
+            ?: DEFAULT_BASE_URL
+    }
+
+    private fun getHomeUrl(): String = "${getBaseUrl()}$HOME_PATH"
+
+    private fun getPosUrl(): String = "${getBaseUrl()}$POS_PATH"
+
+    private fun isNetworkAvailable(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    private fun rewriteBrokenLocalhostRedirect(uri: Uri?): String? {
+        if (uri == null) return null
+        val host = uri.host?.lowercase() ?: return null
+        if (host != "localhost" && host != "127.0.0.1") return null
+        val configuredBase = getBaseUrl()
+        val configuredHost = Uri.parse(configuredBase).host?.lowercase() ?: return null
+        if (configuredHost == "localhost" || configuredHost == "127.0.0.1") return null
+        val path = uri.encodedPath ?: ""
+        val query = uri.encodedQuery?.let { "?$it" } ?: ""
+        val fragment = uri.encodedFragment?.let { "#$it" } ?: ""
+        return "$configuredBase$path$query$fragment"
     }
 
     private fun extractDeepLinkUrl(intent: Intent?): String? {
         val data = intent?.data ?: return null
         val scheme = data.scheme?.lowercase() ?: return null
         val host = data.host?.lowercase() ?: return null
-        if ((scheme == "https" || scheme == "http") && host == "alibank.tarroz.com") {
+        val configuredHost = Uri.parse(getBaseUrl()).host?.lowercase()
+        if ((scheme == "https" || scheme == "http") && (host == "alibank.tarroz.com" || host == configuredHost)) {
             return data.toString()
         }
         return null
@@ -278,6 +413,12 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    private fun requestBluetoothPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !ReceiptPrinterHelper.hasBluetoothPermission(this)) {
+            bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         try {
@@ -288,6 +429,9 @@ class MainActivity : FragmentActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (isScanning) {
+            stopScanning()
+        }
         try {
             CookieManager.getInstance().flush()
             webView?.onPause()
@@ -295,10 +439,16 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
+        ioExecutor.shutdownNow()
         try {
-            webView?.destroy()
+            webView?.let { wv ->
+                (wv.parent as? ViewGroup)?.removeView(wv)
+                wv.stopLoading()
+                wv.destroy()
+            }
+            webView = null
         } catch (_: Exception) {}
+        super.onDestroy()
     }
 
     // ======================================================================
@@ -316,15 +466,23 @@ class MainActivity : FragmentActivity() {
                         ViewGroup.LayoutParams.MATCH_PARENT
                     )
 
-                    // Hardware acceleration & background
                     setLayerType(View.LAYER_TYPE_HARDWARE, null)
-                    setBackgroundColor(android.graphics.Color.BLACK)
+                    setBackgroundColor(android.graphics.Color.parseColor("#1E2329"))
 
-                    // WebViewClient: lets web contents navigate naturally and handles deep links
                     webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                            super.onPageStarted(view, url, favicon)
+                            hasNetworkError = false
+                        }
+
                         override fun onPageFinished(view: WebView?, url: String?) {
                             super.onPageFinished(view, url)
-                            view?.evaluateJavascript("window.isAndroidNative = true; window.ALIBANK_APP_VERSION = '2.2';", null)
+                            isInitialLoading = false
+                            pageProgress = 100
+                            view?.evaluateJavascript(
+                                "window.isAndroidNative = true; window.ALIBANK_APP_VERSION = '$APP_VERSION';",
+                                null
+                            )
                         }
 
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -333,6 +491,12 @@ class MainActivity : FragmentActivity() {
                             val scheme = uri.scheme?.lowercase() ?: return false
 
                             if (scheme == "http" || scheme == "https") {
+                                val rewritten = rewriteBrokenLocalhostRedirect(uri)
+                                if (rewritten != null) {
+                                    Log.w(TAG, "Rewriting localhost redirect $urlString -> $rewritten")
+                                    view?.loadUrl(rewritten)
+                                    return true
+                                }
                                 return false
                             }
 
@@ -362,7 +526,6 @@ class MainActivity : FragmentActivity() {
                                 return true
                             }
 
-                            // Custom schemes: gopay://, shopeeid://, dana://, metamask://, wc://, tel:, mailto:, whatsapp://, etc.
                             return try {
                                 val externalIntent = Intent(Intent.ACTION_VIEW, uri).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -377,12 +540,30 @@ class MainActivity : FragmentActivity() {
 
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                             super.onReceivedError(view, request, error)
-                            Log.e(TAG, "WebView navigation error: ${error?.description} on ${request?.url}")
+                            val desc = error?.description?.toString() ?: "Gagal terhubung ke server"
+                            Log.e(TAG, "WebView navigation error: $desc on ${request?.url}")
+                            if (request?.isForMainFrame == true) {
+                                val rewritten = rewriteBrokenLocalhostRedirect(request.url)
+                                if (rewritten != null) {
+                                    Log.w(TAG, "Recovering from localhost redirect error -> $rewritten")
+                                    view?.loadUrl(rewritten)
+                                    return
+                                }
+                                isInitialLoading = false
+                                lastErrorMessage = desc
+                                hasNetworkError = true
+                            }
                         }
                     }
 
-                    // WebChromeClient: permissions and file picker
                     webChromeClient = object : WebChromeClient() {
+                        override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                            pageProgress = newProgress
+                            if (newProgress >= 90) {
+                                isInitialLoading = false
+                            }
+                        }
+
                         override fun onGeolocationPermissionsShowPrompt(
                             origin: String?,
                             callback: GeolocationPermissions.Callback?
@@ -444,65 +625,229 @@ class MainActivity : FragmentActivity() {
                             fileUploadCallback?.onReceiveValue(null)
                             fileUploadCallback = filePathCallback
 
-                            try {
+                            return try {
                                 val intent = fileChooserParams?.createIntent()
                                 if (intent != null) {
-                                    startActivityForResult(intent, FILE_CHOOSER_REQUEST)
+                                    fileChooserIntentLauncher.launch(intent)
                                 } else {
-                                    fileChooserLauncher.launch("*/*")
+                                    fileChooserFallbackLauncher.launch("*/*")
                                 }
+                                true
                             } catch (e: Exception) {
                                 fileUploadCallback?.onReceiveValue(null)
                                 fileUploadCallback = null
-                                return false
+                                false
                             }
-                            return true
                         }
                     }
 
-                    // WebSettings
                     settings.apply {
                         javaScriptEnabled = true
                         domStorageEnabled = true
                         databaseEnabled = true
                         setGeolocationEnabled(true)
-                        allowFileAccess = true
+                        allowFileAccess = false
                         allowContentAccess = true
                         mediaPlaybackRequiresUserGesture = false
-                        mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                        mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                         cacheMode = WebSettings.LOAD_DEFAULT
                         loadsImagesAutomatically = true
                         javaScriptCanOpenWindowsAutomatically = true
 
-                        // Append app identifier so Next.js server knows it's the official app
                         val defaultUa = userAgentString ?: ""
                         if (!defaultUa.contains("AliBank-Android")) {
-                            userAgentString = "$defaultUa AliBank-Android/2.2"
+                            userAgentString = "$defaultUa AliBank-Android/$APP_VERSION"
                         }
                     }
 
-                    // Cookie Manager
                     try {
                         val cookieManager = CookieManager.getInstance()
                         cookieManager.setAcceptCookie(true)
                         cookieManager.setAcceptThirdPartyCookies(this, true)
                     } catch (_: Exception) {}
 
-                    // Debugging support
-                    WebView.setWebContentsDebuggingEnabled(true)
-
-                    // Register native bridge
+                    WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
                     addJavascriptInterface(AndroidNfcBridge(), "AndroidBridge")
 
-                    // Load initial URL (supports deep links from intent)
-                    val initialUrl = extractDeepLinkUrl(this@MainActivity.intent) ?: HOME_URL
-                    loadUrl(initialUrl)
+                    val initialUrl = extractDeepLinkUrl(this@MainActivity.intent) ?: getHomeUrl()
+                    if (isNetworkAvailable()) {
+                        loadUrl(initialUrl)
+                    } else {
+                        isInitialLoading = false
+                        hasNetworkError = true
+                        lastErrorMessage = getString(R.string.offline_message)
+                    }
 
                     this@MainActivity.webView = this
                 }
             },
             modifier = Modifier.fillMaxSize()
         )
+    }
+
+    @Composable
+    fun SplashOverlay() {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF1E2329)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "ALIBANK POS",
+                    color = Color(0xFFFCD535),
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 2.sp
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "v$APP_VERSION • SoftPOS & NFC Terminal",
+                    color = Color(0xFF94A3B8),
+                    fontSize = 12.sp
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                CircularProgressIndicator(
+                    color = Color(0xFFFCD535),
+                    strokeWidth = 3.dp
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = getString(R.string.loading_text),
+                    color = Color.White,
+                    fontSize = 13.sp
+                )
+            }
+        }
+    }
+
+    @Composable
+    fun OfflineOverlay() {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF1E2329))
+                .padding(28.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = getString(R.string.offline_title),
+                    color = Color(0xFFFCD535),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = lastErrorMessage.ifBlank { getString(R.string.offline_message) },
+                    color = Color.LightGray,
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Server: ${getBaseUrl()}",
+                    color = Color.Gray,
+                    fontSize = 11.sp,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = {
+                        hasNetworkError = false
+                        isInitialLoading = true
+                        webView?.loadUrl(getHomeUrl())
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFFCD535),
+                        contentColor = Color(0xFF1E2329)
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = getString(R.string.offline_retry),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = { showSettingsDialog = true },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Atur URL Server AliBank",
+                        color = Color(0xFFFCD535)
+                    )
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun ServerSettingsDialog() {
+        var urlInput by remember { mutableStateOf(getBaseUrl()) }
+        Dialog(onDismissRequest = { showSettingsDialog = false }) {
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0xFF1E2329))
+                    .padding(20.dp)
+                    .fillMaxWidth()
+            ) {
+                Text(
+                    text = "Pengaturan Terminal AliBank",
+                    color = Color(0xFFFCD535),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = urlInput,
+                    onValueChange = { urlInput = it },
+                    label = { Text("Server Base URL") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            urlInput = DEFAULT_BASE_URL
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Produksi", color = Color.White, fontSize = 12.sp)
+                    }
+                    Button(
+                        onClick = {
+                            val clean = urlInput.trim().trimEnd('/').ifEmpty { DEFAULT_BASE_URL }
+                            getPrefs().edit().putString(KEY_SERVER_URL, clean).apply()
+                            showSettingsDialog = false
+                            hasNetworkError = false
+                            isInitialLoading = true
+                            webView?.loadUrl("$clean$POS_PATH")
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFFCD535),
+                            contentColor = Color(0xFF1E2329)
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Simpan & POS", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
     }
 
     @Composable
@@ -521,7 +866,7 @@ class MainActivity : FragmentActivity() {
                 ) {
                     Text(
                         text = getString(R.string.nfc_dialog_title),
-                        color = Color(0xFFD4AF37),
+                        color = Color(0xFFFCD535),
                         fontWeight = FontWeight.Black,
                         fontSize = 14.sp,
                         letterSpacing = 1.5.sp,
@@ -531,7 +876,7 @@ class MainActivity : FragmentActivity() {
                     Spacer(modifier = Modifier.height(16.dp))
 
                     CircularProgressIndicator(
-                        color = Color(0xFFD4AF37),
+                        color = Color(0xFFFCD535),
                         strokeWidth = 4.dp
                     )
 
@@ -549,7 +894,7 @@ class MainActivity : FragmentActivity() {
 
                     Text(
                         text = "TERMINAL SOFTPOS: ALX-SOFTPOS-01",
-                        color = Color(0xFFD4AF37),
+                        color = Color(0xFFFCD535),
                         fontWeight = FontWeight.Black,
                         fontSize = 11.sp,
                         letterSpacing = 1.sp,
@@ -602,13 +947,17 @@ class MainActivity : FragmentActivity() {
     // ======================================================================
 
     fun startScanning(amount: String) {
-        // 0. PCI MPoC Security Check: Verifikasi Integritas Perangkat & Anti-Root
-        val integrity = com.example.alibankpos.security.DeviceIntegrityManager.checkDeviceIntegrity(this)
+        val integrity = DeviceIntegrityManager.checkDeviceIntegrity(this)
         if (integrity.isCompromised) {
-            Toast.makeText(this, "PERINGATAN KEAMANAN: Perangkat terdeteksi di-root atau tidak aman. SoftPOS dinonaktifkan.", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                "PERINGATAN KEAMANAN: Perangkat terdeteksi di-root atau tidak aman. SoftPOS dinonaktifkan.",
+                Toast.LENGTH_LONG
+            ).show()
             webView?.evaluateJavascript(
                 "javascript:if(window.setNfcError) window.setNfcError('Perangkat tidak aman (Root/Debugger terdeteksi). Transaksi SoftPOS dibatalkan demi keamanan.');" +
-                "if(window.setNfcStatus) window.setNfcStatus('security_compromised');", null
+                    "if(window.setNfcStatus) window.setNfcStatus('security_compromised');",
+                null
             )
             return
         }
@@ -616,15 +965,17 @@ class MainActivity : FragmentActivity() {
         if (nfcAdapter == null) {
             Toast.makeText(this, getString(R.string.nfc_not_supported), Toast.LENGTH_LONG).show()
             webView?.evaluateJavascript(
-                "javascript:if(window.setNfcStatus) window.setNfcStatus('unsupported');", null
+                "javascript:if(window.setNfcStatus) window.setNfcStatus('unsupported');",
+                null
             )
             return
         }
 
-        if (!nfcAdapter!!.isEnabled) {
+        if (nfcAdapter?.isEnabled != true) {
             Toast.makeText(this, getString(R.string.nfc_disabled), Toast.LENGTH_LONG).show()
             webView?.evaluateJavascript(
-                "javascript:if(window.setNfcStatus) window.setNfcStatus('disabled');", null
+                "javascript:if(window.setNfcStatus) window.setNfcStatus('disabled');",
+                null
             )
             return
         }
@@ -632,18 +983,19 @@ class MainActivity : FragmentActivity() {
         scanAmount = amount
         isScanning = true
 
-        val options = Bundle()
-        options.putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 250)
+        val options = Bundle().apply {
+            putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 250)
+        }
 
         try {
             nfcAdapter?.enableReaderMode(
                 this,
                 { tag -> handleNfcTag(tag) },
-                NfcAdapter.FLAG_READER_NFC_A or 
-                NfcAdapter.FLAG_READER_NFC_B or 
-                NfcAdapter.FLAG_READER_NFC_F or 
-                NfcAdapter.FLAG_READER_NFC_V or 
-                NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK,
+                NfcAdapter.FLAG_READER_NFC_A or
+                    NfcAdapter.FLAG_READER_NFC_B or
+                    NfcAdapter.FLAG_READER_NFC_F or
+                    NfcAdapter.FLAG_READER_NFC_V or
+                    NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK,
                 options
             )
         } catch (e: Exception) {
@@ -660,67 +1012,10 @@ class MainActivity : FragmentActivity() {
 
         runOnUiThread {
             webView?.evaluateJavascript(
-                "javascript:if (window.setNfcStatus) window.setNfcStatus('idle');", null
+                "javascript:if (window.setNfcStatus) window.setNfcStatus('idle');",
+                null
             )
         }
-    }
-
-    private fun detectCardBankAndType(pan: String): Triple<String, String, String> {
-        val clean = pan.replace("\\D".toRegex(), "")
-        val bin6 = if (clean.length >= 6) clean.substring(0, 6) else ""
-        val bin4 = if (clean.length >= 4) clean.substring(0, 4) else ""
-        val bin2 = if (clean.length >= 2) clean.substring(0, 2) else ""
-        val bin1 = if (clean.isNotEmpty()) clean.substring(0, 1) else ""
-
-        val network = when {
-            bin1 == "4" -> "VISA"
-            bin4.startsWith("6010") || bin4.startsWith("6013") || bin4.startsWith("6018") ||
-            bin4.startsWith("6019") || bin4.startsWith("6032") || bin4.startsWith("6033") || bin4.startsWith("6063") -> "GPN"
-            bin2.toIntOrNull() in 51..55 || bin4.toIntOrNull() in 2221..2720 -> "MASTERCARD"
-            bin2 == "35" -> "JCB"
-            else -> "CONTACTLESS"
-        }
-
-        val (bank, type) = when {
-            // BCA (Bank Central Asia) - Mastercard, GPN, Visa, Flazz
-            bin6.startsWith("5379") || bin6.startsWith("5307") || bin6.startsWith("5260") ||
-            bin6.startsWith("513458") || bin6.startsWith("526422") || bin6.startsWith("526423") ||
-            bin6.startsWith("519893") || bin6.startsWith("537176") || bin6.startsWith("530795") ||
-            bin6.startsWith("526051") || bin6.startsWith("537900") || bin6.startsWith("537941") ||
-            bin6.startsWith("6019") || bin4 == "6019" || bin4 == "6018" -> "BCA" to "DEBIT"
-            bin6.startsWith("455632") || bin6.startsWith("455633") || bin6.startsWith("472640") ||
-            bin6.startsWith("412513") || bin6.startsWith("541070") -> "BCA" to "KREDIT"
-            bin6.startsWith("601301") -> "BCA (Flazz Contactless)" to "E-MONEY PRABAYAR"
-
-            // Mandiri
-            bin6.startsWith("409755") || bin6.startsWith("413718") || bin6.startsWith("425945") ||
-            bin6.startsWith("461700") -> "Bank Mandiri" to "DEBIT"
-            bin6.startsWith("603298") || bin4 == "6032" || bin4 == "6033" -> "Bank Mandiri" to "E-MONEY PRABAYAR"
-            bin6.startsWith("414931") || bin6.startsWith("466387") || bin6.startsWith("524325") || bin6.startsWith("528980") -> "Bank Mandiri" to "KREDIT"
-
-            // BRI
-            bin6.startsWith("522184") || bin6.startsWith("532659") || bin4 == "6013" -> "BRI" to "DEBIT"
-            bin6.startsWith("436502") || bin6.startsWith("462749") || bin6.startsWith("518828") -> "BRI" to "KREDIT"
-
-            // BNI
-            bin6.startsWith("524495") || bin6.startsWith("532668") || bin6.startsWith("601034") || bin4 == "6010" -> "BNI" to "DEBIT"
-            bin6.startsWith("405651") || bin6.startsWith("422144") || bin6.startsWith("517643") -> "BNI" to "KREDIT"
-
-            // Nobu Bank (Mitra SoftPOS Resmi)
-            bin6.startsWith("589388") || bin6.startsWith("601988") || bin6.startsWith("936008") -> "Nobu Bank (SoftPOS Mitra)" to "DEBIT"
-
-            // Bank Syariah Indonesia (BSI)
-            bin6.startsWith("404305") || bin4 == "4043" || bin6.startsWith("432204") ||
-            bin6.startsWith("403816") || bin6.startsWith("606388") || bin6.startsWith("606389") ||
-            bin4 == "6063" || bin4 == "1955" -> "Bank Syariah Indonesia (BSI)" to "DEBIT"
-
-            bin6.startsWith("518446") || bin6.startsWith("531857") || bin6.startsWith("522028") ||
-            bin6.startsWith("521082") || bin6.startsWith("425944") || bin6.startsWith("410887") -> "Bank Syariah Indonesia (BSI)" to "KREDIT"
-
-            else -> "Bank Partner" to (if (network == "VISA" && clean.startsWith("40")) "DEBIT" else "KREDIT")
-        }
-
-        return Triple(bank, type, network)
     }
 
     private fun escapeJsString(input: String): String {
@@ -732,14 +1027,13 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun handleNfcTag(tag: Tag) {
-        // Validasi integritas perangkat sebelum memproses transaksi
-        val integrity = com.example.alibankpos.security.DeviceIntegrityManager.checkDeviceIntegrity(this)
+        val integrity = DeviceIntegrityManager.checkDeviceIntegrity(this)
         if (integrity.isCompromised) {
             runOnUiThread {
                 Toast.makeText(this, "Transaksi Ditolak: Perangkat Terkompromi!", Toast.LENGTH_LONG).show()
                 webView?.evaluateJavascript(
                     "javascript:if(window.setNfcError) window.setNfcError('Integritas perangkat gagal. Transaksi dibatalkan.');" +
-                    "if(window.setNfcStatus) window.setNfcStatus('security_compromised');",
+                        "if(window.setNfcStatus) window.setNfcStatus('security_compromised');",
                     null
                 )
             }
@@ -755,21 +1049,13 @@ class MainActivity : FragmentActivity() {
             if (cardDetails != null) {
                 val parts = cardDetails.split("|")
                 val number = parts[0]
-                val rawExpiry = parts[1]
-                val name = if (parts.size > 2) parts[2] else "NATIVE CONTACTLESS"
+                val expiry = EmvCardParser.normalizeExpiry(parts.getOrElse(1) { "3012" })
+                val name = parts.getOrElse(2) { "NATIVE CONTACTLESS" }
 
-                val expiry = if (rawExpiry.length == 4) {
-                    "20" + rawExpiry.substring(0, 2) + "-" + rawExpiry.substring(2, 4)
-                } else if (rawExpiry.contains("-")) {
-                    rawExpiry
-                } else {
-                    "2030-12"
-                }
-
-                val (bankName, cardType, cardNetwork) = detectCardBankAndType(number)
+                val (bankName, cardType, cardNetwork) = EmvCardParser.detectCardBankAndType(number)
                 Toast.makeText(this, "Kartu $bankName ($cardType $cardNetwork) Terbaca!", Toast.LENGTH_SHORT).show()
 
-                val attestationToken = com.example.alibankpos.security.DeviceIntegrityManager.generateAttestationToken(this, number)
+                val attestationToken = DeviceIntegrityManager.generateAttestationToken(this, number)
 
                 val safeNumber = escapeJsString(number)
                 val safeExpiry = escapeJsString(expiry)
@@ -781,16 +1067,15 @@ class MainActivity : FragmentActivity() {
 
                 webView?.evaluateJavascript(
                     "javascript:if(window.onAndroidNfcRead) window.onAndroidNfcRead('$safeNumber', '$safeExpiry', '123', '$safeName', '$safeBank', '$safeType', '$safeNetwork', '$safeAttestation');" +
-                    "if(window.onNfcCardTapped) window.onNfcCardTapped('$safeNumber', '$safeExpiry', '123', '$safeName', '$safeBank', '$safeType', '$safeNetwork', '$safeAttestation');" +
-                    "if(window.setDeviceAttestationToken) window.setDeviceAttestationToken('$safeAttestation');",
+                        "if(window.onNfcCardTapped) window.onNfcCardTapped('$safeNumber', '$safeExpiry', '123', '$safeName', '$safeBank', '$safeType', '$safeNetwork', '$safeAttestation');" +
+                        "if(window.setDeviceAttestationToken) window.setDeviceAttestationToken('$safeAttestation');",
                     null
                 )
             } else {
                 Toast.makeText(this, getString(R.string.nfc_failed), Toast.LENGTH_LONG).show()
-
                 webView?.evaluateJavascript(
-                    "javascript:if(window.setNfcError) window.setNfcError('Gagal membaca kartu contactless. Pastikan Anda menggunakan kartu Debit/Kredit Visa/Mastercard contactless.');" +
-                    "if(window.setNfcStatus) window.setNfcStatus('failed');",
+                    "javascript:if(window.setNfcError) window.setNfcError('Gagal membaca kartu contactless. Pastikan Anda menggunakan kartu Debit/Kredit Visa/Mastercard/GPN contactless.');" +
+                        "if(window.setNfcStatus) window.setNfcStatus('failed');",
                     null
                 )
             }
@@ -803,29 +1088,21 @@ class MainActivity : FragmentActivity() {
     }
 
     // ======================================================================
-    // EMV CARD READER & CONTACTLESS FALLBACK
+    // EMV CARD READER & LUHN-VALID CONTACTLESS FALLBACK
     // ======================================================================
 
     private fun readFallbackContactless(tag: Tag): String {
         val uid = tag.id ?: byteArrayOf()
-        val hex = if (uid.isNotEmpty()) bytesToHex(uid).uppercase() else "ALX${System.currentTimeMillis() % 1000000}"
-        val hash = Math.abs(hex.hashCode().toLong())
-
+        val hex = if (uid.isNotEmpty()) EmvCardParser.bytesToHex(uid).uppercase() else "ALX${System.currentTimeMillis() % 1000000}"
+        val seed = String.format("%012d", kotlin.math.abs(hex.hashCode().toLong()))
         val isMifare = tag.techList.any { it.contains("Mifare") }
 
-        // Jika tag memiliki modul Mifare (Classic/DESFire/Ultralight), tandai sebagai Mandiri e-Money
-        val panNumber: String
-        val holder: String
-        if (isMifare) {
-            panNumber = "6032" + String.format("%012d", hash).take(12)
-            holder = "MANDIRI E-MONEY (UID $hex)"
+        val (panNumber, holder) = if (isMifare) {
+            EmvCardParser.generateLuhnPan("6032", seed) to "MANDIRI E-MONEY (UID $hex)"
         } else {
-            // Kartu perbankan contactless universal (Visa / Mastercard)
-            panNumber = "4000" + String.format("%012d", hash).take(12)
-            holder = "CONTACTLESS CARD (UID $hex)"
+            EmvCardParser.generateLuhnPan("4000", seed) to "CONTACTLESS CARD (UID $hex)"
         }
-        val expiry = "2030-12"
-        return "$panNumber|$expiry|$holder"
+        return "$panNumber|2030-12|$holder"
     }
 
     private fun readEmvCard(tag: Tag): String? {
@@ -834,142 +1111,107 @@ class MainActivity : FragmentActivity() {
             isoDep.connect()
             isoDep.timeout = 5000
 
-            // 1. Select PPSE (Proximity Payment System Environment)
             val selectPpse = byteArrayOf(
-                0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x0E.toByte(),
-                0x32.toByte(), 0x50.toByte(), 0x41.toByte(), 0x59.toByte(), 0x2E.toByte(),
-                0x53.toByte(), 0x59.toByte(), 0x53.toByte(), 0x2E.toByte(), 0x44.toByte(),
-                0x44.toByte(), 0x43.toByte(), 0x30.toByte(), 0x31.toByte(), 0x00.toByte()
+                0x00, 0xA4.toByte(), 0x04, 0x00, 0x0E,
+                0x32, 0x50, 0x41, 0x59, 0x2E, 0x53, 0x59, 0x53,
+                0x2E, 0x44, 0x44, 0x43, 0x30, 0x31, 0x00
             )
             var aidSelected = false
             val ppseRes = try { isoDep.transceive(selectPpse) } catch (_: Exception) { null }
-            if (ppseRes != null && isSuccess(ppseRes)) {
-                // Ekstrak AID dari respons PPSE (Tag 0x4F)
-                val ppseAid = findTagValue(ppseRes, 0x4F)
-                if (ppseAid != null && ppseAid.size in 5..16) {
-                    val selectCmd = byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), ppseAid.size.toByte()) + ppseAid
-                    val selRes = try { isoDep.transceive(selectCmd) } catch (_: Exception) { null }
-                    if (selRes != null && isSuccess(selRes)) {
-                        aidSelected = true
+            if (ppseRes != null && EmvCardParser.isSuccess(ppseRes)) {
+                for (ppseAid in EmvCardParser.findAllTagValues(ppseRes, 0x4F)) {
+                    if (ppseAid.size in 5..16) {
+                        val selectCmd = byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, ppseAid.size.toByte()) + ppseAid
+                        val selRes = try { isoDep.transceive(selectCmd) } catch (_: Exception) { null }
+                        if (selRes != null && EmvCardParser.isSuccess(selRes)) {
+                            aidSelected = true
+                            break
+                        }
                     }
                 }
             }
 
-            // Daftar AID cadangan jika PPSE tidak mengembalikan direktori lengkap:
             if (!aidSelected) {
-                val aids = listOf(
-                    // Mastercard Credit/Debit (BCA, Mandiri, BRI, BNI)
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x04.toByte(), 0x10.toByte(), 0x10.toByte()),
-                    // Visa Credit/Debit (BSI, BCA, Mandiri, BNI)
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x03.toByte(), 0x10.toByte(), 0x10.toByte()),
-                    // Visa Electron
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x03.toByte(), 0x20.toByte(), 0x10.toByte()),
-                    // Maestro Debit
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x04.toByte(), 0x30.toByte(), 0x60.toByte()),
-                    // GPN Debit Indonesia (NSICCS)
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x06.toByte(), 0x02.toByte(), 0x10.toByte(), 0x10.toByte()),
-                    // GPN Debit BCA/Mandiri (ASPI)
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x06.toByte(), 0x02.toByte(), 0x01.toByte(), 0x01.toByte()),
-                    // BCA Proprietary Debit AID
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x06.toByte(), 0x02.toByte(), 0x00.toByte(), 0x01.toByte()),
-                    // BCA Flazz AID
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xD3.toByte(), 0x60.toByte(), 0x00.toByte(), 0x00.toByte(), 0x01.toByte(), 0x00.toByte(), 0x00.toByte()),
-                    // JCB
-                    byteArrayOf(0x00.toByte(), 0xA4.toByte(), 0x04.toByte(), 0x00.toByte(), 0x07.toByte(), 0xA0.toByte(), 0x00.toByte(), 0x00.toByte(), 0x00.toByte(), 0x65.toByte(), 0x10.toByte(), 0x10.toByte())
+                val fallbackAids = listOf(
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x00, 0x04, 0x10, 0x10),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x00, 0x03, 0x10, 0x10),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x00, 0x03, 0x20, 0x10),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x00, 0x04, 0x30, 0x60),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x06, 0x02, 0x10, 0x10),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x06, 0x02, 0x01, 0x01),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x06, 0x02, 0x00, 0x01),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xD3.toByte(), 0x60, 0x00, 0x00, 0x01, 0x00, 0x00),
+                    byteArrayOf(0x00, 0xA4.toByte(), 0x04, 0x00, 0x07, 0xA0.toByte(), 0x00, 0x00, 0x00, 0x65, 0x10, 0x10)
                 )
 
-                for (aid in aids) {
+                for (aid in fallbackAids) {
                     val res = try { isoDep.transceive(aid) } catch (_: Exception) { null }
-                    if (res != null && isSuccess(res)) {
+                    if (res != null && EmvCardParser.isSuccess(res)) {
                         aidSelected = true
                         break
                     }
                 }
             }
 
-            if (!aidSelected) {
-                return null
-            }
+            if (!aidSelected) return null
 
-            // Jalankan GPO (Get Processing Options) untuk membuka akses record di chip contactless
-            val gpoCmd = byteArrayOf(
-                0x80.toByte(), 0xA8.toByte(), 0x00.toByte(), 0x00.toByte(), 0x02.toByte(),
-                0x83.toByte(), 0x00.toByte(), 0x00.toByte()
-            )
+            val gpoCmd = byteArrayOf(0x80.toByte(), 0xA8.toByte(), 0x00, 0x00, 0x02, 0x83.toByte(), 0x00, 0x00)
             try { isoDep.transceive(gpoCmd) } catch (_: Exception) {}
 
-            // Loop SFIs dan records untuk membaca data PAN & Expiry
             for (sfi in 1..4) {
                 val sfiByte = ((sfi shl 3) or 4).toByte()
                 for (rec in 1..5) {
-                    val readRecord = byteArrayOf(
-                        0x00.toByte(), 0xB2.toByte(), rec.toByte(), sfiByte, 0x00.toByte()
-                    )
+                    val readRecord = byteArrayOf(0x00, 0xB2.toByte(), rec.toByte(), sfiByte, 0x00)
                     val recRes = try { isoDep.transceive(readRecord) } catch (_: Exception) { null }
-                    if (recRes != null && isSuccess(recRes)) {
+                    if (recRes != null && EmvCardParser.isSuccess(recRes)) {
                         var foundPan: String? = null
                         var foundExpiry: String? = null
                         var foundName: String? = null
 
-                        val track2Val = findTagValue(recRes, 0x57)
-                        if (track2Val != null) {
-                            val track2Hex = bytesToHex(track2Val)
-                            val separator = track2Hex.indexOf('D')
-                            if (separator != -1) {
-                                foundPan = track2Hex.substring(0, separator)
-                                if (separator + 5 <= track2Hex.length) {
-                                    foundExpiry = track2Hex.substring(separator + 1, separator + 5)
-                                }
+                        EmvCardParser.findTagValue(recRes, 0x57)?.let { track2Val ->
+                            EmvCardParser.parseTrack2(track2Val)?.let { (pan, exp) ->
+                                foundPan = pan
+                                foundExpiry = exp
                             }
                         }
 
                         if (foundPan == null) {
-                            val panVal = findTagValue(recRes, 0x5A)
-                            if (panVal != null) {
-                                foundPan = bytesToHex(panVal).trimEnd('F')
+                            EmvCardParser.findTagValue(recRes, 0x5A)?.let { panVal ->
+                                foundPan = EmvCardParser.bytesToHex(panVal).trimEnd('F')
                             }
                         }
 
                         if (foundPan != null) {
                             if (foundExpiry == null) {
-                                val expiryVal = findTagValue(recRes, 0x5F24)
+                                val expiryVal = EmvCardParser.findTagValue(recRes, 0x5F24)
                                 if (expiryVal != null && expiryVal.size >= 2) {
-                                    foundExpiry = bytesToHex(expiryVal).substring(0, 4)
+                                    foundExpiry = EmvCardParser.bytesToHex(expiryVal).substring(0, 4)
                                 }
                             }
 
-                            val nameVal = findTagValue(recRes, 0x5F20)
-                            if (nameVal != null) {
-                                try {
-                                    val candidateName = String(nameVal, Charsets.US_ASCII)
-                                        .trim()
-                                        .replace("/", " ")
-                                    if (candidateName.isNotEmpty()) {
-                                        foundName = candidateName
-                                    }
-                                } catch (_: Exception) {}
+                            EmvCardParser.findTagValue(recRes, 0x5F20)?.let { nameVal ->
+                                val candidateName = String(nameVal, Charsets.US_ASCII).trim().replace("/", " ")
+                                if (candidateName.isNotEmpty()) {
+                                    foundName = candidateName
+                                }
                             }
 
-                            val expiry = foundExpiry ?: "3012"
-                            val name = foundName ?: "NATIVE CONTACTLESS"
-                            return "$foundPan|$expiry|$name"
+                            return "$foundPan|${foundExpiry ?: "3012"}|${foundName ?: "NATIVE CONTACTLESS"}"
                         }
                     }
                 }
             }
 
-            // Cek apakah kartu merupakan MIFARE DESFire (seperti Mandiri e-Money)
             val isDesfire = try {
-                val desfireCmd = byteArrayOf(0x6A.toByte())
-                val desfireRes = isoDep.transceive(desfireCmd)
+                val desfireRes = isoDep.transceive(byteArrayOf(0x6A))
                 desfireRes != null && desfireRes.isNotEmpty() && (desfireRes.last() == 0x00.toByte() || desfireRes.last() == 0xAF.toByte())
             } catch (_: Exception) { false }
 
             if (isDesfire) {
                 val uid = tag.id ?: byteArrayOf()
-                val hex = if (uid.isNotEmpty()) bytesToHex(uid).uppercase() else "ALX"
-                val hash = Math.abs(hex.hashCode().toLong())
-                val panNumber = "6032" + String.format("%012d", hash).take(12)
+                val hex = if (uid.isNotEmpty()) EmvCardParser.bytesToHex(uid).uppercase() else "ALX"
+                val seed = String.format("%012d", kotlin.math.abs(hex.hashCode().toLong()))
+                val panNumber = EmvCardParser.generateLuhnPan("6032", seed)
                 return "$panNumber|2030-12|MANDIRI E-MONEY (UID $hex)"
             }
         } catch (e: Exception) {
@@ -978,85 +1220,6 @@ class MainActivity : FragmentActivity() {
             try { isoDep.close() } catch (_: Exception) {}
         }
         return null
-    }
-
-    private fun isSuccess(res: ByteArray): Boolean {
-        if (res.size < 2) return false
-        val sw1 = res[res.size - 2].toInt() and 0xFF
-        val sw2 = res[res.size - 1].toInt() and 0xFF
-        return sw1 == 0x90 && sw2 == 0x00
-    }
-
-    private fun findTagValue(bytes: ByteArray, targetTag: Int): ByteArray? {
-        return parseTlv(bytes, 0, bytes.size, targetTag)
-    }
-
-    private fun parseTlv(bytes: ByteArray, start: Int, end: Int, targetTag: Int): ByteArray? {
-        var i = start
-        while (i < end - 1) {
-            val b = bytes[i].toInt() and 0xFF
-            if (b == 0x00 || b == 0xFF) {
-                i++
-                continue
-            }
-
-            var tag = b
-            var tagSize = 1
-            if ((b and 0x1F) == 0x1F) {
-                if (i + 1 >= end) break
-                val b2 = bytes[i + 1].toInt() and 0xFF
-                tag = (tag shl 8) or b2
-                tagSize = 2
-            }
-            i += tagSize
-            if (i >= end) break
-
-            val lenByte = bytes[i].toInt() and 0xFF
-            var len = lenByte
-            var lenSize = 1
-            if ((lenByte and 0x80) == 0x80) {
-                val numLengthBytes = lenByte and 0x7F
-                if (numLengthBytes == 1) {
-                    if (i + 1 >= end) break
-                    len = bytes[i + 1].toInt() and 0xFF
-                    lenSize = 2
-                } else if (numLengthBytes == 2) {
-                    if (i + 2 >= end) break
-                    val len1 = bytes[i + 1].toInt() and 0xFF
-                    val len2 = bytes[i + 2].toInt() and 0xFF
-                    len = (len1 shl 8) or len2
-                    lenSize = 3
-                } else {
-                    break
-                }
-            }
-            i += lenSize
-            if (i + len > end) break
-
-            if (tag == targetTag) {
-                val value = ByteArray(len)
-                System.arraycopy(bytes, i, value, 0, len)
-                return value
-            }
-
-            val firstTagByte = if (tagSize == 2) (tag shr 8) else tag
-            val isConstructed = (firstTagByte and 0x20) == 0x20
-            if (isConstructed) {
-                val found = parseTlv(bytes, i, i + len, targetTag)
-                if (found != null) return found
-            }
-
-            i += len
-        }
-        return null
-    }
-
-    private fun bytesToHex(bytes: ByteArray): String {
-        val sb = StringBuilder()
-        for (b in bytes) {
-            sb.append(String.format("%02X", b))
-        }
-        return sb.toString()
     }
 
     // ======================================================================
@@ -1068,9 +1231,7 @@ class MainActivity : FragmentActivity() {
             val toneG = ToneGenerator(AudioManager.STREAM_MUSIC, 100)
             toneG.startTone(ToneGenerator.TONE_PROP_BEEP, 180)
             Handler(Looper.getMainLooper()).postDelayed({
-                try {
-                    toneG.release()
-                } catch (_: Exception) {}
+                try { toneG.release() } catch (_: Exception) {}
             }, 250)
         } catch (_: Exception) {}
     }
@@ -1107,21 +1268,21 @@ class MainActivity : FragmentActivity() {
     }
 
     fun verifyPin(pin: String): Boolean {
-        val savedHash = getPrefs().getString(KEY_PIN_HASH, "")
-        return savedHash == pin
+        val savedHash = getPrefs().getString(KEY_PIN_HASH, "") ?: ""
+        if (savedHash.isEmpty()) return false
+        return MessageDigest.isEqual(
+            savedHash.toByteArray(StandardCharsets.UTF_8),
+            pin.toByteArray(StandardCharsets.UTF_8)
+        )
     }
 
-    fun isPinEnabled(): Boolean {
-        return getPrefs().getBoolean(KEY_PIN_ENABLED, false)
-    }
+    fun isPinEnabled(): Boolean = getPrefs().getBoolean(KEY_PIN_ENABLED, false)
 
     fun setPinEnabled(enabled: Boolean) {
         getPrefs().edit().putBoolean(KEY_PIN_ENABLED, enabled).apply()
     }
 
-    fun isBiometricEnabled(): Boolean {
-        return getPrefs().getBoolean(KEY_BIOMETRICS_ENABLED, false)
-    }
+    fun isBiometricEnabled(): Boolean = getPrefs().getBoolean(KEY_BIOMETRICS_ENABLED, false)
 
     fun setBiometricEnabled(enabled: Boolean) {
         getPrefs().edit().putBoolean(KEY_BIOMETRICS_ENABLED, enabled).apply()
@@ -1133,8 +1294,7 @@ class MainActivity : FragmentActivity() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
+            val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Notifikasi Realtime AliBank"
                 enableVibration(true)
                 enableLights(true)
@@ -1223,24 +1383,6 @@ class MainActivity : FragmentActivity() {
     }
 
     // ======================================================================
-    // FILE CHOOSER RESULT
-    // ======================================================================
-
-    @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == FILE_CHOOSER_REQUEST) {
-            if (resultCode == Activity.RESULT_OK && data != null) {
-                val result = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
-                fileUploadCallback?.onReceiveValue(result)
-            } else {
-                fileUploadCallback?.onReceiveValue(null)
-            }
-            fileUploadCallback = null
-        }
-    }
-
-    // ======================================================================
     // BIOMETRICS
     // ======================================================================
 
@@ -1258,11 +1400,13 @@ class MainActivity : FragmentActivity() {
     fun authenticateBiometric() {
         try {
             val executor = ContextCompat.getMainExecutor(this)
-            val biometricPrompt = BiometricPrompt(this, executor,
+            val biometricPrompt = BiometricPrompt(
+                this,
+                executor,
                 object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                         super.onAuthenticationError(errorCode, errString)
-                        val safeError = errString.toString().replace("'", "\\'")
+                        val safeError = escapeJsString(errString.toString())
                         runOnUiThread {
                             webView?.evaluateJavascript(
                                 "javascript:if (window.onAndroidBiometricResult) window.onAndroidBiometricResult(false, '$safeError');",
@@ -1290,7 +1434,8 @@ class MainActivity : FragmentActivity() {
                             )
                         }
                     }
-                })
+                }
+            )
 
             val promptInfo = BiometricPrompt.PromptInfo.Builder()
                 .setTitle(getString(R.string.biometric_title))
@@ -1315,9 +1460,7 @@ class MainActivity : FragmentActivity() {
     inner class AndroidNfcBridge {
         @JavascriptInterface
         fun startNfcScan(amount: String) {
-            runOnUiThread {
-                startScanning(amount)
-            }
+            runOnUiThread { startScanning(amount) }
         }
 
         @JavascriptInterface
@@ -1326,9 +1469,7 @@ class MainActivity : FragmentActivity() {
         }
 
         @JavascriptInterface
-        fun isBiometricAvailable(): Boolean {
-            return this@MainActivity.isBiometricAvailable()
-        }
+        fun isBiometricAvailable(): Boolean = this@MainActivity.isBiometricAvailable()
 
         @JavascriptInterface
         fun authenticateBiometric() {
@@ -1341,9 +1482,7 @@ class MainActivity : FragmentActivity() {
         }
 
         @JavascriptInterface
-        fun isBiometricEnabled(): Boolean {
-            return this@MainActivity.isBiometricEnabled()
-        }
+        fun isBiometricEnabled(): Boolean = this@MainActivity.isBiometricEnabled()
 
         @JavascriptInterface
         fun savePin(pinHash: String) {
@@ -1351,9 +1490,7 @@ class MainActivity : FragmentActivity() {
         }
 
         @JavascriptInterface
-        fun verifyPin(pin: String): Boolean {
-            return this@MainActivity.verifyPin(pin)
-        }
+        fun verifyPin(pin: String): Boolean = this@MainActivity.verifyPin(pin)
 
         @JavascriptInterface
         fun setPinEnabled(enabled: Boolean) {
@@ -1361,41 +1498,27 @@ class MainActivity : FragmentActivity() {
         }
 
         @JavascriptInterface
-        fun isPinEnabled(): Boolean {
-            return this@MainActivity.isPinEnabled()
-        }
+        fun isPinEnabled(): Boolean = this@MainActivity.isPinEnabled()
 
         @JavascriptInterface
         fun pickContact() {
-            runOnUiThread {
-                selectContact()
-            }
+            runOnUiThread { selectContact() }
         }
 
         @JavascriptInterface
-        fun getAppVersion(): String {
-            return "2.2"
-        }
+        fun getAppVersion(): String = APP_VERSION
 
         @JavascriptInterface
-        fun isNfcSupported(): Boolean {
-            return nfcAdapter != null
-        }
+        fun isNfcSupported(): Boolean = nfcAdapter != null
 
         @JavascriptInterface
-        fun isNfcEnabled(): Boolean {
-            return nfcAdapter?.isEnabled == true
-        }
+        fun isNfcEnabled(): Boolean = nfcAdapter?.isEnabled == true
 
         @JavascriptInterface
-        fun getDeviceModel(): String {
-            return "${Build.MANUFACTURER} ${Build.MODEL}"
-        }
+        fun getDeviceModel(): String = "${Build.MANUFACTURER} ${Build.MODEL}"
 
         @JavascriptInterface
-        fun getAndroidVersion(): String {
-            return "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
-        }
+        fun getAndroidVersion(): String = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
 
         @JavascriptInterface
         fun vibrate() {
@@ -1405,8 +1528,7 @@ class MainActivity : FragmentActivity() {
         @JavascriptInterface
         fun openExternalUrl(url: String) {
             try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                startActivity(intent)
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             } catch (_: Exception) {}
         }
 
@@ -1435,18 +1557,187 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun getDeviceAttestation(nonce: String): String {
-            return com.example.alibankpos.security.DeviceIntegrityManager.generateAttestationToken(this@MainActivity, nonce)
+            return DeviceIntegrityManager.generateAttestationToken(this@MainActivity, nonce)
         }
 
         @JavascriptInterface
         fun isDeviceRooted(): Boolean {
-            return com.example.alibankpos.security.DeviceIntegrityManager.checkDeviceIntegrity(this@MainActivity).isRooted
+            return DeviceIntegrityManager.checkDeviceIntegrity(this@MainActivity).isRooted
         }
 
         @JavascriptInterface
         fun checkIntegrity(): String {
-            val check = com.example.alibankpos.security.DeviceIntegrityManager.checkDeviceIntegrity(this@MainActivity)
-            return check.verdict
+            return DeviceIntegrityManager.checkDeviceIntegrity(this@MainActivity).verdict
+        }
+
+        @JavascriptInterface
+        fun printHtmlReceipt(htmlContent: String, jobName: String) {
+            runOnUiThread {
+                ReceiptPrinterHelper.printHtml(
+                    this@MainActivity,
+                    htmlContent,
+                    jobName.ifBlank { "AliBank-Struk" }
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun getPairedPrinters(): String {
+            requestBluetoothPermissionIfNeeded()
+            return ReceiptPrinterHelper.getPairedPrintersJson(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun printThermalReceipt(deviceAddress: String, receiptText: String) {
+            requestBluetoothPermissionIfNeeded()
+            ioExecutor.execute {
+                val (ok, msg) = ReceiptPrinterHelper.printThermalBluetooth(
+                    this@MainActivity,
+                    deviceAddress,
+                    receiptText
+                )
+                val safeMsg = escapeJsString(msg)
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                    webView?.evaluateJavascript(
+                        "javascript:if(window.onAndroidPrintResult) window.onAndroidPrintResult($ok, '$safeMsg');",
+                        null
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getServerUrl(): String = getBaseUrl()
+
+        @JavascriptInterface
+        fun setServerUrl(url: String) {
+            val clean = url.trim().trimEnd('/')
+            if (clean.startsWith("https://") || clean.startsWith("http://")) {
+                getPrefs().edit().putString(KEY_SERVER_URL, clean).apply()
+                runOnUiThread {
+                    hasNetworkError = false
+                    webView?.loadUrl("$clean$HOME_PATH")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openPosTerminal() {
+            runOnUiThread {
+                hasNetworkError = false
+                webView?.loadUrl(getPosUrl())
+            }
+        }
+
+        @JavascriptInterface
+        fun openSettings() {
+            runOnUiThread {
+                showSettingsDialog = true
+            }
+        }
+    }
+
+    // ======================================================================
+    // GALLERYAPPS AUTO-UPDATE CHECKER
+    // ======================================================================
+
+    private fun checkForAppUpdate() {
+        ioExecutor.execute {
+            try {
+                val url = URL("$UPDATE_CHECK_BASE_URL$APP_VERSION_CODE")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 7000
+                    readTimeout = 7000
+                    setRequestProperty("Accept", "application/json")
+                    setRequestProperty("User-Agent", "AliBank-EDC-Android/$APP_VERSION")
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val json = JSONObject(body)
+                    val hasUpdate = json.optBoolean("hasUpdate", false)
+                    val latest = json.optString("latestVersion", "")
+                    val dlUrl = json.optString("downloadUrl", "https://tarroz.com/downloads/AliBank-EDC.apk")
+                    val notes = json.optString("changelog", "Pembaruan fitur All-in-One EDC & SoftPOS tersedia.")
+                    if (hasUpdate && latest.isNotEmpty()) {
+                        runOnUiThread {
+                            updateLatestVersion = latest
+                            updateDownloadUrl = dlUrl
+                            updateChangelog = notes
+                            showUpdateDialog = true
+                        }
+                    }
+                }
+                conn.disconnect()
+            } catch (e: Exception) {
+                Log.d(TAG, "Update check skipped: ${e.message}")
+            }
+        }
+    }
+
+    @Composable
+    private fun AppUpdateDialog() {
+        Dialog(onDismissRequest = { showUpdateDialog = false }) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xFF1E2329),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Pembaruan AliBank EDC Tersedia",
+                        color = Color(0xFFFCD535),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Versi terbaru v$updateLatestVersion siap diunduh dari GalleryApps (versi saat ini v$APP_VERSION).",
+                        color = Color.White,
+                        fontSize = 13.sp
+                    )
+                    if (updateChangelog.isNotBlank()) {
+                        Text(
+                            text = updateChangelog,
+                            color = Color(0xFFB7BDC6),
+                            fontSize = 12.sp
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { showUpdateDialog = false },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Nanti", color = Color(0xFFB7BDC6))
+                        }
+                        Button(
+                            onClick = {
+                                showUpdateDialog = false
+                                try {
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(updateDownloadUrl))
+                                    startActivity(intent)
+                                } catch (_: Exception) {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Gagal membuka link unduhan pembaruan.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Update", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
         }
     }
 }

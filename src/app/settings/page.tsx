@@ -519,9 +519,9 @@ export default function SettingsHubPage() {
           <Sidebar />
 
           {/* MAIN CONTAINER */}
-          <main className="ml-64 flex-1 flex flex-col min-w-0">
+          <main className="lg:ml-64 flex-1 flex flex-col min-w-0">
             {/* HEADER */}
-            <header className="h-16 bg-card border-b border-border flex items-center justify-between px-8 sticky top-0 z-40">
+            <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
               <div className="flex items-center gap-4">
                 <h2 className="text-xl font-black text-foreground uppercase italic tracking-tight">Pengaturan</h2>
               </div>
