@@ -168,7 +168,8 @@ export async function middleware(req: NextRequest) {
   if (pathname === "/m/home" || pathname === "/merchant" || pathname.startsWith("/merchant/")) {
     const hasSession = req.cookies.has("alibank_token") || req.cookies.has("alibank_session");
     if (!hasSession) {
-      const loginUrl = new URL("/login", req.url);
+      const publicOrigin = host && !host.includes("localhost") && !host.includes("127.0.0.1") ? `https://${host}` : "https://alibank.tarroz.com";
+      const loginUrl = new URL("/login", publicOrigin);
       loginUrl.searchParams.set("next", pathname);
       return applySecurityHeaders(NextResponse.redirect(loginUrl));
     }
