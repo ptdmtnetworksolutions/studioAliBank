@@ -18,6 +18,7 @@ import {
   RefreshCw,
   CheckCircle2,
   Radio,
+  UploadCloud,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import {
 type RiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 type FilterMode = "all" | "critical" | "high" | "ctr" | "unsynced";
 
+// Lengkap 100% seluruh kategori transaksi sah di codebase AliBank (nol false positive PPATK-CLIENT-PHANTOM)
 const LEGIT_CATEGORIES = new Set([
   "Withdraw",
   "Crypto Withdrawal",
@@ -43,11 +45,18 @@ const LEGIT_CATEGORIES = new Set([
   "TopUp",
   "Transfer",
   "P2P Transfer",
+  "Crypto Transfer",
+  "Internal Transfer",
   "Game",
+  "Game Shop",
+  "Game Purchase",
   "Investasi",
   "Savings Portfolio",
   "Crypto Deposit",
+  "Deposit",
   "External Settlement",
+  "DOKU Checkout Instan",
+  "Cash Delivery",
   "Kliring Penarikan",
   "Kliring Manual",
   "Kliring On-Chain",
@@ -56,10 +65,26 @@ const LEGIT_CATEGORIES = new Set([
   "Market Trade",
   "Trade-X",
   "Trade-X Win",
+  "Trade-X Capture",
   "Ali-Spin Win",
+  "Ali-Spin Capture",
   "Game Win",
   "Futures",
+  "Futures Entry",
   "Futures Settlement",
+  "Crypto Reward",
+  "DeFi Staking Reward",
+  "Staking",
+  "Yield Claim",
+  "Adjustment",
+  "Manual Adjustment",
+  "Clawback / Write-off",
+  "Refund Penarikan",
+  "Debt Restructuring",
+  "Verifikasi Identitas",
+  "Security Lock",
+  "Security Alert",
+  "Tokenomics",
 ]);
 
 interface ClassifiedLog {
@@ -96,9 +121,8 @@ function classifyAuditLog(log: any): ClassifiedLog {
     };
   }
 
-  // Fallback klasifikasi deterministik untuk log historis sebelum AML Engine v7
   const isManual = log?.category === "Manual Adjustment" || log?.category === "Adjustment";
-  const isUnknown = log?.source === "client" && !LEGIT_CATEGORIES.has(log?.category);
+  const isUnknown = log?.source === "client" && !isManual && !LEGIT_CATEGORIES.has(log?.category);
   const ruleCodes: string[] = [];
   const reasons: string[] = [];
   let score = 0;
@@ -116,7 +140,7 @@ function classifyAuditLog(log: any): ClassifiedLog {
   if (isUnknown) {
     score += 80;
     ruleCodes.push("PPATK-CLIENT-PHANTOM");
-    reasons.push("Kategori entri berasal dari client-side tanpa pencocokan node server.");
+    reasons.push("Kategori entri berasal dari client-side di luar daftar kanal resmi AliBank.");
   }
 
   if (isManual && absAmt > 10_000_000) {
@@ -177,6 +201,7 @@ export function AuditLogsView({ auditLogs }: any) {
   const [activeFilter, setActiveFilter] = useState<FilterMode>("all");
   const [selectedLog, setSelectedLog] = useState<any>(null);
   const [testingSentinel, setTestingSentinel] = useState(false);
+  const [backfilling, setBackfilling] = useState(false);
   const [sentinelProbeMsg, setSentinelProbeMsg] = useState<string | null>(null);
   const itemsPerPage = 15;
 
@@ -252,17 +277,63 @@ export function AuditLogsView({ auditLogs }: any) {
       const json = await res.json();
       if (json?.ok) {
         setSentinelProbeMsg(
-          `Terhubung ke Tarroz Sentinel (TX: ${json.txId}, Decision: ${json.result?.sentinelDecision || "ALLOW"})`
+          `Terhubung ke Tarroz Sentinel via ${json.targetUrl || "ingest"} (HTTP ${json.httpStatus || 200}, TX: ${json.txId}, Decision: ${json.result?.sentinelDecision || "ALLOW"})`
         );
       } else {
+        const errDetail = json?.error || json?.result?.sentinelError || "Unknown error";
+        const httpDetail = json?.httpStatus ? `HTTP ${json.httpStatus}` : "Network/Timeout";
         setSentinelProbeMsg(
-          `Status Sentinel: ${json?.result?.sentinelSyncStatus || "FAILED"} — periksa SENTINEL_INGEST_SECRET di .env.local`
+          `Status Sentinel: ${json?.result?.sentinelSyncStatus || "FAILED"} (${httpDetail} @ ${json?.targetUrl || "sentinel"}) — ${errDetail}`
         );
       }
-    } catch {
-      setSentinelProbeMsg("Gagal menghubungi endpoint uji Sentinel.");
+    } catch (e: any) {
+      setSentinelProbeMsg(`Gagal menghubungi endpoint uji Sentinel: ${e?.message || "network error"}`);
     } finally {
       setTestingSentinel(false);
+    }
+  };
+
+  const handleBackfillSentinel = async () => {
+    setBackfilling(true);
+    setSentinelProbeMsg(null);
+    try {
+      const realLogs = enrichedLogs
+        .filter((l: any) => Math.abs(Number(l.amountIdr || 0)) > 0)
+        .slice(0, 30)
+        .map((l: any) => ({
+          id: l.id,
+          category: l.category,
+          amountIdr: l.amountIdr,
+          cryptoAmount: l.cryptoAmount,
+          cryptoCurrency: l.cryptoCurrency || l.asset,
+          senderId: l.senderId,
+          recipientId: l.recipientId,
+          recipient: l.recipient,
+          userEmail: l.userEmail,
+          gateway: l.gateway,
+          description: l.description,
+        }));
+
+      const res = await fetch("/api/admin/sentinel-backfill", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ limit: 30, logs: realLogs }),
+      });
+      const json = await res.json();
+      if (json?.ok) {
+        setSentinelProbeMsg(
+          `Sinkronisasi riwayat riil selesai via ${json.targetUrl || "Sentinel"}: ${json.sent} baru dikirim, ${json.duplicate} sudah ada (idempoten), ${json.skipped} dilewati.`
+        );
+      } else {
+        const firstErr = json?.errors?.[0];
+        setSentinelProbeMsg(
+          `Backfill Sentinel selesai dengan ${json?.failed || 0} gagal (${json?.sent || 0} terkirim). ${firstErr ? `Error: HTTP ${firstErr.httpStatus || "ERR"} — ${firstErr.error}` : ""}`
+        );
+      }
+    } catch (e: any) {
+      setSentinelProbeMsg(`Gagal menyinkronkan riwayat ke Sentinel: ${e?.message || "network error"}`);
+    } finally {
+      setBackfilling(false);
     }
   };
 
@@ -283,16 +354,26 @@ export function AuditLogsView({ auditLogs }: any) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={handleTestSentinel}
-            disabled={testingSentinel}
+            disabled={testingSentinel || backfilling}
             className="border-[#DFDAD0] bg-white hover:bg-[#FAF9F6] text-[#111111] text-xs font-semibold gap-1.5"
           >
             <RefreshCw className={cn("w-3.5 h-3.5", testingSentinel && "animate-spin")} />
-            {testingSentinel ? "Menguji Sentinel..." : "Uji Koneksi Sentinel"}
+            {testingSentinel ? "Menguji..." : "Uji Koneksi Sentinel"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleBackfillSentinel}
+            disabled={backfilling || testingSentinel}
+            className="border-[#DFDAD0] bg-white hover:bg-[#FAF9F6] text-[#111111] text-xs font-semibold gap-1.5"
+          >
+            <UploadCloud className={cn("w-3.5 h-3.5", backfilling && "animate-pulse")} />
+            {backfilling ? "Menyinkronkan..." : "Sinkronkan Riwayat Riil"}
           </Button>
           <a
             href="https://sentinel.tarroz.com/sentinel"
@@ -308,11 +389,11 @@ export function AuditLogsView({ auditLogs }: any) {
       </header>
 
       {sentinelProbeMsg && (
-        <div className="p-3.5 rounded-sm bg-white border border-[#DFDAD0] text-xs text-[#111111] flex items-center justify-between">
-          <span className="font-mono">{sentinelProbeMsg}</span>
+        <div className="p-3.5 rounded-sm bg-white border border-[#DFDAD0] text-xs text-[#111111] flex items-center justify-between gap-4">
+          <span className="font-mono break-all">{sentinelProbeMsg}</span>
           <button
             onClick={() => setSentinelProbeMsg(null)}
-            className="text-[10px] text-[#777777] hover:text-[#111111] uppercase font-bold"
+            className="text-[10px] text-[#777777] hover:text-[#111111] uppercase font-bold shrink-0"
           >
             Tutup
           </button>

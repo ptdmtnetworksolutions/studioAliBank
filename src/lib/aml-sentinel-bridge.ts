@@ -66,21 +66,27 @@ export interface AmlEvaluationResult {
   sentinelAlertId?: string | null;
   sentinelDecision?: string | null;
   sentinelRiskScore?: number | null;
+  sentinelHttpStatus?: number | null;
+  sentinelError?: string | null;
+  sentinelTargetUrl?: string | null;
+  sentinelDuplicate?: boolean;
   evaluatedAt: string;
 }
 
 export interface SentinelDispatchResult {
   ok: boolean;
   status: SentinelSyncStatus;
-  httpStatus?: number;
+  httpStatus?: number | null;
+  targetUrl?: string | null;
+  attemptedUrls?: string[];
+  duplicate?: boolean;
   sentinelTxId?: string | null;
   sentinelAlertId?: string | null;
   sentinelDecision?: string | null;
   sentinelRiskScore?: number | null;
-  error?: string;
+  error?: string | null;
 }
 
-// Sliding-window in-memory accumulator per actor (24h window)
 interface WindowEntry {
   ts: number;
   amountIdr: number;
@@ -101,7 +107,6 @@ const UNVERIFIED_KYC_HV_IDR = 50_000_000;
 const UNVERIFIED_KYC_HV_USD = 3_000;
 const DEFAULT_USD_IDR = 16_800;
 
-// Cached live spot prices (TTL 60s) for accurate crypto-to-IDR valuation
 interface PriceCache {
   ts: number;
   idrPerUsd: number;
@@ -131,13 +136,11 @@ async function refreshSpotPricesIfStale(): Promise<PriceCache> {
   let nextIdrPerUsd = cachedPrices.idrPerUsd;
 
   try {
-    // 1. Live ALX on-chain DEX pool oracle (fail-closed $0 when TVL < $100)
     const alxOracle = await fetchAlxPoolOracle().catch(() => null);
     nextPrices.ALX = alxOracle && alxOracle.liquidityStatus === 'ACTIVE' && alxOracle.priceUsd > 0
       ? alxOracle.priceUsd
       : 0;
 
-    // 2. Live major crypto spot prices via OKX public ticker (fast, 2s timeout)
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 2000);
     try {
@@ -159,7 +162,6 @@ async function refreshSpotPricesIfStale(): Promise<PriceCache> {
       clearTimeout(timer);
     }
 
-    // 3. Live USD/IDR rate (2s timeout)
     const fxCtrl = new AbortController();
     const fxTimer = setTimeout(() => fxCtrl.abort(), 2000);
     try {
@@ -176,7 +178,7 @@ async function refreshSpotPricesIfStale(): Promise<PriceCache> {
       clearTimeout(fxTimer);
     }
   } catch {
-    // Fail-safe: keep last known prices
+    // Keep last known prices
   }
 
   cachedPrices = { ts: now, idrPerUsd: nextIdrPerUsd, usdPrices: nextPrices };
@@ -227,7 +229,6 @@ function pruneAndRecordActorWindow(actorKey: string, entry: WindowEntry): Window
   const cutoff = entry.ts - WINDOW_24H_MS;
   const existing = (actorWindowCache.get(actorKey) || []).filter((e) => e.ts >= cutoff);
   existing.push(entry);
-  // Keep memory bounded per actor
   const trimmed = existing.length > 200 ? existing.slice(-200) : existing;
   actorWindowCache.set(actorKey, trimmed);
   if (actorWindowCache.size > 5000) {
@@ -254,14 +255,12 @@ export function evaluateLocalAmlRisk(
   const ruleCodes: AmlRuleCode[] = [];
   const reasons: string[] = [];
 
-  // 1. PPATK CTR / LTKT (>= Rp 500 Juta)
   if (normalizedIdr >= CTR_THRESHOLD_IDR) {
     score += 65;
     ruleCodes.push('PPATK-CTR-500M');
     reasons.push(`Transaksi tunggal >= Rp 500 Jt (Rp ${normalizedIdr.toLocaleString('id-ID')}) wajib pelaporan LTKT/CTR PPATK.`);
   }
 
-  // 2. PPATK Structuring / Smurfing
   const isSingleSmurfBand = normalizedIdr >= SMURF_LOW_IDR && normalizedIdr < CTR_THRESHOLD_IDR;
   const subCtr24h = history.filter((e) => e.amountIdr > 0 && e.amountIdr < CTR_THRESHOLD_IDR);
   const sumSubCtr24h = subCtr24h.reduce((acc, e) => acc + e.amountIdr, 0);
@@ -286,7 +285,6 @@ export function evaluateLocalAmlRisk(
     );
   }
 
-  // 3. High-Value Crypto Withdraw / Transfer (>= USD 10,000 Travel Rule)
   const isCryptoAsset = String(input.asset || 'IDR').toUpperCase() !== 'IDR';
   if (
     isCryptoAsset &&
@@ -298,7 +296,6 @@ export function evaluateLocalAmlRisk(
     reasons.push(`Transaksi aset kripto bernilai tinggi >= US$${PAYMENT_SECURITY_LIMITS.MAX_CRYPTO_WITHDRAW_USD.toLocaleString('en-US')} (US$${normalizedUsd.toLocaleString('en-US')}).`);
   }
 
-  // 4. Velocity Burst (>= 4 tx in 5 minutes)
   const recent5m = history.filter((e) => now - e.ts <= WINDOW_5M_MS);
   if (recent5m.length >= 4) {
     score += 30;
@@ -306,7 +303,6 @@ export function evaluateLocalAmlRisk(
     reasons.push(`Lonjakan frekuensi transaksi cepat (${recent5m.length} transaksi dalam 5 menit).`);
   }
 
-  // 5. Unverified KYC High Value
   const kycNorm = String(input.kycStatus || 'unknown').toLowerCase();
   const isKycVerified = kycNorm === 'verified' || kycNorm === 'approved';
   if (!isKycVerified && (normalizedIdr >= UNVERIFIED_KYC_HV_IDR || normalizedUsd >= UNVERIFIED_KYC_HV_USD)) {
@@ -315,7 +311,6 @@ export function evaluateLocalAmlRisk(
     reasons.push(`Akun belum terverifikasi KYC melakukan transaksi besar (Rp ${normalizedIdr.toLocaleString('id-ID')}).`);
   }
 
-  // 6. SoftPOS / NFC Split-Tap (< Rp 15 Jt repeated >= 3x in 30m)
   if (input.eventType === 'SOFTPOS_INIT' || input.eventType === 'NFC_POS_CAPTURE') {
     const splitTaps30m = history.filter(
       (e) =>
@@ -331,7 +326,6 @@ export function evaluateLocalAmlRisk(
     }
   }
 
-  // 7. Manual Adjustment > Rp 10 Jt
   if (
     (input.category === 'Manual Adjustment' || input.category === 'Adjustment') &&
     normalizedIdr > 10_000_000
@@ -351,9 +345,7 @@ export function evaluateLocalAmlRisk(
       ? 'MEDIUM'
       : 'LOW';
 
-  const hasSentinelKey = Boolean(
-    process.env.SENTINEL_INGEST_SECRET || process.env.TARROZ_SSO_SECRET || process.env.SENTINEL_API_KEY
-  );
+  const cfg = getSentinelBridgeConfig();
 
   return {
     riskScore: clampedScore,
@@ -364,7 +356,7 @@ export function evaluateLocalAmlRisk(
     requiresEdd: riskLevel === 'HIGH' || riskLevel === 'CRITICAL',
     amountIdr: normalizedIdr,
     amountUsd: normalizedUsd,
-    sentinelSyncStatus: hasSentinelKey ? 'PENDING' : 'SKIPPED',
+    sentinelSyncStatus: cfg.configured ? 'PENDING' : 'SKIPPED',
     evaluatedAt: new Date(now).toISOString(),
   };
 }
@@ -394,21 +386,32 @@ function mapEventToSentinelChannel(eventType: AmlEventType, gateway?: string): s
 }
 
 export function getSentinelBridgeConfig() {
-  const ingestUrl = process.env.SENTINEL_INGEST_URL || 'https://sentinel.tarroz.com/api/sentinel/ingest';
-  const ingestKey =
+  const customUrl = (process.env.SENTINEL_INGEST_URL || '').trim();
+  const sameHostUrl = 'http://127.0.0.1:3100/api/sentinel/ingest';
+  const publicFallbackUrl = (process.env.SENTINEL_FALLBACK_INGEST_URL || 'https://sentinel.tarroz.com/api/sentinel/ingest').trim();
+
+  // Priority: explicit env URL -> same-host Node 2 Windows (:3100, <5ms) -> public HTTPS fallback
+  const ingestUrls = Array.from(
+    new Set([customUrl, sameHostUrl, publicFallbackUrl].filter((u) => Boolean(u)))
+  );
+
+  const ingestKey = (
     process.env.SENTINEL_INGEST_SECRET ||
     process.env.TARROZ_SSO_SECRET ||
     process.env.SENTINEL_API_KEY ||
-    '';
+    ''
+  ).trim();
   const institutionId = (process.env.SENTINEL_INSTITUTION_ID || '').trim();
   const bankBic = (process.env.SENTINEL_BANK_BIC || '').trim();
-  const timeoutMs = Number(process.env.SENTINEL_TIMEOUT_MS || 2500);
+  const timeoutMs = Number(process.env.SENTINEL_TIMEOUT_MS || 4000);
+
   return {
-    ingestUrl,
+    ingestUrl: ingestUrls[0],
+    ingestUrls,
     ingestKey,
     institutionId,
     bankBic,
-    timeoutMs: Number.isFinite(timeoutMs) && timeoutMs >= 500 ? timeoutMs : 2500,
+    timeoutMs: Number.isFinite(timeoutMs) && timeoutMs >= 1000 ? timeoutMs : 4000,
     configured: Boolean(ingestKey),
     tenantMode: institutionId ? `inst-${institutionId}` : bankBic ? `bic-${bankBic}` : 'default (Super Admin Dashboard)',
   };
@@ -423,17 +426,22 @@ export async function dispatchToSentinel(
     return {
       ok: false,
       status: 'SKIPPED',
-      error: 'SENTINEL_INGEST_SECRET / TARROZ_SSO_SECRET belum dikonfigurasi di environment AliBank.',
+      httpStatus: null,
+      targetUrl: null,
+      attemptedUrls: [],
+      error: 'SENTINEL_INGEST_SECRET / TARROZ_SSO_SECRET belum dikonfigurasi di .env.local AliBank.',
     };
   }
 
-  // Sentinel ingest requires amountIdr > 0 (for 0-value NO_LIQUIDITY ALX deposits, skip or send min 1 only if needed; skip if truly 0)
   const effectiveAmountIdr = Math.max(0, Math.round(evaluation.amountIdr));
   if (effectiveAmountIdr <= 0) {
     return {
       ok: false,
       status: 'SKIPPED',
-      error: 'Nominal valuasi IDR = 0 (misal token tanpa likuiditas DEX), tidak dikirim sebagai mutasi bernilai ke Sentinel.',
+      httpStatus: null,
+      targetUrl: null,
+      attemptedUrls: [],
+      error: 'Nominal valuasi IDR = 0 (token tanpa likuiditas DEX), tidak dikirim ke Sentinel.',
     };
   }
 
@@ -470,58 +478,70 @@ export async function dispatchToSentinel(
     'Content-Type': 'application/json',
     'x-sentinel-ingest-key': cfg.ingestKey,
   };
-  // Only attach tenant override headers if explicitly configured (omitted => lands in Sentinel default Super Admin view)
   if (cfg.institutionId) headers['x-institution-id'] = cfg.institutionId;
   if (cfg.bankBic) headers['x-bank-bic'] = cfg.bankBic;
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), cfg.timeoutMs);
+  const attemptedUrls: string[] = [];
+  let lastHttpStatus: number | null = null;
+  let lastError = 'Unknown network error';
+  let lastTargetUrl: string | null = null;
 
-  try {
-    const res = await fetch(cfg.ingestUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-      signal: ctrl.signal,
-      cache: 'no-store',
-    });
+  for (const url of cfg.ingestUrls) {
+    attemptedUrls.push(url);
+    lastTargetUrl = url;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), cfg.timeoutMs);
 
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok) {
-      return {
-        ok: false,
-        status: 'FAILED',
-        httpStatus: res.status,
-        error: data?.error || `HTTP ${res.status}`,
-      };
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+        cache: 'no-store',
+      });
+      lastHttpStatus = res.status;
+      const data = await res.json().catch(() => null);
+
+      if (res.ok && data?.ok) {
+        return {
+          ok: true,
+          status: 'SENT',
+          httpStatus: res.status,
+          targetUrl: url,
+          attemptedUrls,
+          duplicate: Boolean(data?.result?.duplicate),
+          sentinelTxId: data?.result?.id || null,
+          sentinelAlertId: data?.result?.alertId || null,
+          sentinelDecision: data?.result?.decision || null,
+          sentinelRiskScore: typeof data?.result?.riskScore === 'number' ? data.result.riskScore : null,
+          error: null,
+        };
+      }
+
+      lastError = data?.error || `HTTP ${res.status}`;
+      // Stop immediately on 4xx auth/validation errors (no point retrying another URL unless 404/408/429)
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        break;
+      }
+    } catch (err: any) {
+      lastHttpStatus = null;
+      lastError = err?.name === 'AbortError' ? `Timeout > ${cfg.timeoutMs}ms` : (err?.message || 'Network error');
+    } finally {
+      clearTimeout(timer);
     }
-
-    return {
-      ok: true,
-      status: 'SENT',
-      httpStatus: res.status,
-      sentinelTxId: data?.result?.id || null,
-      sentinelAlertId: data?.result?.alertId || null,
-      sentinelDecision: data?.result?.decision || null,
-      sentinelRiskScore: typeof data?.result?.riskScore === 'number' ? data.result.riskScore : null,
-    };
-  } catch (err: any) {
-    return {
-      ok: false,
-      status: 'FAILED',
-      error: err?.name === 'AbortError' ? `Timeout > ${cfg.timeoutMs}ms` : (err?.message || 'Network error'),
-    };
-  } finally {
-    clearTimeout(timer);
   }
+
+  return {
+    ok: false,
+    status: 'FAILED',
+    httpStatus: lastHttpStatus,
+    targetUrl: lastTargetUrl,
+    attemptedUrls,
+    error: lastError,
+  };
 }
 
-/**
- * Full pipeline:
- * 1. Normalize crypto/fiat amounts to real IDR & USD
- * 2. Run deterministic local PPATK/CRF AML scoring
- * 3. Dispatch non-blocking fail-safe telemetry to Tarroz Sentinel (https://sentinel.tarroz.com/api/sentinel/ingest)
- */
 export async function evaluateAndDispatchAmlEvent(
   input: AmlEvaluationInput,
   options?: { awaitSentinel?: boolean }
@@ -543,14 +563,20 @@ export async function evaluateAndDispatchAmlEvent(
       sentinelAlertId: dispatchRes.sentinelAlertId ?? null,
       sentinelDecision: dispatchRes.sentinelDecision ?? null,
       sentinelRiskScore: dispatchRes.sentinelRiskScore ?? null,
+      sentinelHttpStatus: dispatchRes.httpStatus ?? null,
+      sentinelError: dispatchRes.error ?? null,
+      sentinelTargetUrl: dispatchRes.targetUrl ?? null,
+      sentinelDuplicate: Boolean(dispatchRes.duplicate),
     };
   }
 
-  // Non-blocking fire-and-forget dispatch with short 2.5s timeout; never blocks user tx
   if (evaluation.sentinelSyncStatus === 'PENDING') {
     void dispatchToSentinel(input, evaluation).then((res) => {
       if (!res.ok && res.status === 'FAILED') {
-        console.warn(`[AML Sentinel Bridge] Gagal sync ${input.txId}:`, res.error);
+        console.warn(
+          `[AML Sentinel Bridge] Gagal sync ${input.txId} (${res.targetUrl || 'no-url'}, HTTP ${res.httpStatus ?? 'ERR'}):`,
+          res.error
+        );
       }
     }).catch(() => {});
   }
@@ -571,6 +597,9 @@ export function buildAmlAuditFields(aml: AmlEvaluationResult) {
     sentinelSyncStatus: aml.sentinelSyncStatus,
     sentinelAlertId: aml.sentinelAlertId || null,
     sentinelDecision: aml.sentinelDecision || null,
+    sentinelHttpStatus: aml.sentinelHttpStatus ?? null,
+    sentinelError: aml.sentinelError ?? null,
+    sentinelTargetUrl: aml.sentinelTargetUrl ?? null,
     amlEvaluatedAt: aml.evaluatedAt,
   };
 }

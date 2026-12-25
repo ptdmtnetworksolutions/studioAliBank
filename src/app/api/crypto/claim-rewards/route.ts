@@ -435,7 +435,7 @@ export async function POST(request: NextRequest) {
     };
     const auditPayload = {
       id: `CLAIM-${Date.now()}`,
-      category: 'DeFi Staking Reward',
+      category: 'Crypto Reward',
       gateway: 'Vault Staking',
       amountIdr: 0,
       cryptoAmount: yieldAmount,

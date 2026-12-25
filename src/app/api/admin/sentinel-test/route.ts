@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     configured: cfg.configured,
-    ingestUrl: cfg.ingestUrl,
+    ingestUrls: cfg.ingestUrls,
     tenantMode: cfg.tenantMode,
     timeoutMs: cfg.timeoutMs,
   });
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const amountIdr = Number(body?.amountIdr || 150_000);
   const txId = String(body?.txId || `ALI-SYNC-TEST-${Date.now()}`);
+  const cfg = getSentinelBridgeConfig();
 
   const result = await evaluateAndDispatchAmlEvent(
     {
@@ -61,6 +62,10 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     ok: result.sentinelSyncStatus === 'SENT',
     txId,
+    httpStatus: result.sentinelHttpStatus ?? null,
+    targetUrl: result.sentinelTargetUrl ?? null,
+    attemptedUrls: cfg.ingestUrls,
+    error: result.sentinelError ?? null,
     result,
   });
 }
