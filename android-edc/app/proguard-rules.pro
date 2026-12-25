@@ -1,0 +1,2 @@
+-keep class com.alibank.edc.** { *; }
+-dontwarn com.google.zxing.**
