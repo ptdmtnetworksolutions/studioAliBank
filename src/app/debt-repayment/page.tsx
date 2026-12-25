@@ -210,7 +210,7 @@ export default function DebtRepaymentPage() {
         <div className="w-10" />
       </header>
 
-      <main className="container mx-auto px-6 pt-8 max-w-lg space-y-8">
+      <main className="container mx-auto px-6 pt-8 max-w-4xl space-y-8">
         <div className="text-center space-y-2">
           <div className="w-16 h-16 rounded-2xl bg-rose-500/10 mx-auto flex items-center justify-center mb-4"><ShieldAlert className="text-rose-600 w-8 h-8" /></div>
           <h2 className="text-3xl font-serif font-bold tracking-tight">PROGRAM CICILAN V3</h2>

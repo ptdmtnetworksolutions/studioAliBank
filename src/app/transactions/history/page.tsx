@@ -202,7 +202,7 @@ function TransactionHistoryContent() {
         <h1 className="text-base font-serif font-bold tracking-tight flex-1">Riwayat Transaksi</h1>
       </header>
 
-      <main className="px-4 pt-4 max-w-lg mx-auto space-y-6">
+      <main className="px-4 pt-4 max-w-5xl mx-auto space-y-6">
         
         {/* SEARCH & FILTER BAR */}
         <div className="space-y-4">
@@ -284,7 +284,7 @@ function TransactionHistoryContent() {
                       
                       <div className="text-right shrink-0 pl-4">
                         <p className={cn(
-                          "text-xs font-black italic leading-none",
+                          "text-xs font-mono font-bold leading-none",
                           tx.isIncome ? "text-green-500" : "text-foreground"
                         )}>
                           {tx.isIncome ? '+' : '-'} {tx.amountText}
@@ -338,7 +338,7 @@ function TransactionHistoryContent() {
               <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] text-center space-y-1">
                 <p className="text-[9px] font-semibold uppercase text-muted-foreground">Jumlah Transaksi</p>
                 <h2 className={cn(
-                  "text-2xl font-black italic tracking-tight",
+                  "text-2xl font-mono font-bold tracking-tight",
                   selectedTx.isIncome ? "text-green-500" : "text-foreground"
                 )}>
                   {selectedTx.isIncome ? '+' : '-'} {selectedTx.amountText}
@@ -346,7 +346,7 @@ function TransactionHistoryContent() {
                 <div className="pt-2">
                   <Badge 
                     className={cn(
-                      "text-[8px] font-black h-5 uppercase border-none px-3 rounded-md italic",
+                      "text-[8px] font-black h-5 uppercase border-none px-3 rounded-md ",
                       selectedTx.status === 'success' || selectedTx.status === 'confirmed'
                         ? "bg-green-500/10 text-green-500"
                         : selectedTx.status === 'pending'

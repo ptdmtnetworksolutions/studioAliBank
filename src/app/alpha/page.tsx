@@ -50,10 +50,39 @@ export default function AlphaHubPage() {
   const { toast } = useToast();
   const [mounted, setMounted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [liveSignals, setLiveSignals] = useState<any[]>([]);
 
   useEffect(() => {
     setMounted(true);
-    setTimeout(() => setIsLoading(false), 1500);
+    const fetchLiveSignals = async () => {
+      try {
+        const syms = ["BTCUSDT", "ETHUSDT", "ALXUSDT", "SOLUSDT"];
+        const res = await fetch(`/api/market/ticker?symbols=${encodeURIComponent(JSON.stringify(syms))}`, { cache: 'no-store' });
+        if (res.ok) {
+          const arr = await res.json();
+          if (Array.isArray(arr)) {
+            setLiveSignals(arr.map((it: any, idx: number) => {
+              const p = parseFloat(it.lastPrice || '0');
+              const chg = parseFloat(it.priceChangePercent || '0');
+              const isLong = chg >= 0;
+              const dec = p < 1 ? 4 : 2;
+              return {
+                id: idx + 1,
+                pair: String(it.symbol || '').replace('USDT', '/USDT'),
+                type: isLong ? 'Bullish' : 'Bearish',
+                entry: p > 0 ? p.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : '-',
+                target: p > 0 ? (p * (isLong ? 1.03 : 0.97)).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : '-',
+                sl: p > 0 ? (p * (isLong ? 0.985 : 1.015)).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : '-',
+                confidence: `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}% (24j)`,
+                time: 'Live Feed',
+              };
+            }));
+          }
+        }
+      } catch {}
+      setIsLoading(false);
+    };
+    fetchLiveSignals();
   }, []);
 
   if (!mounted) return null;
@@ -82,11 +111,11 @@ export default function AlphaHubPage() {
         </div>
       </header>
 
-      <main className="container mx-auto max-w-lg px-4 pt-6 space-y-8">
+      <main className="container mx-auto max-w-5xl px-4 pt-6 space-y-8">
         {isLoading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-4 opacity-40">
             <Loader2 className="w-10 h-10 animate-spin text-primary" />
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em]">Decrypting Alpha Data...</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em]">Menyinkronkan Data Pasar Live...</p>
           </div>
         ) : (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-10">
@@ -95,8 +124,8 @@ export default function AlphaHubPage() {
               <div className="bg-primary/5 border border-primary/20 rounded-2xl p-8 relative overflow-hidden group">
                 <div className="absolute -right-10 -top-10 w-48 h-48 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition-all" />
                 <Badge className="bg-primary text-primary-foreground font-semibold text-[8px] uppercase px-3 mb-4 rounded-full tracking-widest">Featured Insights</Badge>
-                <h2 className="text-2xl font-serif font-bold tracking-tight text-foreground mb-3 leading-tight">MENGAPA ALX AKAN MENCAPAI $50 DALAM 12 BULAN?</h2>
-                <p className="text-xs font-medium text-muted-foreground leading-relaxed uppercase opacity-80">Analisis fundamental mengenai kelangkaan suplai dan utilitas AliBank V3...</p>
+                <h2 className="text-2xl font-serif font-bold tracking-tight text-foreground mb-3 leading-tight">RINGKASAN LIKUIDITAS & UTILITAS EKOSISTEM ALX</h2>
+                <p className="text-xs font-medium text-muted-foreground leading-relaxed uppercase opacity-80">Pantau pergerakan pasar kripto real-time, kedalaman likuiditas, dan metrik on-chain langsung dari node AliBank.</p>
                 <Button className="mt-6 h-10 bg-foreground text-background font-semibold rounded-xl text-[10px] uppercase px-6 hover:bg-foreground/90 transition-all">Baca Selengkapnya</Button>
               </div>
             </section>
@@ -104,9 +133,9 @@ export default function AlphaHubPage() {
             <Tabs defaultValue="signals" className="space-y-8">
               <div className="flex justify-center">
                 <TabsList className="bg-[#FAF9F6] p-1 rounded-2xl h-12 border border-[#DFDAD0]">
-                  <TabsTrigger value="signals" className="rounded-xl px-6 font-semibold uppercase text-[10px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white">Signals</TabsTrigger>
-                  <TabsTrigger value="traders" className="rounded-xl px-6 font-semibold uppercase text-[10px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white">Copy Trade</TabsTrigger>
-                  <TabsTrigger value="feed" className="rounded-xl px-6 font-semibold uppercase text-[10px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white">Feed</TabsTrigger>
+                  <TabsTrigger value="signals" className="rounded-xl px-6 font-semibold uppercase text-[10px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white">Signals</TabsTrigger>
+                  <TabsTrigger value="traders" className="rounded-xl px-6 font-semibold uppercase text-[10px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white">Copy Trade</TabsTrigger>
+                  <TabsTrigger value="feed" className="rounded-xl px-6 font-semibold uppercase text-[10px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white">Feed</TabsTrigger>
                 </TabsList>
               </div>
 
@@ -119,7 +148,7 @@ export default function AlphaHubPage() {
                 </div>
 
                 <div className="space-y-4">
-                  {ALPHA_SIGNALS.map((sig) => (
+                  {(liveSignals.length > 0 ? liveSignals : ALPHA_SIGNALS).map((sig) => (
                     <Card key={sig.id} className="p-6 rounded-2xl border-none bg-card shadow-sm hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer group">
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex items-center gap-3">

@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { BottomNav } from '@/components/layout/BottomNav';
+import { DesktopAppShell } from '@/components/layout/DesktopAppShell';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { SecurityLockWrapper } from '@/components/layout/SecurityLockWrapper';
 import { NotificationWatcher } from '@/components/layout/NotificationWatcher';
@@ -178,7 +179,7 @@ export default function RootLayout({
               <SecurityLockWrapper>
                 <div className="min-h-screen relative flex flex-col">
                   <div className="flex-1">
-                    {children}
+                    <DesktopAppShell>{children}</DesktopAppShell>
                   </div>
                   <InstallPrompt />
                   <Suspense fallback={null}>

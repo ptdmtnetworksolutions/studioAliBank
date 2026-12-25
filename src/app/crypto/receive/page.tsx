@@ -150,7 +150,7 @@ export default function CryptoReceivePage() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] pb-20 font-body transition-colors duration-300">
       <Navbar />
-      <main className="container mx-auto px-4 max-w-lg pt-4 space-y-8">
+      <main className="container mx-auto px-4 max-w-3xl pt-4 space-y-8">
         <header>
           <button onClick={() => router.back()} className="flex items-center gap-2 text-[10px] font-semibold uppercase text-muted-foreground hover:text-primary transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" /> Kembali

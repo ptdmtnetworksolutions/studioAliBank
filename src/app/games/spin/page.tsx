@@ -257,31 +257,31 @@ export default function AliSpinPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-[#0F1113] text-white flex flex-col font-body overflow-hidden">
-      <header className="px-4 h-16 flex items-center justify-between bg-[#171A1D] border-b border-white/5 shrink-0">
-        <button onClick={() => router.back()} className="p-2 hover:bg-white/5 rounded-full transition-colors">
-          <ArrowLeft className="w-6 h-6 text-white/60" />
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex flex-col font-body overflow-hidden">
+      <header className="px-4 h-16 flex items-center justify-between bg-white border-b border-[#DFDAD0] shrink-0">
+        <button onClick={() => router.back()} className="p-2 hover:bg-black/5 rounded-full transition-colors">
+          <ArrowLeft className="w-6 h-6 text-[#666666]" />
         </button>
         <div className="flex flex-col items-center">
           <h1 className="text-base font-serif font-bold tracking-tight text-primary">Ali-Spin Pro</h1>
-          <span className="text-[8px] font-bold text-white/30 uppercase tracking-[0.3em]">Fortune Engine V3</span>
+          <span className="text-[8px] font-bold text-[#888888] uppercase tracking-[0.3em]">Fortune Engine V3</span>
         </div>
-        <button onClick={() => setSoundEnabled(!soundEnabled)} className="p-2 hover:bg-white/5 rounded-full transition-colors">
-          {soundEnabled ? <Volume2 className="w-5 h-5 text-primary" /> : <VolumeX className="w-5 h-5 text-white/20" />}
+        <button onClick={() => setSoundEnabled(!soundEnabled)} className="p-2 hover:bg-black/5 rounded-full transition-colors">
+          {soundEnabled ? <Volume2 className="w-5 h-5 text-primary" /> : <VolumeX className="w-5 h-5 text-[#999999]" />}
         </button>
       </header>
 
-      <div className="px-4 h-14 flex items-center justify-between bg-[#1C2024] shrink-0 border-b border-white/5">
+      <div className="px-4 h-14 flex items-center justify-between bg-white/80 shrink-0 border-b border-[#EAE6DF]">
         <div className="flex gap-6">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center shadow-inner">
+            <div className="w-8 h-8 rounded-full bg-[#FAF9F6] border border-[#EAE6DF] flex items-center justify-center shadow-inner">
               <Coins className="w-4 h-4 text-primary" />
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] font-semibold uppercase text-white leading-none">
+              <span className="text-[10px] font-semibold uppercase text-[#111111] leading-none">
                 {stakeCurrency === 'IDR' ? `Rp ${(userData?.totalBalance ?? 0).toLocaleString('id-ID')}` : `${(userData?.cryptoBalances?.[stakeCurrency] ?? 0).toFixed(6)} ${stakeCurrency}`}
               </span>
-              <span className="text-[7px] font-bold text-white/30 uppercase tracking-widest">Saldo Taruhan</span>
+              <span className="text-[7px] font-bold text-[#888888] uppercase tracking-widest">Saldo Taruhan</span>
             </div>
           </div>
 
@@ -310,15 +310,15 @@ export default function AliSpinPage() {
       <main className="flex-1 flex flex-col items-center justify-center p-6 relative">
         <div className="absolute inset-0 bg-[#111111] hover:bg-[#222222] text-white opacity-5 blur-[120px]" />
         
-        <div className="w-full max-w-sm aspect-square bg-[#171A1D] rounded-2xl border-4 border-white/5 shadow-2xl p-8 flex flex-col items-center justify-between relative overflow-hidden group">
+        <div className="w-full max-w-sm aspect-square bg-white rounded-3xl border border-[#DFDAD0] shadow-sm p-8 flex flex-col items-center justify-between relative overflow-hidden group">
           <div className="flex justify-center gap-4 w-full h-full items-center relative z-10">
             {reels.map((symbol, i) => (
               <div 
                 key={i} 
                 className={cn(
-                  "flex-1 h-48 bg-[#0F1113] rounded-3xl border-2 border-white/5 flex items-center justify-center text-6xl font-black italic shadow-inner transition-all duration-300",
+                  "flex-1 h-48 bg-[#FAF9F6] rounded-2xl border border-[#DFDAD0] flex items-center justify-center text-6xl font-serif font-bold shadow-inner transition-all duration-300",
                   isSpinning ? "scale-95 opacity-50 blur-[1px]" : "scale-100 opacity-100",
-                  symbol === "ALX" ? "text-primary drop-shadow-[0_0_15px_rgba(252,213,53,0.4)]" : "text-white/80"
+                  symbol === "ALX" ? "text-primary drop-shadow-[0_0_15px_rgba(252,213,53,0.4)]" : "text-[#111111]"
                 )}
               >
                 {symbol === "ALX" ? <LogoIcon className="w-16 h-16" /> : symbol}
@@ -331,26 +331,26 @@ export default function AliSpinPage() {
           {lastWin ? (
             <div className="animate-in zoom-in duration-500 text-center space-y-1">
               <p className="text-[10px] font-semibold text-primary uppercase tracking-[0.4em]">YOU WON</p>
-              <p className="text-4xl font-semibold tracking-tight text-white">+{lastWin.toFixed(6)} ALX</p>
+              <p className="text-4xl font-serif font-bold tracking-tight text-[#111111]">+{lastWin.toFixed(6)} ALX</p>
               <p className="text-xs font-semibold text-green-500 uppercase tracking-widest bg-green-500/10 px-3 py-1 rounded-full">
                 ≈ Rp {(lastWin * alxPriceIdr).toLocaleString('id-ID')}
               </p>
             </div>
           ) : (
-            <p className="text-[10px] font-semibold text-white/20 uppercase tracking-[0.4em]">Press SPIN to start</p>
+            <p className="text-[10px] font-semibold text-[#999999] uppercase tracking-[0.4em]">Press SPIN to start</p>
           )}
         </div>
       </main>
 
-      <div className="bg-[#171A1D] p-4 space-y-4 pb-12 shrink-0 border-t border-white/5">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="bg-[#1C2024] rounded-2xl p-1 flex items-center justify-between border border-white/5 h-16 relative">
+      <div className="bg-white p-4 sm:p-6 shrink-0 border-t border-[#DFDAD0]">
+        <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
+          <div className="bg-[#FAF9F6] rounded-2xl p-1 flex items-center justify-between border border-[#DFDAD0] h-16 relative">
             <button 
               onClick={() => setBetAmount(prev => Math.max(1000, prev - (stakeCurrency === 'IDR' ? 10000 : 0.001)))}
               disabled={isSpinning}
-              className="w-10 h-full flex items-center justify-center hover:bg-white/5 rounded-xl transition-colors disabled:opacity-20"
+              className="w-10 h-full flex items-center justify-center hover:bg-black/5 rounded-xl transition-colors disabled:opacity-20"
             >
-              <Minus className="w-4 h-4 text-white/40" />
+              <Minus className="w-4 h-4 text-[#777777]" />
             </button>
             <div className="flex-1 text-center flex flex-col items-center justify-center overflow-hidden">
               <DropdownMenu>
@@ -359,7 +359,7 @@ export default function AliSpinPage() {
                     {stakeCurrency} <ChevronDown className="w-2 h-2" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="bg-[#1C2024] border-white/10 text-white rounded-xl">
+                <DropdownMenuContent className="bg-white border-[#DFDAD0] text-[#111111] rounded-xl">
                   {(['IDR', 'ALX', 'USDT', 'ETH', 'BTC'] as const).map((curr) => (
                     <DropdownMenuItem key={curr} onClick={() => { setStakeCurrency(curr); setBetAmount(curr === 'IDR' ? 10000 : 0.01); }} className="font-semibold text-[10px] uppercase focus:bg-primary/20">
                       {curr}
@@ -367,10 +367,10 @@ export default function AliSpinPage() {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <input type="number" value={betAmount} onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)} disabled={isSpinning} className="w-full bg-transparent text-center text-base font-semibold outline-none border-none p-0 focus:ring-0 appearance-none text-white" />
+              <input type="number" value={betAmount} onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)} disabled={isSpinning} className="w-full bg-transparent text-center text-base font-semibold outline-none border-none p-0 focus:ring-0 appearance-none text-[#111111]" />
             </div>
-            <button onClick={() => setBetAmount(prev => prev + (stakeCurrency === 'IDR' ? 10000 : 0.001))} disabled={isSpinning} className="w-10 h-full flex items-center justify-center hover:bg-white/5 rounded-xl transition-colors disabled:opacity-20">
-              <Plus className="w-4 h-4 text-white/40" />
+            <button onClick={() => setBetAmount(prev => prev + (stakeCurrency === 'IDR' ? 10000 : 0.001))} disabled={isSpinning} className="w-10 h-full flex items-center justify-center hover:bg-black/5 rounded-xl transition-colors disabled:opacity-20">
+              <Plus className="w-4 h-4 text-[#777777]" />
             </button>
           </div>
           <Button onClick={handleSpin} disabled={isSpinning} className={cn("h-16 rounded-2xl text-lg font-semibold uppercase shadow-2xl transition-all active:scale-95 border-none", freeSpins > 0 ? "bg-orange-500 text-white animate-pulse" : "bg-[#111111] hover:bg-[#222222] text-white")}>

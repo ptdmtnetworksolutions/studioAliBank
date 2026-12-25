@@ -1287,9 +1287,9 @@ export default function MobaGamePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col font-body select-none">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex flex-col font-body select-none">
       {/* TOP NAVBAR */}
-      <header className="h-16 px-4 md:px-6 bg-slate-900/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between sticky top-0 z-50">
+      <header className="h-16 px-4 md:px-6 bg-white/95 backdrop-blur-md border-b border-[#DFDAD0] flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-3">
           <button 
             onClick={() => {
@@ -1342,7 +1342,7 @@ export default function MobaGamePage() {
 
           <button 
             onClick={() => setSoundEnabled(!soundEnabled)} 
-            className="p-2 hover:bg-white/10 rounded-xl transition-colors text-slate-400 hover:text-white"
+            className="p-2 hover:bg-white/10 rounded-xl transition-colors text-[#666666] hover:text-[#111111]"
           >
             {soundEnabled ? <Volume2 className="w-5 h-5 text-primary" /> : <VolumeX className="w-5 h-5 text-muted-foreground" />}
           </button>
@@ -1353,7 +1353,7 @@ export default function MobaGamePage() {
       {gameState === 'lobby' && (
         <div className="flex-1 flex flex-col">
           {/* NAVIGATION TABS */}
-          <div className="flex items-center justify-around border-b border-white/5 bg-slate-900/40 p-2">
+          <div className="flex items-center justify-around border-b border-[#EAE6DF] bg-white p-2">
             {[
               { id: 'arena', label: 'BATTLE ARENA', icon: Gamepad2 },
               { id: 'shop', label: 'HERO & SKIN', icon: ShoppingBag },
@@ -1366,7 +1366,7 @@ export default function MobaGamePage() {
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold uppercase transition-all ${
                   activeTab === tab.id 
                     ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20" 
-                    : "text-slate-400 hover:text-white"
+                    : "text-[#666666] hover:text-[#111111]"
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
@@ -1393,7 +1393,7 @@ export default function MobaGamePage() {
                           </Badge>
                         )}
                       </div>
-                      <h2 className="text-3xl md:text-5xl font-serif font-bold tracking-tight text-white">
+                      <h2 className="text-3xl md:text-5xl font-serif font-bold tracking-tight text-[#111111]">
                         {selectedSkin?.name || selectedHero.name}
                       </h2>
                       <p className="text-xs md:text-sm text-slate-400 font-bold max-w-lg">
@@ -1434,14 +1434,14 @@ export default function MobaGamePage() {
                   {/* SOLO MATCH */}
                   <Card 
                     onClick={() => { setGameMode('solo'); startBattle(); }}
-                    className="rounded-2xl bg-slate-900/60 border border-white/10 p-6 hover:border-amber-500/50 hover:bg-slate-900 transition-all cursor-pointer group shadow-xl"
+                    className="rounded-2xl bg-white border border-[#DFDAD0] shadow-xs p-6 hover:border-amber-500/50 hover:bg-[#FAF9F6] transition-all cursor-pointer group shadow-xl"
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                         <Play className="w-7 h-7" />
                       </div>
                       <div className="space-y-1">
-                        <h3 className="text-lg font-semibold uppercase tracking-tight text-white">
+                        <h3 className="text-lg font-semibold uppercase tracking-tight text-[#111111]">
                           SOLO VS BOT PRO
                         </h3>
                         <p className="text-xs text-slate-400 font-bold">
@@ -1454,7 +1454,7 @@ export default function MobaGamePage() {
                   {/* MABAR ONLINE MULTIPLAYER */}
                   <Card 
                     onClick={() => setGameMode('mabar')}
-                    className={`rounded-2xl bg-slate-900/60 border p-6 transition-all cursor-pointer group shadow-xl ${
+                    className={`rounded-2xl bg-white border border-[#DFDAD0] p-6 shadow-xs transition-all cursor-pointer group shadow-xl ${
                       gameMode === 'mabar' ? "border-amber-500 bg-amber-500/5" : "border-white/10 hover:border-amber-500/50"
                     }`}
                   >
@@ -1463,7 +1463,7 @@ export default function MobaGamePage() {
                         <Users className="w-7 h-7" />
                       </div>
                       <div className="space-y-1">
-                        <h3 className="text-lg font-semibold uppercase tracking-tight text-white">
+                        <h3 className="text-lg font-semibold uppercase tracking-tight text-[#111111]">
                           MABAR REAL-TIME MULTIPLAYER
                         </h3>
                         <p className="text-xs text-slate-400 font-bold">
@@ -1476,7 +1476,7 @@ export default function MobaGamePage() {
 
                 {/* MABAR ONLINE ROOM PANEL */}
                 {gameMode === 'mabar' && (
-                  <Card className="rounded-2xl bg-slate-900 border border-amber-500/30 p-6 md:p-8 space-y-6 shadow-2xl">
+                  <Card className="rounded-2xl bg-white border border-amber-500/30 p-6 md:p-8 space-y-6 shadow-2xl">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <Users className="w-6 h-6 text-amber-400" />
@@ -1499,7 +1499,7 @@ export default function MobaGamePage() {
                     {!roomCode ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                         {/* CREATE ROOM */}
-                        <div className="p-6 bg-slate-950/60 rounded-2xl border border-white/5 space-y-4">
+                        <div className="p-6 bg-[#FAF9F6]/60 rounded-2xl border border-white/5 space-y-4">
                           <h4 className="text-sm font-semibold uppercase text-white">Buat Ruangan Baru</h4>
                           <p className="text-xs text-slate-400 font-bold">
                             Jadilah Host dan undang teman dengan membagikan 6 digit Kode Room.
@@ -1514,14 +1514,14 @@ export default function MobaGamePage() {
                         </div>
 
                         {/* JOIN ROOM */}
-                        <div className="p-6 bg-slate-950/60 rounded-2xl border border-white/5 space-y-4">
+                        <div className="p-6 bg-[#FAF9F6]/60 rounded-2xl border border-white/5 space-y-4">
                           <h4 className="text-sm font-semibold uppercase text-white">Gabung Ruangan Teman</h4>
                           <div className="flex gap-2">
                             <Input 
                               placeholder="Masukkan Kode Room (misal: ALX-1234)" 
                               value={inputRoomCode}
                               onChange={(e) => setInputRoomCode(e.target.value)}
-                              className="h-12 bg-slate-900 border-white/10 rounded-xl text-xs font-mono uppercase text-white"
+                              className="h-12 bg-white border-white/10 rounded-xl text-xs font-mono uppercase text-white"
                             />
                             <Button 
                               onClick={joinMabarRoom} 
@@ -1538,7 +1538,7 @@ export default function MobaGamePage() {
                       <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4">
                           {/* HOST BOX */}
-                          <div className="p-5 rounded-2xl bg-slate-950/80 border border-amber-500/30 flex items-center gap-4">
+                          <div className="p-5 rounded-2xl bg-[#FAF9F6]/80 border border-amber-500/30 flex items-center gap-4">
                             <div className="w-12 h-12 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center justify-center font-semibold text-xl text-white">
                               👑
                             </div>
@@ -1552,7 +1552,7 @@ export default function MobaGamePage() {
                           </div>
 
                           {/* GUEST BOX */}
-                          <div className="p-5 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center gap-4">
+                          <div className="p-5 rounded-2xl bg-[#FAF9F6]/80 border border-white/10 flex items-center gap-4">
                             <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center font-semibold text-xl text-purple-300">
                               ⚔️
                             </div>
@@ -1615,8 +1615,8 @@ export default function MobaGamePage() {
                             isSelected 
                               ? "border-amber-400 bg-amber-500/10 shadow-lg shadow-amber-500/10 scale-105" 
                               : isOwned
-                              ? "border-white/10 bg-slate-900/60 hover:border-white/30"
-                              : "border-white/5 bg-slate-950/40 opacity-70 hover:opacity-100"
+                              ? "border-white/10 bg-white/60 hover:border-white/30"
+                              : "border-white/5 bg-[#FAF9F6]/40 opacity-70 hover:opacity-100"
                           }`}
                         >
                           <div className="w-14 h-14 rounded-full mx-auto bg-slate-800 flex items-center justify-center text-3xl shadow-inner">
@@ -1643,7 +1643,7 @@ export default function MobaGamePage() {
                 {/* BATTLE SPELL & EMBLEM QUICK SELECT */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* SPELLS */}
-                  <div className="p-5 bg-slate-900/60 rounded-2xl border border-white/10 space-y-3">
+                  <div className="p-5 bg-white/60 rounded-2xl border border-white/10 space-y-3">
                     <span className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">Battle Spell Aktif</span>
                     <div className="flex gap-2">
                       {BATTLE_SPELLS.map(spell => (
@@ -1653,7 +1653,7 @@ export default function MobaGamePage() {
                           className={`flex-1 p-2.5 rounded-xl border text-center transition-all ${
                             selectedSpell.id === spell.id 
                               ? "border-amber-400 bg-amber-500/10 text-white" 
-                              : "border-white/5 bg-slate-950 text-slate-400"
+                              : "border-white/5 bg-[#FAF9F6] text-slate-400"
                           }`}
                         >
                           <span className="text-xl block">{spell.icon}</span>
@@ -1664,7 +1664,7 @@ export default function MobaGamePage() {
                   </div>
 
                   {/* EMBLEM */}
-                  <div className="p-5 bg-slate-900/60 rounded-2xl border border-white/10 space-y-3">
+                  <div className="p-5 bg-white/60 rounded-2xl border border-white/10 space-y-3">
                     <span className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider">Emblem Set Aktif</span>
                     <div className="flex gap-2">
                       {MOBA_EMBLEMS.slice(0, 4).map(emblem => (
@@ -1674,7 +1674,7 @@ export default function MobaGamePage() {
                           className={`flex-1 p-2.5 rounded-xl border text-center transition-all ${
                             selectedEmblem.id === emblem.id 
                               ? "border-amber-400 bg-amber-500/10 text-white" 
-                              : "border-white/5 bg-slate-950 text-slate-400"
+                              : "border-white/5 bg-[#FAF9F6] text-slate-400"
                           }`}
                         >
                           <span className="text-xl block">{emblem.icon}</span>
@@ -1703,7 +1703,7 @@ export default function MobaGamePage() {
                     const isOwned = ownedSkins.includes(skin.id);
 
                     return (
-                      <Card key={skin.id} className="rounded-3xl bg-slate-900/80 border border-white/10 overflow-hidden shadow-xl space-y-4">
+                      <Card key={skin.id} className="rounded-3xl bg-white/80 border border-white/10 overflow-hidden shadow-xl space-y-4">
                         <div className="h-44 bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/30 flex items-center justify-center text-7xl relative">
                           {skin.avatarUrl}
                           <Badge className="absolute top-4 right-4 bg-amber-500 text-slate-950 font-semibold text-[9px] uppercase">
@@ -1760,7 +1760,7 @@ export default function MobaGamePage() {
                   {MOBA_EMBLEMS.map(emblem => {
                     const currentLv = emblemLevels[emblem.id] || 1;
                     return (
-                      <Card key={emblem.id} className="rounded-3xl bg-slate-900 border border-white/10 p-6 space-y-4 shadow-xl">
+                      <Card key={emblem.id} className="rounded-3xl bg-white border border-white/10 p-6 space-y-4 shadow-xl">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-4">
                             <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center text-3xl">
@@ -1782,7 +1782,7 @@ export default function MobaGamePage() {
 
                         <p className="text-xs text-slate-400">{emblem.description}</p>
 
-                        <div className="p-4 rounded-2xl bg-slate-950/80 border border-white/5 space-y-1">
+                        <div className="p-4 rounded-2xl bg-[#FAF9F6]/80 border border-white/5 space-y-1">
                           <span className="text-[9px] font-semibold text-amber-400 uppercase">Talenta Pasif: {emblem.talentName}</span>
                           <p className="text-xs text-slate-300 font-medium">{emblem.talentDesc}</p>
                         </div>
@@ -1805,7 +1805,7 @@ export default function MobaGamePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {MOBA_ITEMS.map(item => (
-                    <Card key={item.id} className="rounded-2xl bg-slate-900/60 border border-white/10 p-5 space-y-2">
+                    <Card key={item.id} className="rounded-2xl bg-white border border-[#DFDAD0] shadow-xs p-5 space-y-2">
                       <div className="flex justify-between items-start">
                         <h4 className="text-sm font-semibold uppercase text-white">{item.name}</h4>
                         <Badge className="bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[9px] font-semibold">
@@ -1829,12 +1829,12 @@ export default function MobaGamePage() {
 
       {/* IN-GAME BATTLE ARENA DISPLAY */}
       {gameState === 'playing' && (
-        <div className="flex-1 flex flex-col relative overflow-hidden bg-slate-950">
+        <div className="flex-1 flex flex-col relative overflow-hidden bg-[#FAF9F6]">
           {/* ANNOUNCER OVERLAY */}
           {announcement && (
             <div className="absolute top-20 left-1/2 -translate-x-1/2 z-40 text-center animate-in zoom-in-90 duration-200 pointer-events-none">
               <div className="px-8 py-3 rounded-2xl bg-gradient-to-r from-red-600/90 via-amber-600/90 to-red-600/90 border-2 border-amber-400 shadow-2xl backdrop-blur-md">
-                <h2 className="text-2xl md:text-4xl font-serif font-bold tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+                <h2 className="text-2xl md:text-4xl font-serif font-bold tracking-tight text-[#111111] drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
                   {announcement.text}
                 </h2>
                 {announcement.sub && (
@@ -1852,14 +1852,14 @@ export default function MobaGamePage() {
               ref={canvasRef} 
               width={900} 
               height={450} 
-              className="w-full max-w-4xl h-auto aspect-[2/1] rounded-2xl shadow-2xl border border-white/10 bg-slate-900 object-contain"
+              className="w-full max-w-4xl h-auto aspect-[2/1] rounded-2xl shadow-2xl border border-white/10 bg-white object-contain"
             />
 
             {/* IN-GAME TOP LEFT SHOP BUTTON & MINI STATS */}
             <div className="absolute top-4 left-4 z-30 flex gap-2">
               <Button
                 onClick={() => setIsShopOpen(!isShopOpen)}
-                className="h-10 px-3 bg-slate-900/90 border border-amber-500/40 text-amber-400 font-semibold text-xs uppercase rounded-xl flex items-center gap-1.5 backdrop-blur-md"
+                className="h-10 px-3 bg-white/90 border border-amber-500/40 text-amber-400 font-semibold text-xs uppercase rounded-xl flex items-center gap-1.5 backdrop-blur-md"
               >
                 <ShoppingBag className="w-4 h-4" />
                 SHOP ({gold} G)
@@ -1869,7 +1869,7 @@ export default function MobaGamePage() {
             {/* QUICK BUY BAR (CURRENT ITEMS) */}
             <div className="absolute top-4 right-4 z-30 flex gap-1">
               {activeItems.map((item, idx) => (
-                <div key={idx} className="w-8 h-8 rounded-lg bg-slate-900/90 border border-white/20 flex items-center justify-center text-xs font-semibold text-amber-400 shadow-md">
+                <div key={idx} className="w-8 h-8 rounded-lg bg-white/90 border border-white/20 flex items-center justify-center text-xs font-semibold text-amber-400 shadow-md">
                   {item.name[0]}
                 </div>
               ))}
@@ -1878,7 +1878,7 @@ export default function MobaGamePage() {
 
           {/* IN-GAME SHOP MODAL */}
           {isShopOpen && (
-            <div className="absolute inset-4 z-40 bg-slate-950/95 border border-amber-500/40 rounded-3xl p-6 overflow-y-auto space-y-4 backdrop-blur-lg">
+            <div className="absolute inset-4 z-40 bg-[#FAF9F6]/95 border border-amber-500/40 rounded-3xl p-6 overflow-y-auto space-y-4 backdrop-blur-lg">
               <div className="flex justify-between items-center border-b border-white/10 pb-3">
                 <h3 className="text-lg font-semibold uppercase text-white">EQUIPMENT SHOP ({gold} E-GOLD)</h3>
                 <Button onClick={() => setIsShopOpen(false)} className="p-2 bg-white/10 text-white rounded-xl">
@@ -1888,7 +1888,7 @@ export default function MobaGamePage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {MOBA_ITEMS.map(item => (
-                  <div key={item.id} className="p-4 rounded-xl bg-slate-900 border border-white/10 space-y-2 flex flex-col justify-between">
+                  <div key={item.id} className="p-4 rounded-xl bg-white border border-white/10 space-y-2 flex flex-col justify-between">
                     <div>
                       <div className="flex justify-between">
                         <h4 className="text-xs font-semibold uppercase text-white">{item.name}</h4>
@@ -1910,14 +1910,14 @@ export default function MobaGamePage() {
           )}
 
           {/* ON-SCREEN CONTROLS (JOYSTICK & SKILLS) */}
-          <div className="h-44 bg-slate-950/90 border-t border-white/10 px-4 md:px-12 flex items-center justify-between z-20">
+          <div className="h-44 bg-[#FAF9F6]/90 border-t border-white/10 px-4 md:px-12 flex items-center justify-between z-20">
             {/* VIRTUAL JOYSTICK (LEFT) */}
             <div 
               ref={joystickContainerRef}
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
-              className="w-28 h-28 rounded-full bg-slate-900/80 border-2 border-white/20 flex items-center justify-center relative touch-none select-none"
+              className="w-28 h-28 rounded-full bg-white/80 border-2 border-white/20 flex items-center justify-center relative touch-none select-none"
             >
               <div 
                 style={{ transform: `translate(${joystickPos.x}px, ${joystickPos.y}px)` }}
@@ -1932,7 +1932,7 @@ export default function MobaGamePage() {
               {/* RECALL */}
               <button
                 onClick={startRecall}
-                className="w-12 h-12 rounded-2xl bg-slate-900 border border-blue-500/40 text-blue-400 font-semibold text-[10px] flex flex-col items-center justify-center active:scale-95 transition-transform"
+                className="w-12 h-12 rounded-2xl bg-white border border-blue-500/40 text-blue-400 font-semibold text-[10px] flex flex-col items-center justify-center active:scale-95 transition-transform"
               >
                 <RotateCcw className="w-4 h-4 mb-0.5" />
                 RECALL
@@ -1942,7 +1942,7 @@ export default function MobaGamePage() {
               <button
                 onClick={triggerSpell}
                 disabled={cdSpell > 0}
-                className="w-12 h-12 rounded-2xl bg-slate-900 border border-amber-500/40 text-amber-400 font-semibold text-[10px] flex flex-col items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50"
+                className="w-12 h-12 rounded-2xl bg-white border border-amber-500/40 text-amber-400 font-semibold text-[10px] flex flex-col items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50"
               >
                 <span className="text-base">{selectedSpell.icon}</span>
                 {cdSpell > 0 && (
@@ -1956,7 +1956,7 @@ export default function MobaGamePage() {
               <button
                 onClick={triggerSkill1}
                 disabled={cdS1 > 0}
-                className="w-14 h-14 rounded-full bg-slate-900 border-2 border-blue-500 text-blue-400 font-semibold text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-blue-500/10"
+                className="w-14 h-14 rounded-full bg-white border-2 border-blue-500 text-blue-400 font-semibold text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-blue-500/10"
               >
                 S1
                 {cdS1 > 0 && (
@@ -1970,7 +1970,7 @@ export default function MobaGamePage() {
               <button
                 onClick={triggerSkill2}
                 disabled={cdS2 > 0}
-                className="w-14 h-14 rounded-full bg-slate-900 border-2 border-purple-500 text-purple-400 font-semibold text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-purple-500/10"
+                className="w-14 h-14 rounded-full bg-white border-2 border-purple-500 text-purple-400 font-semibold text-xs flex items-center justify-center relative active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-purple-500/10"
               >
                 S2
                 {cdS2 > 0 && (
@@ -2009,7 +2009,7 @@ export default function MobaGamePage() {
       {/* GAME OVER VICTORY / DEFEAT SCREEN */}
       {(gameState === 'win' || gameState === 'loss') && (
         <div className="flex-1 flex items-center justify-center p-6">
-          <Card className="max-w-md w-full p-8 rounded-2xl bg-slate-900 border border-amber-500/40 text-center space-y-6 shadow-2xl">
+          <Card className="max-w-md w-full p-8 rounded-2xl bg-white border border-amber-500/40 text-center space-y-6 shadow-2xl">
             <div className="text-6xl animate-bounce">
               {gameState === 'win' ? "🏆" : "💀"}
             </div>
@@ -2024,7 +2024,7 @@ export default function MobaGamePage() {
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-950 border border-white/5 space-y-2 text-xs">
+            <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-white/5 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-400">KDA Akhir</span>
                 <span className="font-semibold text-white">{kills} / {deaths} / {assists}</span>
