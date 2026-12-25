@@ -94,7 +94,7 @@ function MobileHomePageContent() {
   const [marketCoins, setMarketCoins] = useState<any[]>(() => {
     const alxPrice = 0.108;
     const rate = 17690; // Updated fallback rate (was 17690)
-    const alxData = { symbol: "ALX", price: alxPrice, baseIdr: alxPrice * rate, change: 1.14, isUp: true, isNative: true, icon: null };
+    const alxData = { symbol: "ALX", price: alxPrice, baseIdr: alxPrice * rate, change: 0, isUp: true, isNative: true, icon: null };
     const formattedFallback = FALLBACK_COINS.map(c => ({
       ...c,
       baseIdr: c.price * rate
@@ -214,7 +214,7 @@ function MobileHomePageContent() {
       symbol: "ALX",
       price: alxPrice,
       baseIdr: alxPrice * rate,
-      change: 1.14,
+      change: 0,
       isUp: true,
       isNative: true,
       icon: null
@@ -655,7 +655,7 @@ function MobileHomePageContent() {
                   symbol="ALX" 
                   amount={userData?.cryptoBalances?.ALX ?? 0} 
                   usdValue={(userData?.cryptoBalances?.ALX ?? 0) * (marketCoins.find(c => c.symbol === "ALX")?.price ?? 0.108)} 
-                  change="+1.14%"
+                  change="0.00%"
                   isUp={true}
                   icon={LogoIcon} 
                   color="bg-[#111111] hover:bg-[#222222] text-white"

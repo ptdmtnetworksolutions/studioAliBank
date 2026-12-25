@@ -92,7 +92,7 @@ export default function MobileMarketPage() {
 
   const fetchMarketData = useCallback(async () => {
     const alxPrice = globalLiquidity?.lastAlxPriceUsdt || 0.108;
-    const alxData = { symbol: "ALX", price: alxPrice, change: 1.14, isUp: true, isNative: true, icon: null };
+    const alxData = { symbol: "ALX", price: alxPrice, change: 0, isUp: true, isNative: true, icon: null };
 
     try {
       const res = await fetch(`/api/market/ticker?symbols=${encodeURIComponent(JSON.stringify(GLOBAL_SYMBOLS))}`);

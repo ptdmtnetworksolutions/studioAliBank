@@ -204,6 +204,7 @@ export default function MarketDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState("");
   const [orderBook, setOrderBook] = useState<{ bids: any[], asks: any[] }>({ bids: [], asks: [] });
+  const [realNetHealth, setRealNetHealth] = useState<any>(null);
 
   const symbol = useMemo(() => {
     const s = Array.isArray(coinId) ? coinId[0] : coinId;
@@ -359,33 +360,43 @@ export default function MarketDetailPage() {
   }, [candlestickData, isAlix, globalLiquidity, livePrice]);
 
   useEffect(() => {
-    if (!mounted || currentPrice <= 0) return;
-    
-    const basePrice = currentPrice;
-    const vaultInventory = Math.abs(globalLiquidity?.alixVaultBalance || 1000000);
-    const step = basePrice * 0.0002; 
-    
-    setOrderBook({
-      bids: Array.from({ length: 8 }, (_, i) => {
-        const priceValue = basePrice - ((i + 1) * step);
-        const randomAmount = Math.abs(vaultInventory * (0.01 + Math.random() * 0.05));
-        return {
-          price: Math.max(0.0001, priceValue).toFixed(basePrice < 1 ? 4 : 2),
-          amount: randomAmount.toFixed(2),
-          depth: 20 + Math.random() * 60
-        };
-      }),
-      asks: Array.from({ length: 8 }, (_, i) => {
-        const priceValue = basePrice + ((i + 1) * step);
-        const randomAmount = Math.abs(vaultInventory * (0.01 + Math.random() * 0.05));
-        return {
-          price: priceValue.toFixed(basePrice < 1 ? 4 : 2),
-          amount: randomAmount.toFixed(2),
-          depth: 20 + Math.random() * 60
-        };
-      })
-    });
-  }, [mounted, currentPrice, globalLiquidity]);
+    if (!mounted) return;
+    let cancelled = false;
+    const binanceSymbol = isAlix ? 'ALXUSDT' : symbol === 'USDT' ? 'USDTIDR' : `${symbol}USDT`;
+
+    const syncRealDepthAndHealth = async () => {
+      try {
+        const [obRes, healthRes] = await Promise.all([
+          fetch(`/api/market/orderbook?symbol=${encodeURIComponent(binanceSymbol)}`, { cache: 'no-store' }),
+          fetch('/api/web3/security-scan?mode=health', { cache: 'no-store' }),
+        ]);
+        if (!cancelled && obRes.ok) {
+          const obJson = await obRes.json();
+          if (obJson?.ok) {
+            setOrderBook({
+              bids: Array.isArray(obJson.bids) ? obJson.bids : [],
+              asks: Array.isArray(obJson.asks) ? obJson.asks : [],
+            });
+          }
+        }
+        if (!cancelled && healthRes.ok) {
+          const hJson = await healthRes.json();
+          if (hJson?.ok && Array.isArray(hJson.chains)) {
+            const targetKey = symbol === 'ETH' ? 'ETHEREUM' : symbol === 'BNB' ? 'BSC' : 'POLYGON';
+            const match = hJson.chains.find((c: any) => c.chain === targetKey) || hJson.chains[0];
+            if (match) setRealNetHealth(match);
+          }
+        }
+      } catch {}
+    };
+
+    syncRealDepthAndHealth();
+    const timer = setInterval(syncRealDepthAndHealth, 20000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [mounted, symbol, isAlix]);
 
   const estimatedReceived = useMemo(() => {
     const num = parseFloat(tradeAmount);
@@ -979,7 +990,7 @@ export default function MarketDetailPage() {
                         <div>
                           <p className="text-[10px] font-mono font-bold uppercase text-[#888888]">Kinerja Validator Jaringan</p>
                           <p className="font-serif text-base font-bold text-[#111111]">
-                            14,250 TPS <span className="text-xs font-mono text-emerald-600 ml-2">NORMAL & SEHAT</span>
+                            {realNetHealth ? `${realNetHealth.chainName} (${realNetHealth.latencyMs} ms)` : "Memuat Node RPC..."} <span className="text-xs font-mono text-emerald-600 ml-2">{realNetHealth?.status || "SYNC"}</span>
                           </p>
                         </div>
                       </div>
@@ -987,11 +998,11 @@ export default function MarketDetailPage() {
                       <div className="grid grid-cols-2 gap-4">
                         <div className="p-4 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] space-y-1">
                           <p className="text-[10px] font-mono text-[#888888] uppercase">Total Konfirmasi Blok</p>
-                          <p className="font-mono text-sm font-bold text-[#111111]">64,281,902 Blocks</p>
+                          <p className="font-mono text-sm font-bold text-[#111111]">{realNetHealth?.blockNumber ? `#${Number(realNetHealth.blockNumber).toLocaleString()} Blocks` : "Memuat..."}</p>
                         </div>
                         <div className="p-4 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] space-y-1">
                           <p className="text-[10px] font-mono text-[#888888] uppercase">Rata-rata Biaya Gas</p>
-                          <p className="font-mono text-sm font-bold text-emerald-600">0.000001 ALX (~Rp 0.001)</p>
+                          <p className="font-mono text-sm font-bold text-emerald-600">{realNetHealth ? `${realNetHealth.gasPriceGwei} Gwei (Max ${realNetHealth.maxFeeGwei})` : "Memuat..."}</p>
                         </div>
                       </div>
                     </div>

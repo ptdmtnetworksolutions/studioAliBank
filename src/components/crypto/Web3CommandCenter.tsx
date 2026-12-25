@@ -30,6 +30,14 @@ import {
 
 type SuiteTab = "wallet" | "por" | "security" | "rpc";
 
+async function parseJsonSafe(res: Response) {
+  const ct = res.headers.get("content-type") || "";
+  if (!ct.includes("application/json")) {
+    throw new Error("Node API sedang sinkronisasi, silakan coba klik ulang dalam beberapa detik.");
+  }
+  return res.json();
+}
+
 export function Web3CommandCenter() {
   const [activeTab, setActiveTab] = useState<SuiteTab>("por");
 
@@ -136,7 +144,7 @@ export function Web3CommandCenter() {
         `/api/web3/siwe?address=${encodeURIComponent(connectedAddress)}&chainId=${chainDec}`,
         { cache: "no-store" }
       );
-      const nonceJson = await nonceRes.json();
+      const nonceJson = await parseJsonSafe(nonceRes);
       if (!nonceJson?.ok || !nonceJson?.message) {
         throw new Error(nonceJson?.error || "Gagal mengambil nonce SIWE.");
       }
@@ -154,7 +162,7 @@ export function Web3CommandCenter() {
           signature,
         }),
       });
-      const verifyJson = await verifyRes.json();
+      const verifyJson = await parseJsonSafe(verifyRes);
       if (!verifyJson?.ok) {
         throw new Error(verifyJson?.error || "Verifikasi tanda tangan SIWE gagal.");
       }

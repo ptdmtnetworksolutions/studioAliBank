@@ -154,6 +154,19 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
       } catch {}
     }
 
+    // Ambil harga pasar ALX riil dari on-chain DEX pool oracle
+    try {
+      const alxRes = await fetch('/api/market/ticker?symbol=ALXUSDT', { cache: 'no-store' });
+      if (alxRes.ok) {
+        const alxData = await alxRes.json();
+        const p = parseFloat(alxData?.lastPrice || '0');
+        if (p > 0) {
+          currentAlxPrice = p;
+          setAlxPrice(p);
+        }
+      }
+    } catch {}
+
     // Ambil harga pasar ETH/USDT
     let currentEthPrice = 2420;
     try {

@@ -133,7 +133,7 @@ export default function DesktopDiscoverPage() {
         symbol: "ALX",
         name: "Alix Coin",
         price: alxPrice,
-        changePercent: 1.14,
+        changePercent: 0,
         isUp: true,
         marketCap: "524.8M",
         trend: Array.from({ length: 24 }, (_, i) => ({ value: alxPrice + (Math.sin(i/2) * 0.05) })),

@@ -52,7 +52,7 @@ import { LandingPage } from "@/components/landing/LandingPage";
 
 const MARKUP = 1.02;
 const INITIAL_COINS = [
-  { symbol: "ALX", price: 0.108, baseIdr: 1728, change: 1.14, isUp: true, isNative: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.108 + Math.sin(i / 2) * 0.002 })) },
+  { symbol: "ALX", price: 0.108, baseIdr: 1728, change: 0, isUp: true, isNative: true, trend: Array.from({ length: 12 }, () => ({ value: 0.1088 })) },
   { symbol: "BTC", price: 66450.00, baseIdr: 1053232500, change: -0.45, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 66450.00 - Math.cos(i) * 300 })) },
   { symbol: "ETH", price: 2420.00, baseIdr: 38357000, change: 3.73, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 2420.00 + Math.sin(i) * 40 })) },
   { symbol: "BNB", price: 575.20, baseIdr: 9116920, change: -1.20, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 575.20 - Math.sin(i) * 8 })) },
@@ -197,7 +197,7 @@ function DashboardContent() {
         
         // Generate mock trend array for sparklines
         const baseTrend = Array.from({ length: 12 }, (_, i) => ({
-          value: price + (Math.random() * price * 0.01 * (parseFloat(item.priceChangePercent) >= 0 ? 1 : -1))
+          value: price * (1 + ((parseFloat(item.priceChangePercent) || 0) / 100) * ((i - 5) / 12))
         }));
 
         return {
@@ -214,7 +214,7 @@ function DashboardContent() {
         symbol: "ALX",
         price: alxPrice,
         baseIdr: alxPrice * currentUsdtPrice,
-        change: 1.14,
+        change: 0,
         isUp: true,
         isNative: true,
         trend: Array.from({ length: 12 }, (_, i) => ({ value: alxPrice + Math.sin(i / 2) * 0.05 }))
