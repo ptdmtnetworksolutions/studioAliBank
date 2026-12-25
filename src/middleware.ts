@@ -28,6 +28,7 @@ const STRICT_RATE_LIMIT_PREFIXES = [
   "/api/crypto/withdraw",
   "/api/crypto/claim-rewards",
   "/api/games/moba/claim",
+  "/api/payments/edc",
   "/api/payments/softpos",
   "/api/payments/nfc-pos",
   "/api/payments/finalize-checkout",
@@ -163,11 +164,13 @@ export async function middleware(req: NextRequest) {
   const userAgent = req.headers.get("user-agent") || "";
   const isNativeApp = userAgent.includes("AliBank-Android") || req.headers.get("x-requested-with") === "com.alibank.pos";
 
-  // 7. Khusus rute private mobile (/m/home): Jika user belum login, arahkan ke /login
-  if (pathname === "/m/home") {
-    const hasSession = req.cookies.has("alibank_session");
+  // 7. Wajib login fail-closed di server untuk terminal keuangan (/merchant, /merchant/*) & /m/home
+  if (pathname === "/m/home" || pathname === "/merchant" || pathname.startsWith("/merchant/")) {
+    const hasSession = req.cookies.has("alibank_token") || req.cookies.has("alibank_session");
     if (!hasSession) {
-      return applySecurityHeaders(NextResponse.redirect(new URL("/login", req.url)));
+      const loginUrl = new URL("/login", req.url);
+      loginUrl.searchParams.set("next", pathname);
+      return applySecurityHeaders(NextResponse.redirect(loginUrl));
     }
   }
 

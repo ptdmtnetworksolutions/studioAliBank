@@ -83,7 +83,7 @@ interface ShiftSummary {
 
 export default function PosTerminalPage() {
   const router = useRouter();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
 
@@ -577,6 +577,22 @@ export default function PosTerminalPage() {
     setTimeout(() => setCopiedUrl(false), 2000);
     toast({ title: "Link Disalin", description: "Link pembayaran dapat dikirim ke pelanggan." });
   };
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.replace("/login?next=/merchant/pos");
+    }
+  }, [isUserLoading, user, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6] text-[#111111] flex flex-col items-center justify-center p-6">
+        <div className="w-12 h-12 rounded-full bg-[#F4B728] flex items-center justify-center font-serif font-bold text-xl text-[#111111] mb-4">A</div>
+        <p className="font-serif text-lg font-bold text-[#111111]">Verifikasi Keamanan AliBank EDC</p>
+        <p className="text-xs text-[#666666] mt-1">Mengalihkan ke halaman masuk merchant...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#111111] pb-20 lg:pb-8 pb-24">
