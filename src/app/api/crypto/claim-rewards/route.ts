@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ethers } from 'ethers';
 import { AliBankVaultABI } from '@/lib/abi/AliBankVault';
+import { getAlxRealPoolTicker } from '@/lib/alx-pool-oracle';
 import { AlixCoinABI } from '@/lib/abi/AlixCoin';
 import { firebaseConfig } from '@/firebase/config';
 import { getLocalDoc, setLocalDoc, addLocalCollectionDoc } from '@/lib/local-firestore-store';
@@ -241,19 +242,43 @@ export async function POST(request: NextRequest) {
     const vaultAddress = config.vaultContractAddress || VAULT_CONTRACT_ADDRESS_DEFAULT;
     const alxAddress = config.alxContractAddress || ALX_CONTRACT_ADDRESS_DEFAULT;
 
-    // 3. Tarik Harga Terkini (ETH dan ALX)
+    // 3. Tarik Harga Live Terkini (ETH multi-exchange OKX/Bybit/Binance Vision + ALX On-Chain Pool Oracle)
     let ethPrice = 2420;
     try {
-      const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=ETHUSDT', { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.price) ethPrice = parseFloat(data.price);
+      const okxRes = await fetch('https://www.okx.com/api/v5/market/ticker?instId=ETH-USDT', { cache: 'no-store' });
+      if (okxRes.ok) {
+        const okxJson = await okxRes.json();
+        const p = parseFloat(okxJson?.data?.[0]?.last || '0');
+        if (p > 0) ethPrice = p;
       }
-    } catch {
-      console.warn('[Claim API]: Gagal memuat harga live ETH, menggunakan fallback $2420.');
+    } catch {}
+    if (ethPrice === 2420) {
+      try {
+        const bybitRes = await fetch('https://api.bybit.com/v5/market/tickers?category=spot&symbol=ETHUSDT', { cache: 'no-store' });
+        if (bybitRes.ok) {
+          const bybitJson = await bybitRes.json();
+          const p = parseFloat(bybitJson?.result?.list?.[0]?.lastPrice || '0');
+          if (p > 0) ethPrice = p;
+        }
+      } catch {}
+    }
+    if (ethPrice === 2420) {
+      try {
+        const bvRes = await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=ETHUSDT', { cache: 'no-store' });
+        if (bvRes.ok) {
+          const bvJson = await bvRes.json();
+          const p = parseFloat(bvJson?.price || '0');
+          if (p > 0) ethPrice = p;
+        }
+      } catch {}
     }
 
-    const alxPrice = Number(liqData?.lastAlxPriceUsdt || 0.108);
+    let alxPrice = Number(liqData?.lastAlxPriceUsdt || 0.1088);
+    try {
+      const alxPool = await getAlxRealPoolTicker();
+      const liveAlx = parseFloat(alxPool?.lastPrice || '0');
+      if (liveAlx > 0) alxPrice = liveAlx;
+    } catch {}
 
     // 4. Kueri data deposit on-chain di Ethereum Mainnet
     const ethRpcs = [];

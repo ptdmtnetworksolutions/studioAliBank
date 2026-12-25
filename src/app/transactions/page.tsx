@@ -139,25 +139,46 @@ export default function AssetsPage() {
 
   const [priceUsd, setPriceUsd] = useState<Record<string, number>>(FALLBACK_PRICE_USD);
   const [idrPerUsd, setIdrPerUsd] = useState<number>(IDR_RATE_FALLBACK);
+  const [change24h, setChange24h] = useState<Record<string, number>>({ ALX: 0, BTC: 0, ETH: 0, USDT: 0 });
 
   useEffect(() => {
     let cancelled = false;
     const loadPrices = async () => {
       try {
-        const symbols = ["BTCUSDT", "ETHUSDT", "USDTIDRT"];
-        const res = await fetch(`/api/market/ticker?symbols=${encodeURIComponent(JSON.stringify(symbols))}&t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
+        const symbols = ["BTCUSDT", "ETHUSDT", "ALXUSDT", "USDTIDRT"];
+        const [tickerRes, fxRes] = await Promise.all([
+          fetch(`/api/market/ticker?symbols=${encodeURIComponent(JSON.stringify(symbols))}&t=${Date.now()}`, { cache: 'no-store' }),
+          fetch('/api/forex/rate', { cache: 'no-store' }).catch(() => null),
+        ]);
+        if (!cancelled && fxRes && fxRes.ok) {
+          const fx = await fxRes.json();
+          const liveFx = Number(fx?.rate || fx?.usdToIdr || 0);
+          if (liveFx > 10000) setIdrPerUsd(liveFx);
+        }
+        if (!tickerRes.ok || cancelled) return;
+        const data = await tickerRes.json();
         if (!Array.isArray(data) || cancelled) return;
-        const btc = parseFloat(data.find((d: any) => d.symbol === 'BTCUSDT')?.lastPrice);
-        const eth = parseFloat(data.find((d: any) => d.symbol === 'ETHUSDT')?.lastPrice);
-        const rate = parseFloat(data.find((d: any) => d.symbol === 'USDTIDRT')?.lastPrice);
+        const btcItem = data.find((d: any) => d.symbol === 'BTCUSDT');
+        const ethItem = data.find((d: any) => d.symbol === 'ETHUSDT');
+        const alxItem = data.find((d: any) => d.symbol === 'ALXUSDT');
+        const usdtItem = data.find((d: any) => d.symbol === 'USDTIDRT');
+        const btc = parseFloat(btcItem?.lastPrice);
+        const eth = parseFloat(ethItem?.lastPrice);
+        const alx = parseFloat(alxItem?.lastPrice);
+        const rate = parseFloat(usdtItem?.lastPrice);
         setPriceUsd(prev => ({
           ...prev,
           ...(btc > 0 ? { BTC: btc } : {}),
           ...(eth > 0 ? { ETH: eth } : {}),
+          ...(alx > 0 ? { ALX: alx } : {}),
         }));
-        if (rate > 10000) setIdrPerUsd(rate);
+        setChange24h({
+          BTC: parseFloat(btcItem?.priceChangePercent || '0') || 0,
+          ETH: parseFloat(ethItem?.priceChangePercent || '0') || 0,
+          ALX: parseFloat(alxItem?.priceChangePercent || '0') || 0,
+          USDT: parseFloat(usdtItem?.priceChangePercent || '0') || 0,
+        });
+        if (rate > 10000) setIdrPerUsd(prev => (prev === IDR_RATE_FALLBACK ? rate : prev));
       } catch {}
     };
     loadPrices();
@@ -914,103 +935,140 @@ export default function AssetsPage() {
                     </div>
                   </div>
 
-                  {/* Yield Products Matrix */}
+                  {/* Yield Products Matrix — 100% Sinkron Backend & Smart Contract */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[#EAE6DF]">
-                    {/* Product 1 */}
-                    <div className="p-5 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] space-y-3">
-                      <div className="flex justify-between items-start">
-                        <span className="font-mono text-[9px] font-bold uppercase px-2 py-0.5 bg-white border border-[#DFDAD0] text-[#111111] rounded-sm">
-                          ETH On-Chain Vault
-                        </span>
-                        <span className="font-serif text-base font-bold text-emerald-700">12.00% APY</span>
+                    {/* Product 1: Real Ethereum On-Chain Vault */}
+                    <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex flex-col justify-between space-y-3">
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-start">
+                          <span className="font-mono text-[9px] font-bold uppercase px-2 py-0.5 bg-white border border-[#DFDAD0] text-[#111111] rounded-md">
+                            ETH On-Chain Vault
+                          </span>
+                          <span className="font-serif text-base font-bold text-emerald-700">12.00% APY</span>
+                        </div>
+                        <h4 className="font-serif text-sm font-bold text-[#111111]">Ethereum Staking Vault</h4>
+                        <p className="text-xs text-[#666666] font-light">
+                          Smart contract AliBankVault di Ethereum Mainnet. Imbal hasil dibayarkan real-time dalam token ALX tanpa periode penguncian.
+                        </p>
+                        <div className="p-3 rounded-xl bg-white border border-[#EAE6DF] space-y-1 text-[11px] font-mono">
+                          <div className="flex justify-between">
+                            <span className="text-[#777777]">Staked On-Chain:</span>
+                            <span className="font-bold text-[#111111]">{vaultBalanceEth.toFixed(6)} ETH</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-[#777777]">Yield Siap Klaim:</span>
+                            <span className="font-bold text-emerald-700">{vaultStakingYieldAlx.toFixed(6)} ALX</span>
+                          </div>
+                        </div>
+                        {stakingClaimError && <p className="text-[10px] text-red-600">{stakingClaimError}</p>}
+                        {stakingClaimSuccess && <p className="text-[10px] text-emerald-700 font-semibold">Yield ALX berhasil diklaim ke dompet Anda.</p>}
                       </div>
-                      <h4 className="font-serif text-sm font-bold text-[#111111]">Ethereum Staking Vault</h4>
-                      <p className="text-xs text-[#666666] font-light">
-                        Simpan ETH di smart contract AliBank. Imbal hasil token ALX dapat diklaim setiap saat tanpa periode penguncian.
-                      </p>
-                      <button 
-                        onClick={() => router.push('/crypto/receive?asset=ETH')}
-                        className="w-full py-2 bg-[#111111] hover:bg-black text-white rounded-sm text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <button
+                          onClick={() => router.push('/')}
+                          className="py-2 bg-white hover:bg-[#F3EFE8] border border-[#DFDAD0] text-[#111111] rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                        >
+                          Tabung ETH
+                        </button>
+                        <button
+                          onClick={() => claimStakingYield()}
+                          disabled={isStakingClaiming || vaultStakingYieldAlx <= 0}
+                          className="py-2 bg-[#111111] hover:bg-black disabled:opacity-50 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                        >
+                          {isStakingClaiming ? 'Memproses...' : 'Klaim ALX'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Product 2: Real Tabungan Likuiditas IDR (/savings) */}
+                    <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex flex-col justify-between space-y-3">
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-start">
+                          <span className="font-mono text-[9px] font-bold uppercase px-2 py-0.5 bg-white border border-[#DFDAD0] text-[#111111] rounded-md">
+                            Tabungan IDR
+                          </span>
+                          <span className="font-serif text-base font-bold text-emerald-700">Fleksibel</span>
+                        </div>
+                        <h4 className="font-serif text-sm font-bold text-[#111111]">Tabungan Likuiditas AliBank</h4>
+                        <p className="text-xs text-[#666666] font-light">
+                          Pisahkan saldo Rupiah Anda ke kantong tabungan terdedikasi. Setor dan tarik instan 24/7 langsung dari ledger akun Anda.
+                        </p>
+                        <div className="p-3 rounded-xl bg-white border border-[#EAE6DF] flex justify-between text-[11px] font-mono">
+                          <span className="text-[#777777]">Saldo Tabungan:</span>
+                          <span className="font-bold text-[#111111]">
+                            {showBalance ? `Rp${Number(userData?.savings || 0).toLocaleString('id-ID')}` : '••••••••'}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => router.push('/savings')}
+                        className="w-full py-2 bg-white hover:bg-[#F3EFE8] border border-[#DFDAD0] text-[#111111] rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
                       >
-                        Tabung Sekarang
+                        Kelola Tabungan
                       </button>
                     </div>
 
-                    {/* Product 2 */}
-                    <div className="p-5 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] space-y-3">
-                      <div className="flex justify-between items-start">
-                        <span className="font-mono text-[9px] font-bold uppercase px-2 py-0.5 bg-white border border-[#DFDAD0] text-[#111111] rounded-sm">
-                          ALX VIP Staking
-                        </span>
-                        <span className="font-serif text-base font-bold text-amber-700">18.50% APY</span>
+                    {/* Product 3: Real Deposito Berjangka IDR (/deposits) */}
+                    <div className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] flex flex-col justify-between space-y-3">
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-start">
+                          <span className="font-mono text-[9px] font-bold uppercase px-2 py-0.5 bg-white border border-[#DFDAD0] text-[#111111] rounded-md">
+                            Deposito IDR
+                          </span>
+                          <span className="font-serif text-base font-bold text-amber-700">3.20% – 5.10%</span>
+                        </div>
+                        <h4 className="font-serif text-sm font-bold text-[#111111]">Deposito Berjangka Institusional</h4>
+                        <p className="text-xs text-[#666666] font-light">
+                          Penempatan Flexi Saver (3.20%), Elite Fixed Deposit (4.85%), hingga Growth Certificate (5.10% P.A.) tercatat di ledger resmi AliBank.
+                        </p>
+                        <div className="p-3 rounded-xl bg-white border border-[#EAE6DF] flex justify-between text-[11px] font-mono">
+                          <span className="text-[#777777]">Minimal Penempatan:</span>
+                          <span className="font-bold text-[#111111]">Rp1.000.000</span>
+                        </div>
                       </div>
-                      <h4 className="font-serif text-sm font-bold text-[#111111]">AlixCoin Native Pool</h4>
-                      <p className="text-xs text-[#666666] font-light">
-                        Pegang koin ALX di dompet Anda. Sistem secara otomatis mendistribusikan dividen likuiditas perbankan setiap akhir bulan.
-                      </p>
-                      <button 
-                        onClick={() => router.push('/crypto/trade/alx')}
-                        className="w-full py-2 bg-white hover:bg-[#FAF9F6] border border-[#DFDAD0] text-[#111111] rounded-sm text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      <button
+                        onClick={() => router.push('/deposits')}
+                        className="w-full py-2 bg-white hover:bg-[#F3EFE8] border border-[#DFDAD0] text-[#111111] rounded-xl text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
                       >
-                        Beli & Stake ALX
-                      </button>
-                    </div>
-
-                    {/* Product 3 */}
-                    <div className="p-5 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] space-y-3">
-                      <div className="flex justify-between items-start">
-                        <span className="font-mono text-[9px] font-bold uppercase px-2 py-0.5 bg-white border border-[#DFDAD0] text-[#111111] rounded-sm">
-                          P2P Lending Pool
-                        </span>
-                        <span className="font-serif text-base font-bold text-[#111111]">0.25% / Tx</span>
-                      </div>
-                      <h4 className="font-serif text-sm font-bold text-[#111111]">Penyedia Likuiditas P2P</h4>
-                      <p className="text-xs text-[#666666] font-light">
-                        Dukung peredaran escrow transfer antar nasabah dan peroleh pembagian hasil komisi kliring dari setiap transaksi selesai.
-                      </p>
-                      <button 
-                        onClick={() => router.push('/p2p/order-history')}
-                        className="w-full py-2 bg-white hover:bg-[#FAF9F6] border border-[#DFDAD0] text-[#111111] rounded-sm text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                      >
-                        Buka Portal P2P
+                        Buka Deposito
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* Earn Calculator */}
-                <div className="p-6 bg-white border border-[#DFDAD0] rounded-sm shadow-xs space-y-4">
+                {/* Earn Calculator — Rumus 100% Identik dengan Backend /api/crypto/claim-rewards */}
+                <div className="p-6 bg-white border border-[#DFDAD0] rounded-2xl shadow-xs space-y-4">
                   <h4 className="font-serif text-sm font-bold text-[#111111] flex items-center gap-2">
                     <Percent className="w-4 h-4 text-[#F4B728]" />
-                    <span>Kalkulator Estimasi Hasil Imbalan (12% APY)</span>
+                    <span>Kalkulator Estimasi Imbal Hasil Vault (12% APY → Reward ALX)</span>
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold uppercase text-[#777777]">Nominal Deposit (ETH)</label>
+                      <label className="text-[10px] font-bold uppercase text-[#777777]">Nominal Staking (ETH)</label>
                       <input 
                         type="number"
                         value={calcAmount}
                         onChange={(e) => setCalcAmount(e.target.value)}
-                        className="w-full h-11 px-3 bg-[#FAF9F6] border border-[#DFDAD0] rounded-sm font-mono text-sm font-bold text-[#111111] focus:border-black focus:outline-none"
+                        className="w-full h-11 px-3 bg-[#FAF9F6] border border-[#DFDAD0] rounded-xl font-mono text-sm font-bold text-[#111111] focus:border-black focus:outline-none"
                         placeholder="Contoh: 1.0"
                       />
                     </div>
-                    <div className="p-3 bg-[#FAF9F6] border border-[#DFDAD0] rounded-sm space-y-0.5">
-                      <span className="text-[10px] font-bold uppercase text-[#777777]">Estimasi Hasil / Bulan</span>
+                    <div className="p-3 bg-[#FAF9F6] border border-[#DFDAD0] rounded-xl space-y-0.5">
+                      <span className="text-[10px] font-bold uppercase text-[#777777]">Estimasi Reward / Bulan</span>
                       <p className="font-mono text-base font-bold text-emerald-700">
-                        +{(parseFloat(calcAmount || "0") * 0.12 / 12).toFixed(4)} ETH
+                        +{((parseFloat(calcAmount || "0") * 0.12 / 12) * (priceUsd.ETH / Math.max(0.0001, priceUsd.ALX))).toLocaleString('id-ID', { maximumFractionDigits: 2 })} ALX
                       </p>
                       <p className="font-mono text-[10px] text-[#888888]">
-                        ≈ Rp{((parseFloat(calcAmount || "0") * 0.12 / 12) * (PRICE_IDR.ETH || 38000000)).toLocaleString('id-ID', { maximumFractionDigits: 0 })}
+                        ≈ Rp{((parseFloat(calcAmount || "0") * 0.12 / 12) * PRICE_IDR.ETH).toLocaleString('id-ID', { maximumFractionDigits: 0 })} ({(parseFloat(calcAmount || "0") * 0.12 / 12).toFixed(4)} ETH)
                       </p>
                     </div>
-                    <div className="p-3 bg-[#FAF9F6] border border-[#DFDAD0] rounded-sm space-y-0.5">
-                      <span className="text-[10px] font-bold uppercase text-[#777777]">Estimasi Hasil / Tahun</span>
+                    <div className="p-3 bg-[#FAF9F6] border border-[#DFDAD0] rounded-xl space-y-0.5">
+                      <span className="text-[10px] font-bold uppercase text-[#777777]">Estimasi Reward / Tahun</span>
                       <p className="font-mono text-base font-bold text-[#111111]">
-                        +{(parseFloat(calcAmount || "0") * 0.12).toFixed(4)} ETH
+                        +{((parseFloat(calcAmount || "0") * 0.12) * (priceUsd.ETH / Math.max(0.0001, priceUsd.ALX))).toLocaleString('id-ID', { maximumFractionDigits: 2 })} ALX
                       </p>
                       <p className="font-mono text-[10px] text-[#888888]">
-                        ≈ Rp{((parseFloat(calcAmount || "0") * 0.12) * (PRICE_IDR.ETH || 38000000)).toLocaleString('id-ID', { maximumFractionDigits: 0 })}
+                        ≈ Rp{((parseFloat(calcAmount || "0") * 0.12) * PRICE_IDR.ETH).toLocaleString('id-ID', { maximumFractionDigits: 0 })} ({(parseFloat(calcAmount || "0") * 0.12).toFixed(4)} ETH)
                       </p>
                     </div>
                   </div>
@@ -1103,7 +1161,7 @@ export default function AssetsPage() {
                     <div className="flex items-center justify-between pb-3 border-b border-[#EAE6DF]">
                       <h4 className="font-serif text-sm font-bold text-[#111111]">Pasar Spot Teratas</h4>
                       <button 
-                        onClick={() => router.push('/marketplace')}
+                        onClick={() => router.push('/crypto')}
                         className="text-xs font-mono font-bold text-[#111111] hover:underline uppercase flex items-center gap-1"
                       >
                         Semua Pasar <ExternalLink className="w-3 h-3" />
@@ -1112,27 +1170,27 @@ export default function AssetsPage() {
 
                     <div className="space-y-2.5">
                       {[
-                        { pair: "ALX / USDT", name: "AlixCoin", priceUsd: priceUsd.ALX, priceIdr: PRICE_IDR.ALX, change: "+7.34%", isUp: true, path: "/crypto/trade/alx" },
-                        { pair: "BTC / USDT", name: "Bitcoin", priceUsd: priceUsd.BTC, priceIdr: PRICE_IDR.BTC, change: "+2.15%", isUp: true, path: "/crypto/trade/btc" },
-                        { pair: "ETH / USDT", name: "Ethereum", priceUsd: priceUsd.ETH, priceIdr: PRICE_IDR.ETH, change: "+3.88%", isUp: true, path: "/crypto/trade/eth" },
-                        { pair: "USDT / IDR", name: "Tether USD", priceUsd: 1.0, priceIdr: idrPerUsd, change: "+0.12%", isUp: true, path: "/crypto/buy?asset=USDT" },
+                        { pair: "ALX / USDT", name: "AlixCoin", priceUsd: priceUsd.ALX, priceIdr: PRICE_IDR.ALX, changeVal: change24h.ALX, path: "/crypto/market/alx" },
+                        { pair: "BTC / USDT", name: "Bitcoin", priceUsd: priceUsd.BTC, priceIdr: PRICE_IDR.BTC, changeVal: change24h.BTC, path: "/crypto/market/btc" },
+                        { pair: "ETH / USDT", name: "Ethereum", priceUsd: priceUsd.ETH, priceIdr: PRICE_IDR.ETH, changeVal: change24h.ETH, path: "/crypto/market/eth" },
+                        { pair: "USDT / IDR", name: "Tether USD", priceUsd: 1.0, priceIdr: idrPerUsd, changeVal: change24h.USDT, path: "/crypto/buy?asset=USDT" },
                       ].map((m) => (
-                        <div key={m.pair} className="p-3.5 rounded-sm bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between hover:border-black transition-colors">
+                        <div key={m.pair} className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center justify-between hover:border-black transition-colors">
                           <div>
                             <span className="font-serif text-sm font-bold text-[#111111]">{m.pair}</span>
                             <p className="text-[10px] text-[#777777] font-light">{m.name}</p>
                           </div>
                           <div className="text-right">
                             <p className="font-mono text-sm font-bold text-[#111111]">
-                              ${m.priceUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              ${m.priceUsd.toLocaleString('en-US', { minimumFractionDigits: m.priceUsd < 1 ? 4 : 2, maximumFractionDigits: m.priceUsd < 1 ? 4 : 2 })}
                             </p>
                             <p className="font-mono text-[10px] text-[#777777]">
                               ≈ Rp{m.priceIdr.toLocaleString('id-ID', { maximumFractionDigits: 0 })}
                             </p>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-mono text-xs font-bold text-emerald-700">
-                              {m.change}
+                            <span className={cn("font-mono text-xs font-bold", m.changeVal >= 0 ? "text-emerald-700" : "text-red-600")}>
+                              {m.changeVal >= 0 ? "+" : ""}{m.changeVal.toFixed(2)}%
                             </span>
                             <button 
                               onClick={() => router.push(m.path)}
