@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getAlxRealPoolKlines } from '@/lib/alx-pool-oracle';
 
 export const dynamic = 'force-dynamic';
 
@@ -200,6 +201,10 @@ export async function GET(request: NextRequest) {
   const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(sanitizedSymbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`;
 
   const { fsym, tsym } = getCoinNameAndQuote(symbol);
+  if (fsym === 'ALX') {
+    const realKlines = await getAlxRealPoolKlines(interval, limit);
+    return NextResponse.json(realKlines, { headers: { 'Cache-Control': 'no-store' } });
+  }
   let fallbackVal = FALLBACKS[fsym];
   if (!fallbackVal) {
     fallbackVal = { price: 1.0, change: 0.0 };

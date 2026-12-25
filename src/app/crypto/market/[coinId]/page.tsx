@@ -258,16 +258,7 @@ export default function MarketDetailPage() {
   const fetchMarketData = useCallback(async () => {
     if (!symbol) return;
 
-    if (isAlix) {
-      const base = globalLiquidity?.lastAlxPriceUsdt || 0.1088;
-      const noise = (Math.random() * 0.0006 - 0.0003);
-      const current = base + noise;
-      setLivePrice(current);
-      setPriceChange(1.14 + (Math.random() * 0.05));
-      setHigh24h(base * 1.052);
-      setLow24h(base * 0.978);
-      setVolume24h(globalLiquidity?.totalAlixSoldInternally || 1250000);
-    }
+    // ALX kini membaca harga & statistik 100% riil dari pool DEX on-chain via /api/market/ticker
 
     try {
       const intervalMap: Record<string, string> = {
@@ -276,20 +267,18 @@ export default function MarketDetailPage() {
       const interval = intervalMap[timeframe] || "15m";
       const binanceSymbol = isAlix ? 'ALXUSDT' : symbol === 'USDT' ? 'USDTIDR' : `${symbol}USDT`;
 
-      if (!isAlix) {
-        const tickerRes = await fetch(`/api/market/ticker?symbol=${binanceSymbol}`);
-        if (tickerRes.ok) {
-          const ticker = await tickerRes.json();
-          if (ticker.lastPrice) {
-            let basePrice = parseFloat(ticker.lastPrice);
-            if (binanceSymbol === 'USDTIDR') basePrice = basePrice / USDT_IDR_RATE;
-            
-            setLivePrice(basePrice * MARKUP);
-            setPriceChange(parseFloat(ticker.priceChangePercent) || 0);
-            setHigh24h(parseFloat(ticker.highPrice) * (binanceSymbol === 'USDTIDR' ? 1/USDT_IDR_RATE : 1) * MARKUP);
-            setLow24h(parseFloat(ticker.lowPrice) * (binanceSymbol === 'USDTIDR' ? 1/USDT_IDR_RATE : 1) * MARKUP);
-            setVolume24h(parseFloat(ticker.quoteVolume) || 0);
-          }
+      const tickerRes = await fetch(`/api/market/ticker?symbol=${binanceSymbol}`);
+      if (tickerRes.ok) {
+        const ticker = await tickerRes.json();
+        if (ticker.lastPrice) {
+          let basePrice = parseFloat(ticker.lastPrice);
+          if (binanceSymbol === 'USDTIDR') basePrice = basePrice / USDT_IDR_RATE;
+          const mult = isAlix ? 1 : MARKUP;
+          setLivePrice(basePrice * mult);
+          setPriceChange(parseFloat(ticker.priceChangePercent) || 0);
+          setHigh24h(parseFloat(ticker.highPrice) * (binanceSymbol === 'USDTIDR' ? 1/USDT_IDR_RATE : 1) * mult);
+          setLow24h(parseFloat(ticker.lowPrice) * (binanceSymbol === 'USDTIDR' ? 1/USDT_IDR_RATE : 1) * mult);
+          setVolume24h(parseFloat(ticker.quoteVolume) || 0);
         }
       }
 

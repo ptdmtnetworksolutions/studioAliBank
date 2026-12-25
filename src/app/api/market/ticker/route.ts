@@ -1,5 +1,6 @@
 
 import { NextRequest, NextResponse } from 'next/server';
+import { getAlxRealPoolTicker } from '@/lib/alx-pool-oracle';
 import { IDR_RATE_FALLBACK } from '@/lib/currency';
 
 export const dynamic = 'force-dynamic';
@@ -218,6 +219,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid symbol parameter' }, { status: 400 });
     }
     symbolList = [symbol];
+  }
+
+  if (symbol && (symbol.toUpperCase() === 'ALX' || symbol.toUpperCase() === 'ALXUSDT')) {
+    const alxTicker = await getAlxRealPoolTicker();
+    return NextResponse.json(alxTicker, { headers: { 'Cache-Control': 'no-store' } });
   }
 
   let url = 'https://api.binance.com/api/v3/ticker/24hr';
