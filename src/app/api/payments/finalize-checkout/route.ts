@@ -1,10 +1,11 @@
+import { evaluateAndDispatchAmlEvent, buildAmlAuditFields } from '@/lib/aml-sentinel-bridge';
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { firebaseConfig } from '@/firebase/config';
 import { getLocalDoc, setLocalDoc, addLocalCollectionDoc } from '@/lib/local-firestore-store';
 import { dispatchUserNotification } from '@/lib/notifications-server';
-import { checkIdempotency, saveIdempotencyResult } from '@/lib/payment-anomaly-detector';
+import { checkPaymentVelocity, checkIdempotency, saveIdempotencyResult } from '@/lib/payment-anomaly-detector';
 import { extractRequestTokens, verifyFirebaseToken } from '@/lib/server-auth';
 
 export const dynamic = 'force-dynamic';
@@ -55,6 +56,12 @@ export async function POST(req: NextRequest) {
 
     if (isMarketplaceItem && !verifiedCaller && !details?.id) {
       return NextResponse.json({ error: 'Autentikasi atau referensi pembayaran gateway diperlukan untuk item marketplace.' }, { status: 401 });
+    }
+
+    const velActor = verifiedCaller?.uid || userEmail || 'guest-checkout';
+    const velCheck = checkPaymentVelocity(`finalize:${velActor}`);
+    if (!velCheck.allowed) {
+      return NextResponse.json({ error: `Terlalu banyak permintaan penyelesaian dalam waktu singkat. Coba lagi dalam ${velCheck.retryAfterSeconds} detik.` }, { status: 429 });
     }
 
     const idempotencyKey = !isMarketplaceItem && path ? `finalize:${path}` : `finalize_market:${gatewayId}`;
@@ -152,17 +159,33 @@ export async function POST(req: NextRequest) {
       totalUsdInjected: Number(localLiq.data?.totalUsdInjected || 0) + finalAmountUsd,
     }, true);
 
+    const checkoutAml = await evaluateAndDispatchAmlEvent({
+      txId: `CHECKOUT-${gatewayId}`,
+      eventType: 'CHECKOUT_SETTLEMENT',
+      userId: verifiedCaller?.uid || userEmail || 'guest',
+      userEmail: userEmail || '',
+      customerName: userEmail || 'Pembeli Checkout',
+      asset: 'IDR',
+      amount: finalAmountIdr,
+      amountIdr: finalAmountIdr,
+      amountUsd: finalAmountUsd,
+      sourceAccount: bankName || gatewayName || 'PAYMENT_GATEWAY',
+      destAccount: path || 'ALIBANK-MARKETPLACE',
+      gateway: gatewayName || 'AliBank Checkout',
+      txDirection: 'CREDIT',
+      category: 'External Settlement',
+    });
+
     addLocalCollectionDoc('system/audit/global_transactions', {
       id: `CHECKOUT-${gatewayId}`,
       category: "External Settlement",
       gateway: gatewayName,
       bankName: bankName,
-      amountIdr: finalAmountIdr,
-      amountUsd: finalAmountUsd,
       description: `Settlement for Invoice ${invoiceId} (${productName || 'Marketplace Item'}).`,
       status: "success",
       timestamp,
-      userEmail: userEmail
+      userEmail: userEmail,
+      ...buildAmlAuditFields(checkoutAml),
     });
 
     saveIdempotencyResult(idempotencyKey, { success: true });

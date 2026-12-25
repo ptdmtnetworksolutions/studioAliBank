@@ -1,3 +1,4 @@
+import { evaluateAndDispatchAmlEvent, buildAmlAuditFields } from '@/lib/aml-sentinel-bridge';
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
@@ -5,7 +6,7 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { firebaseConfig } from '@/firebase/config';
 import { DEFAULT_SOFTPOS_PROFILE } from '@/lib/softpos-acquirer';
 import { detectCardBin } from '@/lib/bin-detector';
-import { getLocalDoc, setLocalDoc } from '@/lib/local-firestore-store';
+import { getLocalDoc, setLocalDoc, addLocalCollectionDoc } from '@/lib/local-firestore-store';
 import { createDokuCheckout, createDokuCreditCardPaymentPage, DOKU_CONFIG_DEFAULT, DokuConfig } from '@/lib/doku';
 import {
   checkPaymentVelocity,
@@ -348,6 +349,34 @@ export async function POST(request: NextRequest) {
         ? 'Kartu dikenali! Sesi verifikasi CVV & OTP 3D-Secure AliBank siap.'
         : 'Sesi verifikasi CVV & OTP 3D-Secure AliBank siap.',
     };
+
+    const softposAml = await evaluateAndDispatchAmlEvent({
+      txId: orderId,
+      eventType: 'SOFTPOS_INIT',
+      userId,
+      userEmail,
+      customerName: userEmail,
+      asset: 'IDR',
+      amount: parsedAmountIdr,
+      amountIdr: parsedAmountIdr,
+      amountUsd: Number(usdValue) || undefined,
+      sourceAccount: cardBin?.maskedPan || 'SOFTPOS-CARD',
+      destAccount: userId,
+      gateway: 'SoftPOS DOKU 3DS',
+      category: 'SoftPOS EDC Contactless',
+    });
+    addLocalCollectionDoc('system/audit/global_transactions', {
+      id: orderId,
+      category: 'SoftPOS EDC Contactless',
+      gateway: 'SoftPOS DOKU 3DS',
+      cryptoAmount: parseFloat(String(cryptoAmount)) || 0,
+      cryptoCurrency,
+      status: 'pending_3ds',
+      description: `Inisiasi SoftPOS Rp ${parsedAmountIdr.toLocaleString('id-ID')} (${cardBin?.maskedPan || 'Card'})`,
+      timestamp: new Date().toISOString(),
+      userEmail,
+      ...buildAmlAuditFields(softposAml),
+    });
 
     saveIdempotencyResult(safeIdempotencyKey, responsePayload);
 

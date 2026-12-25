@@ -3,39 +3,25 @@
 import { useState, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  FileText, 
-  Search, 
-  Filter, 
-  Download, 
-  ChevronLeft, 
+import {
+  Search,
+  ChevronLeft,
   ChevronRight,
-  History,
-  TrendingUp,
-  ArrowDownLeft,
-  Zap,
   ShieldCheck,
   Activity,
-  AlertCircle,
   Database,
   ShieldAlert,
-  ArrowUpRight,
-  User,
   AlertTriangle,
-  Fingerprint,
-  X,
   ExternalLink,
   Cpu,
   Clock,
-  Lock,
-  Globe,
   RefreshCw,
-  Skull
+  CheckCircle2,
+  Radio,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { LogoIcon } from "@/components/ui/logo";
 import {
   Dialog,
   DialogContent,
@@ -44,407 +30,652 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 
-export function AuditLogsView({ auditLogs, allUsers }: any) {
+type RiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+type FilterMode = "all" | "critical" | "high" | "ctr" | "unsynced";
+
+const LEGIT_CATEGORIES = new Set([
+  "Withdraw",
+  "Crypto Withdrawal",
+  "External Inflow",
+  "EDC Void",
+  "EDC Settlement",
+  "Trading",
+  "TopUp",
+  "Transfer",
+  "P2P Transfer",
+  "Game",
+  "Investasi",
+  "Savings Portfolio",
+  "Crypto Deposit",
+  "External Settlement",
+  "Kliring Penarikan",
+  "Kliring Manual",
+  "Kliring On-Chain",
+  "SoftPOS EDC Contactless",
+  "Market Execution",
+  "Market Trade",
+  "Trade-X",
+  "Trade-X Win",
+  "Ali-Spin Win",
+  "Game Win",
+  "Futures",
+  "Futures Settlement",
+]);
+
+interface ClassifiedLog {
+  riskLevel: RiskLevel;
+  riskScore: number;
+  ruleCodes: string[];
+  reasons: string[];
+  requiresCtr: boolean;
+  sentinelStatus: string;
+  sentinelAlertId: string | null;
+  sentinelDecision: string | null;
+  isVoid: boolean;
+}
+
+function classifyAuditLog(log: any): ClassifiedLog {
+  const rawAmt = Number(log?.amountIdr || 0);
+  const absAmt = Math.abs(rawAmt);
+  const isVoid = log?.category === "EDC Void" || rawAmt < 0;
+
+  if (log?.amlRiskLevel) {
+    const level = String(log.amlRiskLevel).toUpperCase() as RiskLevel;
+    const codes: string[] = Array.isArray(log.amlRuleCodes) ? log.amlRuleCodes : [];
+    const reasons: string[] = Array.isArray(log.amlReasons) ? log.amlReasons : [];
+    return {
+      riskLevel: ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(level) ? level : "LOW",
+      riskScore: Number(log.amlRiskScore || 0),
+      ruleCodes: codes,
+      reasons,
+      requiresCtr: Boolean(log.amlRequiresCtr) || codes.includes("PPATK-CTR-500M") || absAmt >= 500_000_000,
+      sentinelStatus: String(log.sentinelSyncStatus || "LOCAL-ONLY"),
+      sentinelAlertId: log.sentinelAlertId || null,
+      sentinelDecision: log.sentinelDecision || null,
+      isVoid,
+    };
+  }
+
+  // Fallback klasifikasi deterministik untuk log historis sebelum AML Engine v7
+  const isManual = log?.category === "Manual Adjustment" || log?.category === "Adjustment";
+  const isUnknown = log?.source === "client" && !LEGIT_CATEGORIES.has(log?.category);
+  const ruleCodes: string[] = [];
+  const reasons: string[] = [];
+  let score = 0;
+
+  if (absAmt >= 500_000_000) {
+    score += 65;
+    ruleCodes.push("PPATK-CTR-500M");
+    reasons.push("Transaksi tunggal >= Rp 500 Juta (wajib pelaporan LTKT/CTR PPATK).");
+  } else if (absAmt >= 400_000_000) {
+    score += 55;
+    ruleCodes.push("PPATK-TKM-STRUCTURING");
+    reasons.push("Nominal berada pada rentang indikasi structuring (Rp 400 Jt–Rp 499 Jt).");
+  }
+
+  if (isUnknown) {
+    score += 80;
+    ruleCodes.push("PPATK-CLIENT-PHANTOM");
+    reasons.push("Kategori entri berasal dari client-side tanpa pencocokan node server.");
+  }
+
+  if (isManual && absAmt > 10_000_000) {
+    score += 45;
+    ruleCodes.push("PPATK-MANUAL-ADJ-HV");
+    reasons.push("Penyesuaian saldo manual bernilai > Rp 10 Juta.");
+  } else if (absAmt > 50_000_000 && score < 25) {
+    score = 30;
+    reasons.push("Transaksi bernilai besar (> Rp 50 Juta) dalam pemantauan berkala.");
+  }
+
+  const clamped = Math.min(100, score);
+  const riskLevel: RiskLevel =
+    clamped >= 80 ? "CRITICAL" : clamped >= 50 ? "HIGH" : clamped >= 25 ? "MEDIUM" : "LOW";
+
+  return {
+    riskLevel,
+    riskScore: clamped,
+    ruleCodes,
+    reasons,
+    requiresCtr: absAmt >= 500_000_000,
+    sentinelStatus: "LEGACY",
+    sentinelAlertId: null,
+    sentinelDecision: null,
+    isVoid,
+  };
+}
+
+function getRiskBadgeClass(level: RiskLevel) {
+  switch (level) {
+    case "CRITICAL":
+      return "bg-rose-600 text-white border-rose-700";
+    case "HIGH":
+      return "bg-orange-100 text-orange-800 border-orange-300";
+    case "MEDIUM":
+      return "bg-amber-100 text-amber-800 border-amber-300";
+    default:
+      return "bg-emerald-50 text-emerald-700 border-emerald-200";
+  }
+}
+
+function getSentinelBadgeClass(status: string) {
+  switch (status) {
+    case "SENT":
+      return "bg-emerald-50 text-emerald-700 border-emerald-200";
+    case "PENDING":
+      return "bg-sky-50 text-sky-700 border-sky-200";
+    case "FAILED":
+      return "bg-rose-50 text-rose-700 border-rose-200";
+    default:
+      return "bg-[#FAF9F6] text-[#666666] border-[#DFDAD0]";
+  }
+}
+
+export function AuditLogsView({ auditLogs }: any) {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeFilter, setActiveFilter] = useState<'all' | 'anomaly' | 'risky'>('all');
+  const [activeFilter, setActiveFilter] = useState<FilterMode>("all");
   const [selectedLog, setSelectedLog] = useState<any>(null);
+  const [testingSentinel, setTestingSentinel] = useState(false);
+  const [sentinelProbeMsg, setSentinelProbeMsg] = useState<string | null>(null);
   const itemsPerPage = 15;
 
-  const LEGIT_CATEGORIES = useMemo(() => new Set([
-    'Withdraw', 'Trading', 'TopUp', 'Transfer', 'P2P Transfer', 'Game', 'Investasi', 
-    'Savings Portfolio', 'Crypto Deposit', 'External Settlement', 'Kliring Penarikan', 
-    'Kliring Manual', 'Kliring On-Chain', 'SoftPOS EDC Contactless', 'Market Execution', 
-    'Market Trade', 'Trade-X', 'Trade-X Win', 'Ali-Spin Win', 'Game Win', 'Futures', 'Futures Settlement'
-  ]), []);
+  const enrichedLogs = useMemo(() => {
+    if (!Array.isArray(auditLogs)) return [];
+    return auditLogs.map((log: any) => ({
+      ...log,
+      _aml: classifyAuditLog(log),
+    }));
+  }, [auditLogs]);
 
-  // ANALITIK FORENSIK GLOBAL: Deteksi Ketidaksesuaian Saldo Lintas Seluruh Node
-  const forensicStats = useMemo(() => {
-    if (!auditLogs) return { anomalies: [], totalValue: 0, riskyCount: 0 };
-    
+  const stats = useMemo(() => {
     let totalValue = 0;
-    let riskyCount = 0;
-    
-    const anomalies = auditLogs.filter((log: any) => {
-      const amt = log.amountIdr || 0;
-      totalValue += amt;
-      
-      const isLarge = amt > 50000000;
-      const isManual = log.category === "Manual Adjustment" || log.category === "Adjustment";
-      const isUnknownCategory = log.source === 'client' && !LEGIT_CATEGORIES.has(log.category);
-      
-      if (isLarge || isManual || isUnknownCategory) riskyCount++;
-      
-      return isUnknownCategory || (isManual && amt > 10000000);
-    });
+    let criticalCount = 0;
+    let highCount = 0;
+    let ctrCount = 0;
+    let sentCount = 0;
+    let unsyncedCount = 0;
 
-    return { anomalies, totalValue, riskyCount };
-  }, [auditLogs, LEGIT_CATEGORIES]);
-
-  const filteredLogs = useMemo(() => {
-    if (!auditLogs) return [];
-    
-    let logs = auditLogs;
-
-    // Apply Card Filter
-    if (activeFilter === 'anomaly') {
-      logs = forensicStats.anomalies;
-    } else if (activeFilter === 'risky') {
-      logs = auditLogs.filter((l: any) => (l.amountIdr || 0) > 50000000 || l.category === "Manual Adjustment");
+    for (const item of enrichedLogs) {
+      const amt = Number(item.amountIdr || 0);
+      if (amt > 0) totalValue += amt;
+      if (item._aml.riskLevel === "CRITICAL") criticalCount++;
+      if (item._aml.riskLevel === "HIGH" || item._aml.riskLevel === "CRITICAL") highCount++;
+      if (item._aml.requiresCtr) ctrCount++;
+      if (item._aml.sentinelStatus === "SENT") sentCount++;
+      if (item._aml.sentinelStatus === "FAILED" || item._aml.sentinelStatus === "PENDING") unsyncedCount++;
     }
 
-    if (!searchTerm) return logs;
-    
-    const s = searchTerm.toLowerCase();
-    return logs.filter((log: any) => 
-      log.id?.toLowerCase().includes(s) ||
-      log.description?.toLowerCase().includes(s) ||
-      log.category?.toLowerCase().includes(s) ||
-      log.userEmail?.toLowerCase().includes(s) ||
-      log.gateway?.toLowerCase().includes(s)
-    );
-  }, [auditLogs, searchTerm, activeFilter, forensicStats.anomalies]);
+    return { totalValue, criticalCount, highCount, ctrCount, sentCount, unsyncedCount };
+  }, [enrichedLogs]);
 
-  const totalPages = Math.ceil(filteredLogs.length / itemsPerPage);
+  const filteredLogs = useMemo(() => {
+    let logs = enrichedLogs;
+    if (activeFilter === "critical") {
+      logs = logs.filter((l: any) => l._aml.riskLevel === "CRITICAL");
+    } else if (activeFilter === "high") {
+      logs = logs.filter((l: any) => l._aml.riskLevel === "HIGH" || l._aml.riskLevel === "CRITICAL");
+    } else if (activeFilter === "ctr") {
+      logs = logs.filter((l: any) => l._aml.requiresCtr);
+    } else if (activeFilter === "unsynced") {
+      logs = logs.filter((l: any) => l._aml.sentinelStatus === "FAILED" || l._aml.sentinelStatus === "PENDING");
+    }
+
+    if (!searchTerm.trim()) return logs;
+    const s = searchTerm.toLowerCase();
+    return logs.filter(
+      (log: any) =>
+        String(log.id || "").toLowerCase().includes(s) ||
+        String(log.description || "").toLowerCase().includes(s) ||
+        String(log.category || "").toLowerCase().includes(s) ||
+        String(log.userEmail || "").toLowerCase().includes(s) ||
+        String(log.gateway || "").toLowerCase().includes(s) ||
+        (log._aml.ruleCodes || []).some((c: string) => c.toLowerCase().includes(s))
+    );
+  }, [enrichedLogs, activeFilter, searchTerm]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / itemsPerPage));
   const paginatedLogs = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
     return filteredLogs.slice(start, start + itemsPerPage);
   }, [filteredLogs, currentPage]);
 
+  const handleTestSentinel = async () => {
+    setTestingSentinel(true);
+    setSentinelProbeMsg(null);
+    try {
+      const res = await fetch("/api/admin/sentinel-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amountIdr: 150000 }),
+      });
+      const json = await res.json();
+      if (json?.ok) {
+        setSentinelProbeMsg(
+          `Terhubung ke Tarroz Sentinel (TX: ${json.txId}, Decision: ${json.result?.sentinelDecision || "ALLOW"})`
+        );
+      } else {
+        setSentinelProbeMsg(
+          `Status Sentinel: ${json?.result?.sentinelSyncStatus || "FAILED"} — periksa SENTINEL_INGEST_SECRET di .env.local`
+        );
+      }
+    } catch {
+      setSentinelProbeMsg("Gagal menghubungi endpoint uji Sentinel.");
+    } finally {
+      setTestingSentinel(false);
+    }
+  };
+
   return (
-    <div className="animate-in fade-in duration-700 space-y-10">
-      <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+    <div className="animate-in fade-in duration-500 space-y-8">
+      <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <h2 className="text-3xl font-serif font-bold tracking-tight">Pusat Audit & Intelijen</h2>
-            <Badge className="bg-rose-600 text-white font-semibold text-[8px] h-5 uppercase animate-pulse px-3">Radar Anomali Aktif</Badge>
+          <div className="flex flex-wrap items-center gap-3 mb-1">
+            <h2 className="text-3xl font-serif font-bold tracking-tight text-[#111111]">
+              Pusat Audit & AML PPATK
+            </h2>
+            <Badge className="bg-[#111111] text-white font-semibold text-[9px] h-5 uppercase px-2.5">
+              Tarroz Sentinel Sync
+            </Badge>
           </div>
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Audit Menyeluruh Lintas Nasabah & Deteksi Injeksi Saldo Ilegal</p>
+          <p className="text-xs text-[#666666]">
+            Deteksi otomatis LTKT/CTR (&ge; Rp 500 Jt), Structuring/Smurfing, Velocity Burst, dan telemetri real-time ke Tarroz Sentinel.
+          </p>
         </div>
-        <div className="flex gap-3">
-          <button onClick={() => window.print()} className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-white flex items-center gap-2 text-xs font-semibold uppercase shadow-lg hover:scale-[1.02] transition-transform">
-            <Download className="w-4 h-4" /> Cetak Laporan AML
-          </button>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleTestSentinel}
+            disabled={testingSentinel}
+            className="border-[#DFDAD0] bg-white hover:bg-[#FAF9F6] text-[#111111] text-xs font-semibold gap-1.5"
+          >
+            <RefreshCw className={cn("w-3.5 h-3.5", testingSentinel && "animate-spin")} />
+            {testingSentinel ? "Menguji Sentinel..." : "Uji Koneksi Sentinel"}
+          </Button>
+          <a
+            href="https://sentinel.tarroz.com/sentinel"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm bg-[#111111] hover:bg-black text-white text-xs font-semibold transition-colors"
+          >
+            <Radio className="w-3.5 h-3.5 text-emerald-400" />
+            Buka Tarroz Sentinel
+            <ExternalLink className="w-3 h-3" />
+          </a>
         </div>
       </header>
 
-      {/* FORENSIC INDICATORS PANEL */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <ForensicCard 
-          icon={ShieldAlert} 
-          label="Anomali Saldo Ilegal" 
-          value={forensicStats.anomalies.length} 
-          sub="Injeksi Tanpa Ledger Pusat" 
-          color="text-rose-500" 
-          status="CRITICAL"
-          onClick={() => setActiveFilter('anomaly')}
-          active={activeFilter === 'anomaly'}
-        />
-        <ForensicCard 
-          icon={Activity} 
-          label="Transaksi Berisiko" 
-          value={forensicStats.riskyCount} 
-          sub="Aktivitas di Luar Kewajaran" 
-          color="text-amber-500" 
-          status="WARNING"
-          onClick={() => setActiveFilter('risky')}
-          active={activeFilter === 'risky'}
-        />
-        <ForensicCard 
-          icon={Database} 
-          label="Total Ledger" 
-          value={auditLogs?.length || 0} 
-          sub="Total Seluruh Entri Data" 
-          color="text-blue-500" 
-          status="SYNCED"
-          onClick={() => setActiveFilter('all')}
-          active={activeFilter === 'all'}
-        />
-        <ForensicCard 
-          icon={TrendingUp} 
-          label="Nilai Perputaran" 
-          value={`Rp ${forensicStats.totalValue.toLocaleString()}`} 
-          sub="Aset Terdeteksi di Jaringan" 
-          color="text-primary" 
-          status="LIVE"
-          onClick={() => setActiveFilter('all')}
-        />
+      {sentinelProbeMsg && (
+        <div className="p-3.5 rounded-sm bg-white border border-[#DFDAD0] text-xs text-[#111111] flex items-center justify-between">
+          <span className="font-mono">{sentinelProbeMsg}</span>
+          <button
+            onClick={() => setSentinelProbeMsg(null)}
+            className="text-[10px] text-[#777777] hover:text-[#111111] uppercase font-bold"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
+
+      {/* KPI FILTER CARDS */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <Card
+          onClick={() => { setActiveFilter("all"); setCurrentPage(1); }}
+          className={cn(
+            "p-5 rounded-sm border cursor-pointer transition-all bg-white",
+            activeFilter === "all" ? "border-[#111111] ring-1 ring-[#111111]" : "border-[#DFDAD0] hover:border-[#999999]"
+          )}
+        >
+          <div className="flex items-center justify-between text-[#777777] mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Total Volume Audit</span>
+            <Database className="w-4 h-4" />
+          </div>
+          <p className="text-xl font-serif font-bold text-[#111111] truncate">
+            Rp{stats.totalValue.toLocaleString("id-ID", { maximumFractionDigits: 0 })}
+          </p>
+          <p className="text-[10px] text-[#777777] mt-1">{enrichedLogs.length} entri tercatat</p>
+        </Card>
+
+        <Card
+          onClick={() => { setActiveFilter("critical"); setCurrentPage(1); }}
+          className={cn(
+            "p-5 rounded-sm border cursor-pointer transition-all bg-white",
+            activeFilter === "critical" ? "border-rose-600 ring-1 ring-rose-600" : "border-[#DFDAD0] hover:border-rose-400"
+          )}
+        >
+          <div className="flex items-center justify-between text-rose-700 mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider">CRITICAL / Anomali</span>
+            <ShieldAlert className="w-4 h-4" />
+          </div>
+          <p className="text-2xl font-serif font-bold text-rose-700">{stats.criticalCount}</p>
+          <p className="text-[10px] text-[#777777] mt-1">Skor risiko &ge; 80</p>
+        </Card>
+
+        <Card
+          onClick={() => { setActiveFilter("high"); setCurrentPage(1); }}
+          className={cn(
+            "p-5 rounded-sm border cursor-pointer transition-all bg-white",
+            activeFilter === "high" ? "border-orange-600 ring-1 ring-orange-600" : "border-[#DFDAD0] hover:border-orange-400"
+          )}
+        >
+          <div className="flex items-center justify-between text-orange-700 mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider">HIGH / Wajib EDD</span>
+            <AlertTriangle className="w-4 h-4" />
+          </div>
+          <p className="text-2xl font-serif font-bold text-orange-700">{stats.highCount}</p>
+          <p className="text-[10px] text-[#777777] mt-1">Skor risiko &ge; 50</p>
+        </Card>
+
+        <Card
+          onClick={() => { setActiveFilter("ctr"); setCurrentPage(1); }}
+          className={cn(
+            "p-5 rounded-sm border cursor-pointer transition-all bg-white",
+            activeFilter === "ctr" ? "border-amber-700 ring-1 ring-amber-700" : "border-[#DFDAD0] hover:border-amber-500"
+          )}
+        >
+          <div className="flex items-center justify-between text-amber-800 mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider">CTR (&ge; Rp 500 Jt)</span>
+            <Activity className="w-4 h-4" />
+          </div>
+          <p className="text-2xl font-serif font-bold text-amber-800">{stats.ctrCount}</p>
+          <p className="text-[10px] text-[#777777] mt-1">Wajib LTKT PPATK</p>
+        </Card>
+
+        <Card
+          onClick={() => { setActiveFilter("unsynced"); setCurrentPage(1); }}
+          className={cn(
+            "p-5 rounded-sm border cursor-pointer transition-all bg-white",
+            activeFilter === "unsynced" ? "border-sky-700 ring-1 ring-sky-700" : "border-[#DFDAD0] hover:border-sky-400"
+          )}
+        >
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Sentinel Sync</span>
+            <CheckCircle2 className="w-4 h-4" />
+          </div>
+          <p className="text-2xl font-serif font-bold text-[#111111]">
+            {stats.sentCount}
+            <span className="text-xs font-mono font-normal text-[#777777] ml-1.5">
+              / {stats.unsyncedCount} antri
+            </span>
+          </p>
+          <p className="text-[10px] text-[#777777] mt-1">Telemetri sentinel.tarroz.com</p>
+        </Card>
       </div>
 
-      <Card className="border-none bg-card rounded-2xl overflow-hidden shadow-sm relative">
-        <div className="p-8 border-b border-[#DFDAD0] bg-[#FAF9F6] flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-4 w-full max-w-md">
-            <div className="relative w-full">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input 
-                placeholder="Cari ID, Email Nasabah, atau Anomali..." 
-                value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                className="h-12 pl-12 bg-[#FAF9F6] border-none rounded-2xl text-xs font-bold shadow-none focus:ring-2 focus:ring-primary/20" 
-              />
-            </div>
-            {activeFilter !== 'all' && (
-              <Button variant="ghost" size="icon" onClick={() => setActiveFilter('all')} className="rounded-xl shrink-0"><X className="w-4 h-4" /></Button>
-            )}
+      {/* TABLE CONTAINER */}
+      <Card className="bg-white border border-[#DFDAD0] rounded-sm overflow-hidden shadow-xs">
+        <div className="p-5 border-b border-[#EAE6DF] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="relative w-full sm:w-96">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#888888]" />
+            <Input
+              value={searchTerm}
+              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+              placeholder="Cari ID transaksi, email, kategori, atau kode PPATK..."
+              className="pl-9 bg-[#FAF9F6] border-[#DFDAD0] text-xs"
+            />
           </div>
-          
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" disabled={currentPage === 1} onClick={() => setCurrentPage(p => Math.max(1, p - 1))}><ChevronLeft className="w-4 h-4" /></Button>
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase">Hal {currentPage} / {totalPages || 1}</span>
-              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl" disabled={currentPage === totalPages || totalPages === 0} onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}><ChevronRight className="w-4 h-4" /></Button>
-            </div>
+          <div className="flex items-center gap-2 text-[11px] text-[#666666] font-mono">
+            <span>Menampilkan {filteredLogs.length} entri</span>
+            {activeFilter !== "all" && (
+              <button
+                onClick={() => setActiveFilter("all")}
+                className="underline text-[#111111] font-semibold ml-1"
+              >
+                Reset filter
+              </button>
+            )}
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left min-w-[1000px]">
-            <thead className="bg-[#FAF9F6] text-[10px] font-semibold uppercase text-muted-foreground tracking-widest border-b border-[#DFDAD0]">
+          <table className="w-full text-left min-w-[1040px]">
+            <thead className="bg-[#FAF9F6] text-[10px] font-semibold uppercase text-[#666666] tracking-widest border-b border-[#DFDAD0]">
               <tr>
-                <th className="px-8 py-6">Status & Waktu</th>
-                <th className="px-8 py-6">Gateway / Node</th>
-                <th className="px-8 py-6">Subjek Audit</th>
-                <th className="px-8 py-6">Keamanan Data</th>
-                <th className="px-8 py-6 text-right">Nilai Bukti</th>
+                <th className="px-6 py-4">Kategori & Waktu</th>
+                <th className="px-6 py-4">Risiko AML / Aturan PPATK</th>
+                <th className="px-6 py-4">Subjek & Gateway</th>
+                <th className="px-6 py-4">Status Sentinel</th>
+                <th className="px-6 py-4 text-right">Nilai Transaksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {paginatedLogs.map((log: any, idx: number) => {
-                const amount = log.amountIdr || 0;
-                const isManual = log.category === "Manual Adjustment" || log.category === "Adjustment";
-                const isClientOnly = log.source === 'client';
-                const isUnknown = isClientOnly && !LEGIT_CATEGORIES.has(log.category);
-                const isAnomaly = isUnknown || (isManual && amount > 10000000);
-                
-                return (
-                  <tr 
-                    key={log.id || idx} 
-                    onClick={() => setSelectedLog(log)}
-                    className={cn(
-                      "hover:bg-muted/30 transition-colors group cursor-pointer",
-                      isAnomaly && "bg-rose-500/[0.03]"
-                    )}
-                  >
-                    <td className="px-8 py-5">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2">
-                          <Badge className={cn(
-                            "border-none text-[8px] font-black h-5 uppercase px-2",
-                            isAnomaly ? "bg-rose-100 text-rose-600" : isManual ? "bg-amber-100 text-amber-600" : "bg-muted text-foreground"
-                          )}>
-                            {log.category}
-                          </Badge>
-                          {isAnomaly && <Badge className="bg-rose-600 text-white border-none text-[7px] font-semibold h-4 px-1.5 uppercase">UNVERIFIED</Badge>}
-                        </div>
-                        <p className="text-[10px] font-bold text-muted-foreground font-mono">
-                          {log.timestamp?.toDate?.().toLocaleString('id-ID') || log.date || '---'}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-8 py-5">
-                      <div className="flex items-center gap-2">
-                        <div className={cn(
-                          "p-2 rounded-lg bg-muted",
-                          isAnomaly ? "text-rose-500" : "text-primary"
-                        )}>
-                          {isAnomaly ? <ShieldAlert className="w-3.5 h-3.5" /> : <Zap className="w-3.5 h-3.5" />}
-                        </div>
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase text-foreground">
-                            {log.gateway || (isClientOnly ? "Aplikasi Nasabah (Mobile/Web)" : "Sistem Node")}
-                          </p>
-                          <p className="text-[8px] font-bold text-muted-foreground uppercase max-w-[200px] truncate">{log.description}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-8 py-5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center border border-[#DFDAD0]">
-                          <User className="w-4 h-4 text-muted-foreground" />
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-semibold uppercase text-foreground">{log.userEmail?.split('@')[0] || 'System'}</p>
-                          <p className="text-[8px] font-bold text-muted-foreground uppercase">{log.userEmail || 'Internal Node'}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-8 py-5">
-                      {isAnomaly ? (
-                        <div className="flex items-center gap-2 text-rose-600 animate-pulse">
-                          <Skull className="w-4 h-4" />
-                          <span className="text-[10px] font-semibold uppercase">Ilegal / Anomali</span>
-                        </div>
-                      ) : isClientOnly ? (
-                        <div className="flex items-center gap-2 text-primary">
-                          <ShieldCheck className="w-4 h-4" />
-                          <span className="text-[10px] font-semibold uppercase">Aplikasi Sah</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2 text-green-600">
-                          <ShieldCheck className="w-4 h-4" />
-                          <span className="text-[10px] font-semibold uppercase">Tervalidasi</span>
-                        </div>
+            <tbody className="divide-y divide-[#EAE6DF]">
+              {paginatedLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center text-xs text-[#777777]">
+                    Tidak ada catatan audit yang cocok dengan filter saat ini.
+                  </td>
+                </tr>
+              ) : (
+                paginatedLogs.map((log: any, idx: number) => {
+                  const aml: ClassifiedLog = log._aml;
+                  const amountIdr = Number(log.amountIdr || 0);
+                  const tsDisplay =
+                    log.timestamp?.toDate?.().toLocaleString("id-ID") ||
+                    (typeof log.timestamp === "string"
+                      ? new Date(log.timestamp).toLocaleString("id-ID")
+                      : log.date || "---");
+
+                  return (
+                    <tr
+                      key={log.id || idx}
+                      onClick={() => setSelectedLog(log)}
+                      className={cn(
+                        "hover:bg-[#FAF9F6] transition-colors cursor-pointer",
+                        aml.riskLevel === "CRITICAL" && "bg-rose-50/40"
                       )}
-                    </td>
-                    <td className="px-8 py-5 text-right">
-                      <div className="space-y-1">
-                        <p className={cn(
-                          "text-sm font-black italic tracking-tighter",
-                          isAnomaly ? "text-rose-600" : "text-foreground"
-                        )}>
-                          {amount > 0 ? `Rp ${amount.toLocaleString('id-ID')}` : '---'}
+                    >
+                      <td className="px-6 py-4">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-[#111111]">
+                              {log.category || "Transaksi"}
+                            </span>
+                            {aml.isVoid && (
+                              <Badge className="bg-slate-100 text-slate-700 border border-slate-300 text-[8px] px-1.5 py-0">
+                                VOID
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-[10px] font-mono text-[#777777]">{tsDisplay}</p>
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2">
+                            <Badge className={cn("text-[9px] font-bold border px-2 py-0.5", getRiskBadgeClass(aml.riskLevel))}>
+                              {aml.riskLevel} ({aml.riskScore})
+                            </Badge>
+                            {aml.requiresCtr && (
+                              <Badge className="bg-amber-600 text-white border-none text-[8px] font-bold px-1.5 py-0.5">
+                                CTR PPATK
+                              </Badge>
+                            )}
+                          </div>
+                          {aml.ruleCodes.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {aml.ruleCodes.map((code) => (
+                                <span
+                                  key={code}
+                                  className="text-[9px] font-mono px-1.5 py-0.5 bg-[#FAF9F6] border border-[#DFDAD0] text-[#333333] rounded-xs"
+                                >
+                                  {code}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-[#888888]">Tidak ada pelanggaran aturan</span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <p className="text-xs font-semibold text-[#111111] truncate max-w-[260px]">
+                          {log.userEmail || log.senderId || "Sistem AliBank"}
                         </p>
-                        {log.cryptoCurrency && (
-                          <p className="text-[8px] font-bold text-primary uppercase">
-                            {log.cryptoAmount?.toFixed(6)} {log.cryptoCurrency}
+                        <p className="text-[10px] text-[#777777] truncate max-w-[260px]">
+                          {log.gateway || log.description || log.id}
+                        </p>
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <Badge className={cn("text-[9px] font-mono font-bold border px-2 py-0.5", getSentinelBadgeClass(aml.sentinelStatus))}>
+                          {aml.sentinelStatus}
+                        </Badge>
+                        {aml.sentinelAlertId && (
+                          <p className="text-[9px] font-mono text-rose-700 mt-1">
+                            Alert: {aml.sentinelAlertId}
                           </p>
                         )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+                      </td>
+
+                      <td className="px-6 py-4 text-right font-mono">
+                        <p className={cn("text-xs font-bold", amountIdr < 0 ? "text-[#777777]" : "text-[#111111]")}>
+                          {amountIdr < 0 ? "-" : ""}Rp{Math.abs(amountIdr).toLocaleString("id-ID", { maximumFractionDigits: 0 })}
+                        </p>
+                        {Number(log.cryptoAmount || 0) > 0 && (
+                          <p className="text-[10px] text-[#777777]">
+                            {Number(log.cryptoAmount).toLocaleString("en-US", { maximumFractionDigits: 6 })} {log.cryptoCurrency || log.asset || ""}
+                          </p>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
 
-        {paginatedLogs.length === 0 && (
-          <div className="py-20 text-center space-y-4 opacity-20">
-            <Fingerprint className="w-16 h-16 mx-auto" />
-            <p className="text-sm font-semibold uppercase tracking-widest">Radar Bersih. Tidak Ada Log Audit Ditemukan.</p>
-          </div>
-        )}
-      </Card>
-
-      {/* DETAILED LOG DIALOG */}
-      <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
-        <DialogContent className="max-w-2xl rounded-2xl p-0 bg-[#FAF9F6] border-none shadow-2xl overflow-hidden">
-          <DialogHeader className="sr-only">
-            <DialogTitle>Audit Forensic Trace: {selectedLog?.id}</DialogTitle>
-          </DialogHeader>
-
-          <div className={cn(
-            "h-3 w-full",
-            selectedLog?.source === 'client' ? "bg-rose-600" : "gold-gradient"
-          )} />
-          
-          <div className="p-10 space-y-8">
-            <header className="flex justify-between items-start">
-              <div className="space-y-1">
-                <Badge variant="outline" className="border-primary/20 text-primary font-semibold text-[8px] uppercase px-2 h-5 mb-2">Audit Forensic Trace</Badge>
-                <h2 className="text-2xl font-serif font-bold tracking-tight text-foreground">{selectedLog?.category}</h2>
-                <p className="text-[10px] font-mono text-muted-foreground uppercase">Ref ID: {selectedLog?.id || 'NO-REF'}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-[9px] font-semibold uppercase text-muted-foreground mb-1">Integritas Data</p>
-                {selectedLog?.source === 'client' && !LEGIT_CATEGORIES.has(selectedLog?.category) ? (
-                   <Badge className="bg-rose-600 text-white font-semibold text-[9px] px-3 h-6 uppercase animate-pulse">PHANTOM DATA</Badge>
-                ) : (
-                   <Badge className="bg-green-500 text-white font-semibold text-[9px] px-3 h-6 uppercase">VERIFIED CORE</Badge>
-                )}
-              </div>
-            </header>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-               <LogDetailItem icon={User} label="Nasabah Terkait" value={selectedLog?.userEmail || 'System Node'} />
-               <LogDetailItem icon={Clock} label="Timestamp Presisi" value={selectedLog?.timestamp?.toDate?.().toLocaleString('id-ID') || selectedLog?.date || '---'} />
-               <LogDetailItem icon={Globe} label="Node Eksekusi" value={selectedLog?.source === 'client' ? 'Client Local DB' : 'Central Validator'} />
-               <LogDetailItem icon={Cpu} label="Status Kliring" value={selectedLog?.status || 'Selesai'} />
-            </div>
-
-            <Card className="p-8 rounded-2xl bg-[#FAF9F6] border border-[#DFDAD0] shadow-inner text-center space-y-2">
-               <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest">Nilai Nominal Audit</p>
-               <h3 className="text-4xl font-semibold tracking-tight text-foreground">
-                 {selectedLog?.amountIdr ? `Rp ${selectedLog.amountIdr.toLocaleString()}` : (selectedLog?.amount ? `Rp ${selectedLog.amount.toLocaleString()}` : '---')}
-               </h3>
-               {selectedLog?.cryptoCurrency && (
-                 <p className="text-xs font-semibold text-primary uppercase">
-                   {selectedLog?.cryptoAmount?.toFixed(8)} {selectedLog?.cryptoCurrency}
-                 </p>
-               )}
-            </Card>
-
-            <div className="space-y-3">
-               <p className="text-[9px] font-semibold uppercase text-muted-foreground ml-2">Detail Bukti Aktivitas</p>
-               <div className="p-5 rounded-2xl bg-accent/5 border border-primary/10">
-                 <p className="text-xs font-bold text-foreground leading-relaxed uppercase">
-                   {selectedLog?.description || "Tidak ada rincian tambahan dari node."}
-                 </p>
-               </div>
-            </div>
-
-            {selectedLog?.source === 'client' && !LEGIT_CATEGORIES.has(selectedLog?.category) && (
-              <div className="p-4 rounded-xl bg-rose-600/10 border border-rose-600/20 flex gap-3">
-                 <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0" />
-                 <p className="text-[9px] font-semibold text-rose-600 leading-relaxed uppercase">
-                   Peringatan: Transaksi ini HANYA ditemukan pada riwayat nasabah dan TIDAK memiliki rekaman di Audit Global Pusat. Indikasi kuat manipulasi saldo sisi klien.
-                 </p>
-              </div>
-            )}
-
-            <Button onClick={() => setSelectedLog(null)} className="w-full h-14 rounded-2xl bg-foreground text-background font-semibold uppercase shadow-xl hover:scale-[1.01] transition-all">
-              TUTUP TERMINAL AUDIT
+        {/* PAGINATION */}
+        <div className="px-6 py-4 border-t border-[#EAE6DF] flex items-center justify-between bg-[#FAF9F6]">
+          <span className="text-xs text-[#666666] font-mono">
+            Halaman {currentPage} dari {totalPages}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="h-8 px-2.5 border-[#DFDAD0] bg-white"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="h-8 px-2.5 border-[#DFDAD0] bg-white"
+            >
+              <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
+        </div>
+      </Card>
+
+      {/* FORENSIC DETAIL DIALOG */}
+      <Dialog open={Boolean(selectedLog)} onOpenChange={(open) => !open && setSelectedLog(null)}>
+        <DialogContent className="max-w-xl bg-white border border-[#DFDAD0] p-0 overflow-hidden">
+          {selectedLog && (() => {
+            const aml: ClassifiedLog = selectedLog._aml || classifyAuditLog(selectedLog);
+            const stripColor =
+              aml.riskLevel === "CRITICAL"
+                ? "bg-rose-600"
+                : aml.riskLevel === "HIGH"
+                ? "bg-orange-500"
+                : aml.riskLevel === "MEDIUM"
+                ? "bg-amber-500"
+                : "bg-emerald-600";
+
+            return (
+              <>
+                <div className={cn("h-1.5 w-full", stripColor)} />
+                <div className="p-6 space-y-5">
+                  <DialogHeader>
+                    <div className="flex items-center justify-between gap-2">
+                      <DialogTitle className="font-serif text-lg font-bold text-[#111111]">
+                        Detail Forensik AML & Audit
+                      </DialogTitle>
+                      <Badge className={cn("text-[10px] font-bold border", getRiskBadgeClass(aml.riskLevel))}>
+                        {aml.riskLevel} • Skor {aml.riskScore}/100
+                      </Badge>
+                    </div>
+                    <DialogDescription className="font-mono text-[11px] text-[#666666]">
+                      Ref ID: {selectedLog.id || "---"}
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs bg-[#FAF9F6] p-4 rounded-sm border border-[#EAE6DF]">
+                    <div>
+                      <p className="text-[10px] uppercase text-[#777777] font-semibold">Kategori</p>
+                      <p className="font-bold text-[#111111] mt-0.5">{selectedLog.category || "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase text-[#777777] font-semibold">Nominal IDR</p>
+                      <p className="font-mono font-bold text-[#111111] mt-0.5">
+                        Rp{Number(selectedLog.amountIdr || 0).toLocaleString("id-ID", { maximumFractionDigits: 0 })}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase text-[#777777] font-semibold">Subjek / Email</p>
+                      <p className="font-medium text-[#111111] mt-0.5 truncate">{selectedLog.userEmail || selectedLog.senderId || "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase text-[#777777] font-semibold">Telemetri Tarroz Sentinel</p>
+                      <p className="font-mono font-bold text-[#111111] mt-0.5">
+                        {aml.sentinelStatus}
+                        {aml.sentinelDecision ? ` (${aml.sentinelDecision})` : ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-[10px] uppercase text-[#777777] font-bold tracking-wider">
+                      Aturan PPATK & Alasan Deteksi
+                    </p>
+                    {aml.reasons.length > 0 ? (
+                      <ul className="space-y-1.5 text-xs text-[#222222] bg-rose-50/50 border border-rose-200/70 p-3.5 rounded-sm">
+                        {aml.reasons.map((reason, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <ShieldCheck className="w-3.5 h-3.5 text-rose-700 shrink-0 mt-0.5" />
+                            <span>{reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-sm">
+                        Transaksi lolos pemeriksaan AML standar (tidak ada indikator anomali/structuring/CTR).
+                      </p>
+                    )}
+                  </div>
+
+                  {selectedLog.description && (
+                    <div className="space-y-1">
+                      <p className="text-[10px] uppercase text-[#777777] font-bold tracking-wider">Deskripsi</p>
+                      <p className="text-xs text-[#444444] bg-[#FAF9F6] p-3 rounded-sm border border-[#EAE6DF]">
+                        {selectedLog.description}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between pt-2 border-t border-[#EAE6DF] text-[10px] font-mono text-[#777777]">
+                    <span className="flex items-center gap-1">
+                      <Cpu className="w-3 h-3" /> Gateway: {selectedLog.gateway || "AliBank Core"}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {aml.sentinelAlertId ? `Sentinel Alert: ${aml.sentinelAlertId}` : "Audit Terverifikasi"}
+                    </span>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
         </DialogContent>
       </Dialog>
-
-      {/* FOOTER WARNING */}
-      <div className="p-8 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-6">
-          <div className="w-16 h-16 rounded-3xl bg-amber-500 flex items-center justify-center shrink-0 shadow-xl p-4">
-            <ShieldAlert className="text-white w-full h-full" />
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-sm font-semibold uppercase tracking-tight text-amber-600">Protokol Keamanan Ali-Intelligence Node V3.5</h4>
-            <p className="text-[10px] font-medium text-muted-foreground leading-relaxed uppercase max-w-2xl">
-              Radar audit secara otomatis menandai anomali jika terdeteksi <span className="text-rose-600 font-bold">Dana Hantu (Phantom Funds)</span> yang muncul di riwayat transaksi klien namun tidak terdaftar di sistem kliring pusat AliBank. Gunakan data ini sebagai bukti sah pembekuan aset.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 opacity-40 grayscale shrink-0">
-          <LogoIcon className="w-8 h-8" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">AliBank Forensic Unit</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ForensicCard({ icon: Icon, label, value, sub, color, status, onClick, active }: any) {
-  return (
-    <Card 
-      onClick={onClick}
-      className={cn(
-        "border-none bg-card rounded-2xl p-8 shadow-sm h-44 flex flex-col justify-between hover:shadow-md transition-all group cursor-pointer border-2",
-        active ? "border-primary bg-primary/[0.02]" : "border-border/50"
-      )}
-    >
-      <div className="flex justify-between items-start">
-        <div className={cn("w-12 h-12 rounded-2xl bg-muted flex items-center justify-center transition-transform group-hover:scale-110", color)}>
-          <Icon className="w-6 h-6" />
-        </div>
-        <Badge variant="outline" className="border-[#DFDAD0] text-[7px] font-semibold uppercase tracking-widest px-2 h-5">{status}</Badge>
-      </div>
-      <div>
-        <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1.5">{label}</p>
-        <p className={cn("text-2xl font-black italic tracking-tighter truncate", color)}>{value}</p>
-        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-1 opacity-60">{sub}</p>
-      </div>
-    </Card>
-  );
-}
-
-function LogDetailItem({ icon: Icon, label, value }: any) {
-  return (
-    <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#DFDAD0] flex items-center gap-4">
-      <div className="w-9 h-9 rounded-lg bg-[#FAF9F6] flex items-center justify-center text-primary shadow-sm shrink-0">
-        <Icon className="w-4 h-4" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-[8px] font-semibold uppercase text-muted-foreground tracking-widest leading-none mb-1">{label}</p>
-        <p className="text-[11px] font-bold uppercase truncate">{value || '---'}</p>
-      </div>
     </div>
   );
 }

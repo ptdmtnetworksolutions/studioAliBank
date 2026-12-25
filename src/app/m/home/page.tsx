@@ -51,34 +51,23 @@ const getIconUrl = (symbol: string) => {
 };
 
 const GLOBAL_SYMBOLS = [
-  "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", 
+  "ALXUSDT", "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", 
   "ADAUSDT", "DOGEUSDT", "TRXUSDT", "DOTUSDT", "LINKUSDT",
   "MATICUSDT", "LTCUSDT", "SHIBUSDT", "AVAXUSDT", "UNIUSDT", 
   "ATOMUSDT", "XLMUSDT", "XMRUSDT", "NEARUSDT", "ARBUSDT"
 ];
 
+// ZERO_GLITCH_MOBILE_FALLBACK_V7: Zero stale prices before live ticker resolves
 const FALLBACK_COINS = [
-  { symbol: "BTC", price: 66450.00, change: -0.45, isUp: false, icon: getIconUrl("BTC") },
-  { symbol: "ETH", price: 2420.00, change: 3.73, isUp: true, icon: getIconUrl("ETH") },
-  { symbol: "BNB", price: 575.20, change: -1.20, isUp: false, icon: getIconUrl("BNB") },
-  { symbol: "SOL", price: 145.50, change: 2.50, isUp: true, icon: getIconUrl("SOL") },
-  { symbol: "XRP", price: 0.52, change: 0.85, isUp: true, icon: getIconUrl("XRP") },
-  { symbol: "ADA", price: 0.45, change: -1.10, isUp: false, icon: getIconUrl("ADA") },
-  { symbol: "DOGE", price: 0.14, change: 4.20, isUp: true, icon: getIconUrl("DOGE") },
-  { symbol: "TRX", price: 0.12, change: 0.30, isUp: true, icon: getIconUrl("TRX") },
-  { symbol: "DOT", price: 6.50, change: -2.40, isUp: false, icon: getIconUrl("DOT") },
-  { symbol: "LINK", price: 15.20, change: 1.80, isUp: true, icon: getIconUrl("LINK") },
-  { symbol: "MATIC", price: 0.68, change: -0.95, isUp: false, icon: getIconUrl("MATIC") },
-  { symbol: "LTC", price: 82.40, change: 1.15, isUp: true, icon: getIconUrl("LTC") },
-  { symbol: "SHIB", price: 0.000022, change: 5.40, isUp: true, icon: getIconUrl("SHIB") },
-  { symbol: "AVAX", price: 34.80, change: -1.50, isUp: false, icon: getIconUrl("AVAX") },
-  { symbol: "UNI", price: 7.20, change: 0.90, isUp: true, icon: getIconUrl("UNI") },
-  { symbol: "ATOM", price: 8.40, change: -2.10, isUp: false, icon: getIconUrl("ATOM") },
-  { symbol: "XLM", price: 0.11, change: 0.25, isUp: true, icon: getIconUrl("XLM") },
-  { symbol: "XMR", price: 172.50, change: 0.60, isUp: true, icon: getIconUrl("XMR") },
-  { symbol: "NEAR", price: 5.80, change: 3.10, isUp: true, icon: getIconUrl("NEAR") },
-  { symbol: "ARB", price: 0.95, change: -1.80, isUp: false, icon: getIconUrl("ARB") }
-];
+  "BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOGE", "TRX", "DOT", "LINK",
+  "MATIC", "LTC", "SHIB", "AVAX", "UNI", "ATOM", "XLM", "XMR", "NEAR", "ARB"
+].map((symbol) => ({
+  symbol,
+  price: 0,
+  change: 0,
+  isUp: true,
+  icon: getIconUrl(symbol),
+}));
 
 function MobileHomePageContent() {
   const { user, loading: userLoading } = useUser();
@@ -102,6 +91,7 @@ function MobileHomePageContent() {
     return [alxData, ...formattedFallback];
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [marketLoaded, setMarketLoaded] = useState(false);
   const [dynamicUsdtRate, setDynamicUsdtRate] = useState(17690);
   const currentUsdtRate = useMemo(() => dynamicUsdtRate || 17690, [dynamicUsdtRate]);
 
@@ -207,22 +197,12 @@ function MobileHomePageContent() {
   const { data: unreadNotifications } = useCollection(notificationsQuery);
 
   // Market Ticker fetcher
+  // ZERO_GLITCH_MOBILE_FETCH_V7
   const fetchMarketData = useCallback(async () => {
     const rate = currentUsdtRate;
-    const alxPrice = globalLiquidity?.alxLiquidityStatus === "ACTIVE" && Number(globalLiquidity?.lastAlxPriceUsdt) > 0 ? Number(globalLiquidity.lastAlxPriceUsdt) : 0;
-    const alxData = {
-      symbol: "ALX",
-      price: alxPrice,
-      baseIdr: alxPrice * rate,
-      change: 0,
-      isUp: true,
-      isNative: true,
-      icon: null
-    };
-
     try {
       const symbolsToFetch = [...GLOBAL_SYMBOLS, "USDTIDRT"];
-      const res = await fetch(`/api/market/ticker?symbols=${encodeURIComponent(JSON.stringify(symbolsToFetch))}&t=${Date.now()}`);
+      const res = await fetch(`/api/market/ticker?symbols=${encodeURIComponent(JSON.stringify(symbolsToFetch))}&t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error('Market sync failed');
       const data = await res.json();
 
@@ -232,15 +212,27 @@ function MobileHomePageContent() {
 
       const usdtIdrItem = data.find((d: any) => d.symbol === "USDTIDRT");
       const parsedRate = usdtIdrItem ? parseFloat(usdtIdrItem.lastPrice) : rate;
-      // Sanity check: IDR/USD rate must be > 10000 (currently ~17690)
-      // If the API returns ~1, it's using USDT stablecoin price, not the IDR rate
       const latestUsdtRate = (parsedRate > 10000) ? parsedRate : rate;
       if (usdtIdrItem && parsedRate > 10000) {
         setDynamicUsdtRate(latestUsdtRate);
       }
 
+      const alxTicker = data.find((t: any) => t.symbol === "ALXUSDT");
+      const rawAlx = alxTicker ? parseFloat(alxTicker.lastPrice) : 0;
+      const alxPrice = Number.isFinite(rawAlx) && rawAlx > 0 ? rawAlx : 0;
+      const alxChange = alxPrice > 0 && alxTicker ? (parseFloat(alxTicker.priceChangePercent) || 0) : 0;
+      const alxData = {
+        symbol: "ALX",
+        price: alxPrice,
+        baseIdr: alxPrice * latestUsdtRate,
+        change: alxChange,
+        isUp: alxChange >= 0,
+        isNative: true,
+        icon: null
+      };
+
       const formatted = data
-        .filter((item: any) => item.symbol !== "USDTIDRT")
+        .filter((item: any) => item.symbol !== "USDTIDRT" && item.symbol !== "ALXUSDT")
         .map((item: any) => {
           let symbol = item.symbol.replace("USDT", "");
           let price = parseFloat(item.lastPrice) * 1.02; // markup 2%
@@ -261,9 +253,10 @@ function MobileHomePageContent() {
         ...c,
         baseIdr: c.price * rate
       }));
-      setMarketCoins([alxData, ...fallbackFormatted]);
+      setMarketCoins([{ symbol: "ALX", price: 0, baseIdr: 0, change: 0, isUp: true, isNative: true, icon: null }, ...fallbackFormatted]);
     } finally {
       setIsLoading(false);
+      setMarketLoaded(true);
     }
   }, [globalLiquidity, currentUsdtRate]);
 
@@ -309,8 +302,8 @@ function MobileHomePageContent() {
     const ethMarket = marketCoins.find(c => c.symbol === "ETH");
     
     const alxPriceIdr = (alxMarket?.price ?? 0) * currentUsdtRate;
-    const btcPriceIdr = (btcMarket?.price ?? 66000) * currentUsdtRate;
-    const ethPriceIdr = (ethMarket?.price ?? 2000) * currentUsdtRate;
+    const btcPriceIdr = (btcMarket?.price ?? 0) * currentUsdtRate;
+    const ethPriceIdr = (ethMarket?.price ?? 0) * currentUsdtRate;
     
     return idrBalance + (alxHoldings * alxPriceIdr) + (usdtHoldings * currentUsdtRate) + (btcHoldings * btcPriceIdr) + ((ethHoldings + vaultHoldings) * ethPriceIdr);
   }, [userData, marketCoins, currentUsdtRate, vaultBalanceEth]);
@@ -332,8 +325,8 @@ function MobileHomePageContent() {
     const usdtMarket = marketCoins.find(c => c.symbol === "USDT") || { change: 0.01 };
 
     const alxPriceIdr = (alxMarket?.price ?? 0) * currentUsdtRate;
-    const btcPriceIdr = (btcMarket?.price ?? 66000) * currentUsdtRate;
-    const ethPriceIdr = (ethMarket?.price ?? 2000) * currentUsdtRate;
+    const btcPriceIdr = (btcMarket?.price ?? 0) * currentUsdtRate;
+    const ethPriceIdr = (ethMarket?.price ?? 0) * currentUsdtRate;
 
     const alxPnl = (alxHoldings * alxPriceIdr * (alxMarket?.change ?? 0)) / 100;
     const usdtPnl = (usdtHoldings * currentUsdtRate * (usdtMarket.change ?? 0)) / 100;
@@ -510,11 +503,15 @@ function MobileHomePageContent() {
           <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-widest leading-none">
             {activeTab === 'bursa' ? "Total Nilai Estimasi (IDR)" : "Total Nilai Estimasi (USD)"}
           </p>
-          <h1 className="text-4xl font-serif font-bold tracking-tight">
-            {activeTab === 'bursa' 
-              ? `Rp${totalValueCalculated.toLocaleString('id-ID', { maximumFractionDigits: 0 })}` 
-              : `US$${totalValueUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-          </h1>
+          {marketLoaded ? (
+            <h1 className="text-4xl font-serif font-bold tracking-tight">
+              {activeTab === 'bursa' 
+                ? `Rp${totalValueCalculated.toLocaleString('id-ID', { maximumFractionDigits: 0 })}` 
+                : `US$${totalValueUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+            </h1>
+          ) : (
+            <div className="h-10 w-56 bg-[#EAE6DF] animate-pulse rounded-sm my-1" />
+          )}
           <div className="flex items-center gap-1.5">
             <Badge className={cn("text-[8px] font-black italic border-none uppercase", pnlData.isUp ? "bg-green-500/10 text-green-600" : "bg-rose-500/10 text-rose-600")}>
               PNL: {pnlData.isUp ? '+' : ''}{pnlData.percent.toFixed(2)}%
@@ -655,8 +652,8 @@ function MobileHomePageContent() {
                   symbol="ALX" 
                   amount={userData?.cryptoBalances?.ALX ?? 0} 
                   usdValue={(userData?.cryptoBalances?.ALX ?? 0) * (marketCoins.find(c => c.symbol === "ALX")?.price ?? 0)} 
-                  change="0.00%"
-                  isUp={true}
+                  change={(marketCoins.find(c => c.symbol === "ALX")?.price ?? 0) > 0 ? `${(marketCoins.find(c => c.symbol === "ALX")?.change ?? 0) >= 0 ? "+" : ""}${(marketCoins.find(c => c.symbol === "ALX")?.change ?? 0).toFixed(2)}%` : "Belum Ada Likuiditas"}
+                  isUp={(marketCoins.find(c => c.symbol === "ALX")?.change ?? 0) >= 0}
                   icon={LogoIcon} 
                   color="bg-[#111111] hover:bg-[#222222] text-white"
                   networkBadge="ALX"
@@ -668,7 +665,7 @@ function MobileHomePageContent() {
                      name="DeFi Vault Tabungan" 
                      symbol="ETH" 
                      amount={vaultBalanceEth} 
-                     usdValue={vaultBalanceEth * (marketCoins.find(c => c.symbol === "ETH")?.price ?? 2400)} 
+                     usdValue={vaultBalanceEth * (marketCoins.find(c => c.symbol === "ETH")?.price ?? 0)} 
                      change={vaultStakingYieldAlx > 0 ? `+${vaultStakingYieldAlx.toFixed(6)} ALX (Yield)` : "+0.000000 ALX (Yield)"}
                      isUp={true}
                      icon={() => (
@@ -690,9 +687,9 @@ function MobileHomePageContent() {
                   name="Ethereum" 
                   symbol="ETH" 
                   amount={userData?.cryptoBalances?.ETH ?? 0} 
-                  usdValue={(userData?.cryptoBalances?.ETH ?? 0) * (marketCoins.find(c => c.symbol === "ETH")?.price ?? 2400)} 
-                  change="+3.73%"
-                  isUp={true}
+                  usdValue={(userData?.cryptoBalances?.ETH ?? 0) * (marketCoins.find(c => c.symbol === "ETH")?.price ?? 0)} 
+                  change={`${(marketCoins.find(c => c.symbol === "ETH")?.change ?? 0) >= 0 ? "+" : ""}${(marketCoins.find(c => c.symbol === "ETH")?.change ?? 0).toFixed(2)}%`}
+                  isUp={(marketCoins.find(c => c.symbol === "ETH")?.change ?? 0) >= 0}
                   icon={Cpu} 
                   color="bg-blue-600 text-white"
                   networkBadge="ETH"
@@ -716,9 +713,9 @@ function MobileHomePageContent() {
                   name="Bitcoin" 
                   symbol="BTC" 
                   amount={userData?.cryptoBalances?.BTC ?? 0} 
-                  usdValue={(userData?.cryptoBalances?.BTC ?? 0) * (marketCoins.find(c => c.symbol === "BTC")?.price ?? 66000)} 
-                  change="-0.45%"
-                  isUp={false}
+                  usdValue={(userData?.cryptoBalances?.BTC ?? 0) * (marketCoins.find(c => c.symbol === "BTC")?.price ?? 0)} 
+                  change={`${(marketCoins.find(c => c.symbol === "BTC")?.change ?? 0) >= 0 ? "+" : ""}${(marketCoins.find(c => c.symbol === "BTC")?.change ?? 0).toFixed(2)}%`}
+                  isUp={(marketCoins.find(c => c.symbol === "BTC")?.change ?? 0) >= 0}
                   icon={Bitcoin} 
                   color="bg-orange-500 text-white"
                   networkBadge="BTC"

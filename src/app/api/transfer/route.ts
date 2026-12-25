@@ -1,3 +1,4 @@
+import { evaluateAndDispatchAmlEvent, buildAmlAuditFields } from '@/lib/aml-sentinel-bridge';
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -372,26 +373,45 @@ export async function POST(request: NextRequest) {
         },
         { idToken: token }
       ),
-      bestEffortCreateDoc(
-        `system/audit/global_transactions`,
-        {
-          id: txId,
-          category: 'P2P Transfer',
+      (async () => {
+        const amlEval = await evaluateAndDispatchAmlEvent({
+          txId,
+          eventType: 'TRANSFER',
+          userId: senderId,
+          userEmail: senderData.email || '',
+          customerName: effectiveSenderName,
+          kycStatus: senderData.kycStatus || 'unknown',
           asset,
           amount: numAmount,
-          amountIdr: isIdr ? numAmount : 0,
-          cryptoAmount: isIdr ? 0 : numAmount,
-          cryptoCurrency: isIdr ? null : asset,
-          description: `Transfer ${displayAmount} dari ${effectiveSenderName} (${senderData.accountNumber || senderId}) ke ${recipientName} (${recipientData.accountNumber || recipientId})`,
-          status: 'success',
-          timestamp: nowIso,
-          senderId,
-          recipientId,
-          userEmail: senderData.email || '',
-          note: note || '',
-        },
-        token
-      ),
+          amountIdr: isIdr ? numAmount : undefined,
+          sourceAccount: senderData.accountNumber || senderId,
+          destAccount: recipientData.accountNumber || recipientId,
+          counterparty: recipientName,
+          gateway: isIdr ? 'AliBank P2P IDR' : `AliBank P2P ${asset}`,
+          fundingSource: 'Saldo Rekening AliBank',
+          category: 'P2P Transfer',
+        });
+        await bestEffortCreateDoc(
+          `system/audit/global_transactions`,
+          {
+            id: txId,
+            category: 'P2P Transfer',
+            asset,
+            amount: numAmount,
+            cryptoAmount: isIdr ? 0 : numAmount,
+            cryptoCurrency: isIdr ? null : asset,
+            description: `Transfer ${displayAmount} dari ${effectiveSenderName} (${senderData.accountNumber || senderId}) ke ${recipientName} (${recipientData.accountNumber || recipientId})`,
+            status: 'success',
+            timestamp: nowIso,
+            senderId,
+            recipientId,
+            userEmail: senderData.email || '',
+            note: note || '',
+            ...buildAmlAuditFields(amlEval),
+          },
+          token
+        );
+      })(),
     ]);
 
     const responsePayload = {

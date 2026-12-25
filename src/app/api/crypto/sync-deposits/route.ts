@@ -1,3 +1,4 @@
+import { evaluateAndDispatchAmlEvent, buildAmlAuditFields } from '@/lib/aml-sentinel-bridge';
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchAlxPoolOracle } from '@/lib/alx-pool-oracle';
 import { ethers } from 'ethers';
@@ -406,11 +407,28 @@ export async function GET(request: NextRequest) {
         network: 'Polygon Mainnet',
         timestamp: nowIso,
       };
+      const depositId = `DEP-AUTO-${Date.now()}`;
+      const depositAml = await evaluateAndDispatchAmlEvent({
+        txId: txHash || depositId,
+        eventType: 'CRYPTO_DEPOSIT',
+        userId,
+        userEmail: userData.email || '',
+        customerName: userData.name || 'Nasabah',
+        kycStatus: userData.kycStatus || 'unknown',
+        asset: symbol,
+        amount,
+        sourceAccount: senderAddress || 'EXTERNAL_WALLET',
+        destAccount: userData.walletAddress || userId,
+        counterparty: senderAddress || 'EXTERNAL_WALLET',
+        gateway: 'Auto-Node Sync (Polygon Mainnet)',
+        txDirection: 'CREDIT',
+        fundingSource: 'Setoran On-Chain Eksternal',
+        category: 'External Inflow',
+      });
       const depositAuditDoc = {
-        id: `DEP-AUTO-${Date.now()}`,
+        id: depositId,
         category: 'External Inflow',
         gateway: 'Auto-Node Sync',
-        amountIdr: 0,
         cryptoAmount: amount,
         cryptoCurrency: symbol,
         txHash,
@@ -418,6 +436,7 @@ export async function GET(request: NextRequest) {
         status: 'berhasil',
         timestamp: nowIso,
         userEmail: userData.email || '',
+        ...buildAmlAuditFields(depositAml),
       };
 
       addLocalCollectionDoc(`users/${userId}/transactions`, depositTxDoc);

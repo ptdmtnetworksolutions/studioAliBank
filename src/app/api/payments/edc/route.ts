@@ -1,3 +1,4 @@
+import { evaluateAndDispatchAmlEvent, buildAmlAuditFields } from '@/lib/aml-sentinel-bridge';
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -209,6 +210,32 @@ export async function GET(request: NextRequest) {
             }
           } catch {}
 
+          const edcSettledAml = await evaluateAndDispatchAmlEvent({
+            txId: orderId,
+            eventType: 'EDC_SETTLED',
+            userId: tx.merchantUid || caller.uid,
+            userEmail: caller.email || '',
+            customerName: tx.merchantName || caller.email || 'Merchant EDC',
+            asset: 'IDR',
+            amount: tx.amountIdr,
+            amountIdr: tx.amountIdr,
+            sourceAccount: tx.maskedPan || tx.paymentChannel || 'EDC_CUSTOMER',
+            destAccount: tx.merchantUid || caller.uid,
+            gateway: `AliBank EDC (${updated.paymentChannel})`,
+            txDirection: 'CREDIT',
+            category: 'EDC Settlement',
+          });
+          addLocalCollectionDoc('system/audit/global_transactions', {
+            id: orderId,
+            category: 'EDC Settlement',
+            gateway: `AliBank EDC (${updated.paymentChannel})`,
+            status: 'success',
+            description: `Settlement EDC ${orderId} Rp ${tx.amountIdr.toLocaleString('id-ID')} (${updated.paymentChannel})`,
+            timestamp: updated.settledAt,
+            userEmail: caller.email || '',
+            ...buildAmlAuditFields(edcSettledAml),
+          });
+
           const res = NextResponse.json({ success: true, transaction: updated });
           attachAuthCookies(res, caller.newIdToken, caller.newRefreshToken);
           return res;
@@ -360,10 +387,25 @@ export async function POST(request: NextRequest) {
         note: reason,
       };
       saveEdcTransaction(voided);
+      const edcVoidAml = await evaluateAndDispatchAmlEvent({
+        txId: `VOID-${orderId}`,
+        eventType: 'EDC_VOID',
+        userId: caller.uid,
+        userEmail: caller.email || '',
+        customerName: caller.email || 'Operator EDC',
+        asset: 'IDR',
+        amount: Math.abs(tx.amountIdr),
+        amountIdr: Math.abs(tx.amountIdr),
+        sourceAccount: caller.uid,
+        destAccount: tx.maskedPan || 'CUSTOMER_REFUND',
+        gateway: `AliBank EDC (${tx.mode})`,
+        category: 'EDC Void',
+      });
       addLocalCollectionDoc('system/audit/global_transactions', {
         id: `VOID-${orderId}`,
         category: 'EDC Void',
         gateway: `AliBank EDC (${tx.mode})`,
+        ...buildAmlAuditFields(edcVoidAml),
         amountIdr: -Math.abs(tx.amountIdr),
         status: 'voided',
         reason,

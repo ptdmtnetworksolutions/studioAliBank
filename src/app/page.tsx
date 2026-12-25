@@ -51,30 +51,20 @@ import { ResponsiveContainer, AreaChart, Area, YAxis } from "recharts";
 import { LandingPage } from "@/components/landing/LandingPage";
 
 const MARKUP = 1.02;
+// ZERO_GLITCH_INITIAL_COINS_V7: Zero stale prices before live /api/market/ticker resolves
 const INITIAL_COINS = [
-  { symbol: "ALX", price: 0.108, baseIdr: 1728, change: 0, isUp: true, isNative: true, trend: Array.from({ length: 12 }, () => ({ value: 0.1088 })) },
-  { symbol: "BTC", price: 66450.00, baseIdr: 1053232500, change: -0.45, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 66450.00 - Math.cos(i) * 300 })) },
-  { symbol: "ETH", price: 2420.00, baseIdr: 38357000, change: 3.73, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 2420.00 + Math.sin(i) * 40 })) },
-  { symbol: "BNB", price: 575.20, baseIdr: 9116920, change: -1.20, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 575.20 - Math.sin(i) * 8 })) },
-  { symbol: "SOL", price: 145.50, baseIdr: 2306175, change: 2.50, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 145.50 + Math.sin(i) * 5 })) },
-  { symbol: "XRP", price: 0.52, baseIdr: 8242, change: 0.85, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.52 + Math.sin(i) * 0.01 })) },
-  { symbol: "ADA", price: 0.45, baseIdr: 7132, change: -1.10, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.45 - Math.sin(i) * 0.01 })) },
-  { symbol: "DOGE", price: 0.14, baseIdr: 2219, change: 4.20, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.14 + Math.sin(i) * 0.005 })) },
-  { symbol: "TRX", price: 0.12, baseIdr: 1902, change: 0.30, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.12 + Math.sin(i) * 0.002 })) },
-  { symbol: "DOT", price: 6.50, baseIdr: 103025, change: -2.40, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 6.50 - Math.sin(i) * 0.1 })) },
-  { symbol: "LINK", price: 15.20, baseIdr: 240920, change: 1.80, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 15.20 + Math.sin(i) * 0.2 })) },
-  { symbol: "POL", price: 0.0891, baseIdr: 1576, change: -0.53, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.0891 + Math.sin(i / 2) * 0.001 })) },
-  { symbol: "MATIC", price: 0.0891, baseIdr: 1576, change: -0.53, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.0891 - Math.cos(i) * 0.001 })) },
-  { symbol: "LTC", price: 82.40, baseIdr: 1306040, change: 1.15, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 82.40 + Math.sin(i) * 1.5 })) },
-  { symbol: "SHIB", price: 0.000022, baseIdr: 0.348, change: 5.40, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.000022 + Math.sin(i) * 0.000001 })) },
-  { symbol: "AVAX", price: 34.80, baseIdr: 551580, change: -1.50, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 34.80 - Math.sin(i) * 0.5 })) },
-  { symbol: "UNI", price: 7.20, baseIdr: 114120, change: 0.90, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 7.20 + Math.sin(i) * 0.1 })) },
-  { symbol: "ATOM", price: 8.40, baseIdr: 133140, change: -2.10, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 8.40 - Math.sin(i) * 0.15 })) },
-  { symbol: "XLM", price: 0.11, baseIdr: 1743, change: 0.25, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.11 + Math.sin(i) * 0.002 })) },
-  { symbol: "XMR", price: 172.50, baseIdr: 2734125, change: 0.60, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 172.50 + Math.sin(i) * 2.0 })) },
-  { symbol: "NEAR", price: 5.80, baseIdr: 91930, change: 3.10, isUp: true, trend: Array.from({ length: 12 }, (_, i) => ({ value: 5.80 + Math.sin(i) * 0.1 })) },
-  { symbol: "ARB", price: 0.95, baseIdr: 15057, change: -1.80, isUp: false, trend: Array.from({ length: 12 }, (_, i) => ({ value: 0.95 - Math.sin(i) * 0.02 })) }
-];
+  "ALX", "BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOGE", "TRX", "DOT",
+  "LINK", "POL", "MATIC", "LTC", "SHIB", "AVAX", "UNI", "ATOM", "XLM", "XMR", "NEAR", "ARB"
+].map((symbol) => ({
+  symbol,
+  price: 0,
+  baseIdr: 0,
+  change: 0,
+  isUp: true,
+  isNative: symbol === "ALX",
+  liquidityStatus: symbol === "ALX" ? "CHECKING" : "ACTIVE",
+  trend: Array.from({ length: 12 }, () => ({ value: 0 })),
+}));
 
 function DashboardContent() {
   const { user, loading: userLoading } = useUser();
@@ -88,8 +78,11 @@ function DashboardContent() {
   const [isError, setIsError] = useState(false);
   const [lastSync, setLastSync] = useState("");
   const [marketCoins, setMarketCoins] = useState<any[]>(INITIAL_COINS);
-  const [dynamicUsdtRate, setDynamicUsdtRate] = useState(17690);
-  const currentUsdtRate = useMemo(() => dynamicUsdtRate || 17690, [dynamicUsdtRate]);
+  const [marketLoaded, setMarketLoaded] = useState(false);
+  const [rateLoaded, setRateLoaded] = useState(false);
+  const [dynamicUsdtRate, setDynamicUsdtRate] = useState(16800);
+  const currentUsdtRate = useMemo(() => dynamicUsdtRate || 16800, [dynamicUsdtRate]);
+  const isPriceReady = mounted && marketLoaded && rateLoaded;
 
   // Firebase doc & collection subscriptions
   const liquidityRef = useMemoFirebase(() => (db && user ? doc(db, "system", "liquidity") : null), [db, user]);
@@ -173,7 +166,7 @@ function DashboardContent() {
   const fetchMarketData = useCallback(async () => {
     try {
       const symbols = [
-        "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", 
+        "ALXUSDT", "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", 
         "ADAUSDT", "DOGEUSDT", "TRXUSDT", "DOTUSDT", "LINKUSDT",
         "MATICUSDT", "POLUSDT", "LTCUSDT", "SHIBUSDT", "AVAXUSDT", "UNIUSDT", 
         "ATOMUSDT", "XLMUSDT", "XMRUSDT", "NEARUSDT", "ARBUSDT",
@@ -192,7 +185,7 @@ function DashboardContent() {
         if (symbol === "") symbol = "USDT";
         let price = parseFloat(item.lastPrice);
         // Sanity check: IDR rate must be > 1000 to be valid
-        if (item.symbol === "USDTIDRT" && price > 1000) setDynamicUsdtRate(price);
+        if (item.symbol === "USDTIDRT" && price > 10000) { setDynamicUsdtRate(price); setRateLoaded(true); }
         price = price * MARKUP;
         
         // Generate mock trend array for sparklines
@@ -213,22 +206,30 @@ function DashboardContent() {
       const rawAlxPrice = alxFromTicker ? parseFloat(alxFromTicker.lastPrice) : 0;
       const alxPrice = Number.isFinite(rawAlxPrice) && rawAlxPrice > 0 ? rawAlxPrice : 0;
       const alxChange = alxPrice > 0 && alxFromTicker ? (parseFloat(alxFromTicker.priceChangePercent) || 0) : 0;
+      const alxTickerV7 = Array.isArray(data) ? data.find((t: any) => t.symbol === "ALXUSDT") : null;
+      const alxPriceV7 = alxTickerV7 && Number(alxTickerV7.lastPrice) > 0 ? Number(alxTickerV7.lastPrice) : 0;
+      const alxChangeV7 = alxPriceV7 > 0 && alxTickerV7 ? (parseFloat(alxTickerV7.priceChangePercent) || 0) : 0;
       const alxData = {
         symbol: "ALX",
-        price: alxPrice,
-        baseIdr: alxPrice * currentUsdtPrice,
-        change: 0,
-        isUp: true,
+        price: alxPriceV7,
+        baseIdr: alxPriceV7 * currentUsdtPrice,
+        change: alxChangeV7,
+        isUp: alxChangeV7 >= 0,
         isNative: true,
-        trend: Array.from({ length: 12 }, (_, i) => ({ value: alxPrice + Math.sin(i / 2) * 0.05 }))
+        liquidityStatus: alxTickerV7?.liquidityStatus || (alxPriceV7 > 0 ? "ACTIVE" : "NO_LIQUIDITY"),
+        trend: Array.from({ length: 12 }, () => ({ value: alxPriceV7 }))
       };
 
-      setMarketCoins([alxData, ...formatted.filter((c: any) => c.symbol !== "USDT" && c.symbol !== "IDR" && c.symbol !== "IDRT")]);
+      setMarketCoins([alxData, ...formatted.filter((c: any) => c.symbol !== "ALX" && c.symbol !== "USDT" && c.symbol !== "IDR" && c.symbol !== "IDRT")]);
       setLastSync(new Date().toLocaleTimeString());
       setIsError(false);
+      setMarketLoaded(true);
+      setRateLoaded(true);
     } catch (e) {
-      console.warn("Market sync failed, using fallback:", e);
+      console.warn("Market sync failed:", e);
       setIsError(true);
+      setMarketLoaded(true);
+      setRateLoaded(true);
     }
   }, [globalLiquidity]);
 
@@ -272,7 +273,7 @@ function DashboardContent() {
         if (sym === 'USDT') {
           totalIdr += amount * currentUsdtRate;
         } else {
-          const coinMarket = marketCoins.find(c => c.symbol === sym) || INITIAL_COINS.find(c => c.symbol === sym);
+          const coinMarket = marketCoins.find(c => c.symbol === sym);
           const priceUsd = coinMarket?.price ?? 0;
           totalIdr += amount * priceUsd * currentUsdtRate;
         }
@@ -280,7 +281,7 @@ function DashboardContent() {
     }
 
     if (vaultBalanceEth > 0) {
-      const ethMarket = marketCoins.find(c => c.symbol === 'ETH') || INITIAL_COINS.find(c => c.symbol === 'ETH');
+      const ethMarket = marketCoins.find(c => c.symbol === 'ETH');
       const priceUsd = ethMarket?.price ?? 0;
       totalIdr += vaultBalanceEth * priceUsd * currentUsdtRate;
     }
@@ -300,7 +301,7 @@ function DashboardContent() {
         const amount = amountRaw as number;
         if (amount <= 0) return;
         
-        const coinMarket = marketCoins.find(c => c.symbol === sym) || INITIAL_COINS.find(c => c.symbol === sym);
+        const coinMarket = marketCoins.find(c => c.symbol === sym);
         if (coinMarket) {
           const change = coinMarket.change ?? 0;
           const priceUsd = coinMarket.price ?? 0;
@@ -311,7 +312,7 @@ function DashboardContent() {
     }
 
     if (vaultBalanceEth > 0) {
-      const coinMarket = marketCoins.find(c => c.symbol === 'ETH') || INITIAL_COINS.find(c => c.symbol === 'ETH');
+      const coinMarket = marketCoins.find(c => c.symbol === 'ETH');
       if (coinMarket) {
         const change = coinMarket.change ?? 0;
         const priceUsd = coinMarket.price ?? 0;
@@ -619,25 +620,38 @@ function DashboardContent() {
                 </div>
                 
                 <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-6 pt-1">
-                  <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111111] break-words">
-                    Rp{totalValueCalculated.toLocaleString('id-ID', { maximumFractionDigits: 0 })}
-                  </h1>
-                  <span className="text-xl sm:text-2xl font-light text-[#777777]">
-                    ≈ US${totalValueUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
+                  {isPriceReady ? (
+                    <>
+                      <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111111] break-words">
+                        Rp{totalValueCalculated.toLocaleString('id-ID', { maximumFractionDigits: 0 })}
+                      </h1>
+                      <span className="text-xl sm:text-2xl font-light text-[#777777]">
+                        ≈ US${totalValueUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </>
+                  ) : (
+                    <div className="flex items-baseline gap-4 py-1">
+                      <span className="inline-block h-10 sm:h-12 w-56 sm:w-72 bg-[#EAE6DF] animate-pulse rounded-sm" />
+                      <span className="inline-block h-6 w-28 bg-[#EAE6DF] animate-pulse rounded-sm" />
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-3 pt-1">
-                  <span className={cn(
-                    "text-xs font-mono font-bold px-2.5 py-1 rounded-sm border",
-                    pnlData.isUp 
-                      ? "bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]" 
-                      : "bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]"
-                  )}>
-                    PNL Hari Ini: {pnlData.isUp ? '+' : ''}{pnlData.percent.toFixed(2)}%
-                  </span>
+                  {isPriceReady ? (
+                    <span className={cn(
+                      "text-xs font-mono font-bold px-2.5 py-1 rounded-sm border",
+                      pnlData.isUp 
+                        ? "bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]" 
+                        : "bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]"
+                    )}>
+                      PNL Hari Ini: {pnlData.isUp ? '+' : ''}{pnlData.percent.toFixed(2)}%
+                    </span>
+                  ) : (
+                    <span className="inline-block h-6 w-36 bg-[#EAE6DF] animate-pulse rounded-sm" />
+                  )}
                   <span className="text-[10px] text-[#888888] uppercase tracking-wider font-medium">
-                    Terupdate langsung dari Mainnet
+                    {isPriceReady ? "Terupdate langsung dari Mainnet" : "Menyinkronkan harga on-chain & pasar riil..."}
                   </span>
                 </div>
               </div>
@@ -833,7 +847,7 @@ function DashboardContent() {
                           trend = Array.from({ length: 12 }, () => ({ value: 1 }));
                         } else if (sym === "ETH_VAULT") {
                           amount = vaultBalanceEth ?? 0;
-                          const coin = marketCoins.find(c => c.symbol === "ETH") || INITIAL_COINS.find(c => c.symbol === "ETH");
+                          const coin = marketCoins.find(c => c.symbol === "ETH");
                           priceUsd = coin?.price ?? 0;
                           priceIdr = coin?.baseIdr ?? (priceUsd * currentUsdtRate);
                           changePercent = coin?.change ?? 0;
@@ -841,7 +855,7 @@ function DashboardContent() {
                           trend = coin?.trend ?? [];
                         } else {
                           amount = userData?.cryptoBalances?.[sym] ?? 0;
-                          const coin = marketCoins.find(c => c.symbol === sym) || INITIAL_COINS.find(c => c.symbol === sym);
+                          const coin = marketCoins.find(c => c.symbol === sym);
                           priceUsd = coin?.price ?? 0;
                           priceIdr = coin?.baseIdr ?? (priceUsd * currentUsdtRate);
                           changePercent = coin?.change ?? 0;
@@ -884,6 +898,7 @@ function DashboardContent() {
                             isUp={asset.isUp}
                             isNative={asset.isAlx}
                             trend={asset.trend}
+                            isPriceReady={isPriceReady}
                           />
                         );
                       });
@@ -1061,7 +1076,7 @@ function DesktopActionBtn({ icon: Icon, label, desc, onClick }: any) {
 }
 
 // Portfolio Asset Row component
-function DesktopAssetRow({ name, symbol, amount, priceUsd, priceIdr, changePercent, isUp, isNative = false, trend }: any) {
+function DesktopAssetRow({ name, symbol, amount, priceUsd, priceIdr, changePercent, isUp, isNative = false, trend, isPriceReady = true }: any) {
   const router = useRouter();
 
   const handleRowClick = () => {
@@ -1134,20 +1149,44 @@ function DesktopAssetRow({ name, symbol, amount, priceUsd, priceIdr, changePerce
         <span className="text-[9px] font-mono text-[#888888] uppercase mt-1 block leading-none">{symbol}</span>
       </td>
       <td className="py-3.5 text-right font-mono text-xs text-[#666666]">
-        <p className="leading-none">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</p>
-        <span className="text-[9px] font-mono text-[#888888] uppercase mt-1 block leading-none">USD</span>
+        {!isPriceReady && symbol !== 'IDR' ? (
+          <span className="inline-block h-3.5 w-16 bg-[#EAE6DF] animate-pulse rounded-sm" />
+        ) : (
+          <>
+            <p className="leading-none">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</p>
+            {isNative && priceUsd <= 0 ? (
+              <span className="inline-block mt-1 px-1.5 py-0.5 text-[8px] font-sans font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-xs leading-none">
+                Belum Ada Likuiditas
+              </span>
+            ) : (
+              <span className="text-[9px] font-mono text-[#888888] uppercase mt-1 block leading-none">USD</span>
+            )}
+          </>
+        )}
       </td>
       <td className="py-3.5 text-right font-mono text-xs font-bold text-[#111111]">
-        <p className="leading-none">
-          ${(amount * priceUsd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-        </p>
-        <span className="text-[9px] font-mono text-[#888888] uppercase mt-1 block leading-none">USD Value</span>
+        {!isPriceReady && symbol !== 'IDR' ? (
+          <span className="inline-block h-3.5 w-16 bg-[#EAE6DF] animate-pulse rounded-sm" />
+        ) : (
+          <>
+            <p className="leading-none">
+              ${(amount * priceUsd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+            <span className="text-[9px] font-mono text-[#888888] uppercase mt-1 block leading-none">USD Value</span>
+          </>
+        )}
       </td>
       <td className="py-3.5 text-right font-mono text-xs font-bold text-[#111111]">
-        <p className="leading-none">
-          Rp{(amount * priceIdr).toLocaleString('id-ID', { maximumFractionDigits: 0 })}
-        </p>
-        <span className="text-[9px] font-mono text-[#888888] uppercase mt-1 block leading-none">IDR Value</span>
+        {!isPriceReady && symbol !== 'IDR' ? (
+          <span className="inline-block h-3.5 w-20 bg-[#EAE6DF] animate-pulse rounded-sm" />
+        ) : (
+          <>
+            <p className="leading-none">
+              Rp{(amount * priceIdr).toLocaleString('id-ID', { maximumFractionDigits: 0 })}
+            </p>
+            <span className="text-[9px] font-mono text-[#888888] uppercase mt-1 block leading-none">IDR Value</span>
+          </>
+        )}
       </td>
       <td className="py-3.5 text-center w-24">
         <div className="flex flex-col items-center gap-1">

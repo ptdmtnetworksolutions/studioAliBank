@@ -1,3 +1,4 @@
+import { evaluateAndDispatchAmlEvent, buildAmlAuditFields } from '@/lib/aml-sentinel-bridge';
 import { NextRequest, NextResponse } from 'next/server';
 import { ethers } from 'ethers';
 import { withWalletTxLock, getSafeEip1559Overrides } from '@/lib/web3-tx-engine';
@@ -20,6 +21,7 @@ import {
   checkPaymentVelocity,
   checkIdempotency,
   saveIdempotencyResult,
+  PAYMENT_SECURITY_LIMITS,
 } from '@/lib/payment-anomaly-detector';
 
 export const dynamic = 'force-dynamic';
@@ -365,6 +367,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: `Saldo ${asset} tidak cukup. Tersedia: ${userBalance}` }, { status: 400 });
     }
 
+    // AML Pre-Check: High-value crypto withdrawal >= $10,000 requires verified KYC
+    const withdrawPreAml = await evaluateAndDispatchAmlEvent({
+      txId: `WDR-PRE-${Date.now()}`,
+      eventType: 'CRYPTO_WITHDRAW',
+      userId,
+      userEmail: userData.email || '',
+      customerName: userName,
+      kycStatus: userData.kycStatus || 'unknown',
+      asset,
+      amount: numAmount,
+      sourceAccount: userData.walletAddress || userId,
+      destAccount: recipient,
+      counterparty: recipient,
+      gateway: 'AliBank On-Chain Withdraw',
+      category: 'Crypto Withdrawal',
+    });
+    const isKycOk = ['verified', 'approved'].includes(String(userData.kycStatus || '').toLowerCase());
+    if (!isKycOk && withdrawPreAml.amountUsd >= PAYMENT_SECURITY_LIMITS.MAX_CRYPTO_WITHDRAW_USD) {
+      return NextResponse.json(
+        { error: `Penarikan kripto >= US$${PAYMENT_SECURITY_LIMITS.MAX_CRYPTO_WITHDRAW_USD.toLocaleString('en-US')} mewajibkan verifikasi KYC (Travel Rule / PPATK EDD).` },
+        { status: 403 }
+      );
+    }
+
     const pkey = config?.vaultPrivateKey || process.env.ALIBANK_VAULT_PRIVATE_KEY;
     if (!pkey) {
       // Jika vaultPrivateKey tidak dapat diambil karena Firestore 429, instruksikan client untuk mengeksekusi via Web3 (MetaMask AliBankVault)
@@ -610,17 +636,36 @@ export async function POST(request: NextRequest) {
       network: usedNetwork,
       timestamp: nowIso,
     };
+    const withdrawFinalAml = await evaluateAndDispatchAmlEvent({
+      txId: txHash,
+      eventType: 'CRYPTO_WITHDRAW',
+      userId,
+      userEmail: userData.email || '',
+      customerName: userName,
+      kycStatus: userData.kycStatus || 'unknown',
+      asset,
+      amount: numAmount,
+      sourceAccount: userData.walletAddress || userId,
+      destAccount: recipient,
+      counterparty: recipient,
+      gateway: `On-Chain (${usedNetwork})`,
+      category: 'Crypto Withdrawal',
+    });
     const auditData = {
       id: txHash,
       category: 'Crypto Withdrawal',
       asset,
       amount: numAmount,
+      cryptoAmount: numAmount,
+      cryptoCurrency: asset,
+      userEmail: userData.email || '',
       description: `Penarikan ${displayAmount} dari ${userName} ke ${recipient} (${usedNetwork})`,
       status: 'success',
       txHash,
       senderId: userId,
       recipient,
       timestamp: nowIso,
+      ...buildAmlAuditFields(withdrawFinalAml),
     };
 
     addLocalCollectionDoc(`users/${userId}/transactions`, txData);

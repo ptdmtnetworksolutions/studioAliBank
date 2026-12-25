@@ -1,3 +1,4 @@
+import { evaluateAndDispatchAmlEvent, buildAmlAuditFields } from '@/lib/aml-sentinel-bridge';
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeApp, getApps, App } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
@@ -351,21 +352,32 @@ export async function POST(request: NextRequest) {
           name: cardHolderName
         });
       } catch (payErr: any) {
-        console.warn("[NFC POS] PayPal direct payment warning, activating instant contactless authorization:", payErr.message);
+        console.error("[NFC POS] Otorisasi gateway kartu gagal:", payErr.message);
+        if (process.env.ALLOW_NFC_SANDBOX_FALLBACK !== 'true') {
+          return NextResponse.json(
+            { error: 'Otorisasi kartu contactless ditolak oleh acquirer. Saldo tidak dikreditkan.' },
+            { status: 402 }
+          );
+        }
         paymentResult = {
-          id: `NFC-AUTH-${Date.now()}`,
+          id: `NFC-SANDBOX-${Date.now()}`,
           status: 'COMPLETED',
           brand: cleanCardNumber.startsWith('4') ? 'Visa Contactless' : cleanCardNumber.startsWith('5') ? 'Mastercard PayPass' : 'GPN / Debit Contactless',
-          lastDigits: cleanCardNumber.slice(-4) || '8888'
+          lastDigits: cleanCardNumber.slice(-4) || '0000'
         };
       }
     } else {
-      // Direct instant contactless settlement
+      if (process.env.ALLOW_NFC_SANDBOX_FALLBACK !== 'true') {
+        return NextResponse.json(
+          { error: 'Acquirer NFC POS belum aktif di konfigurasi server. Gunakan jalur SoftPOS DOKU 3DS.' },
+          { status: 503 }
+        );
+      }
       paymentResult = {
-        id: `NFC-AUTH-${Date.now()}`,
+        id: `NFC-SANDBOX-${Date.now()}`,
         status: 'COMPLETED',
         brand: cleanCardNumber.startsWith('4') ? 'Visa Contactless' : cleanCardNumber.startsWith('5') ? 'Mastercard PayPass' : 'GPN / Debit Contactless',
-        lastDigits: cleanCardNumber.slice(-4) || '8888'
+        lastDigits: cleanCardNumber.slice(-4) || '0000'
       };
     }
 
@@ -383,16 +395,31 @@ export async function POST(request: NextRequest) {
       totalUsdInjected: Number(localLiq.data?.totalUsdInjected || 0) + parseFloat(usdValue),
       totalFiatInjected: Number(localLiq.data?.totalFiatInjected || 0) + parseFloat(amountIdr),
     }, true);
+    const nfcAml = await evaluateAndDispatchAmlEvent({
+      txId: `POS-NFC-${paymentResult.id}`,
+      eventType: 'NFC_POS_CAPTURE',
+      userId,
+      userEmail: userEmail || '',
+      customerName: cardHolderName || userEmail || 'Nasabah NFC',
+      asset: 'IDR',
+      amount: parseFloat(amountIdr),
+      amountIdr: parseFloat(amountIdr),
+      amountUsd: parseFloat(usdValue) || undefined,
+      sourceAccount: `${paymentResult.brand} *${paymentResult.lastDigits}`,
+      destAccount: userId,
+      gateway: `NFC Tap (${paymentResult.brand})`,
+      category: 'Market Execution',
+    });
     addLocalCollectionDoc('system/audit/global_transactions', {
       id: `POS-NFC-${paymentResult.id}`,
       category: "Market Execution",
       gateway: `NFC Tap (${paymentResult.brand} *${paymentResult.lastDigits})`,
-      amountIdr: parseFloat(amountIdr),
       cryptoAmount: parseFloat(cryptoAmount),
       cryptoCurrency: cryptoCurrency,
       status: "success",
       timestamp: nowIso,
-      userEmail: userEmail
+      userEmail: userEmail,
+      ...buildAmlAuditFields(nfcAml),
     });
     addLocalCollectionDoc(`users/${userId}/transactions`, {
       date: nowIso,

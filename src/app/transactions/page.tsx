@@ -108,11 +108,12 @@ const ASSET_CONFIG: Record<string, {
 };
 
 // Harga fallback (USD)
+// ZERO_GLITCH_TX_PRICES_V7
 const FALLBACK_PRICE_USD: Record<string, number> = {
-  BTC: 66450,
-  ETH: 2420,
+  BTC: 0,
+  ETH: 0,
   USDT: 1,
-  ALX: ALX_PRICE_USD_FALLBACK,
+  ALX: 0,
 };
 
 type TopTab = 'Ringkasan' | 'Pendanaan' | 'Earn' | 'Spot';
