@@ -198,7 +198,7 @@ const PAYMENT_METHODS = [
 ];
 
 const ASSETS = [
-  { symbol: "ALX", name: "Alix Coin", priceUsd: 0.108, isNative: true },
+  { symbol: "ALX", name: "Alix Coin", priceUsd: 0, isNative: true },
   { symbol: "USDT", name: "TetherUS", priceUsd: 1.00, isNative: false },
   { symbol: "BTC", name: "Bitcoin", priceUsd: 66450.00, isNative: false },
   { symbol: "ETH", name: "Ethereum", priceUsd: 2420.00, isNative: false },
@@ -358,7 +358,7 @@ function CryptoBuyPageInner() {
             return prev.map(coin => {
               if (coin.symbol === 'USDT') return { ...coin, priceUsd: 1.00 };
               if (coin.symbol === 'ALX') {
-                return { ...coin, priceUsd: globalLiquidity?.lastAlxPriceUsdt || 0.108 };
+                return { ...coin, priceUsd: Number(globalLiquidity?.lastAlxPriceUsdt) > 0 ? Number(globalLiquidity.lastAlxPriceUsdt) : 0 };
               }
               const pair = `${coin.symbol}USDT`;
               const marketData = data.find((d: any) => d.symbol === pair);
@@ -442,9 +442,9 @@ function CryptoBuyPageInner() {
     const amountInUsd = totalAmountIdr / dynamicUsdtRate;
     const spread = selectedAsset.isNative ? 1 : MARKUP;
     if (activeTab === 'jual') {
-      return ceilCrypto(amountInUsd / (selectedAsset.priceUsd / spread));
+      return (selectedAsset.priceUsd > 0 ? ceilCrypto(amountInUsd / (selectedAsset.priceUsd / spread)) : 0);
     }
-    return floorCrypto(amountInUsd / (selectedAsset.priceUsd * spread));
+    return (selectedAsset.priceUsd > 0 ? floorCrypto(amountInUsd / (selectedAsset.priceUsd * spread)) : 0);
   }, [totalAmountIdr, dynamicUsdtRate, selectedAsset, activeTab]);
 
   const estimatedCrypto = useMemo(() => formatCryptoAmount(cryptoQuote), [cryptoQuote]);

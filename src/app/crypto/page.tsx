@@ -110,7 +110,8 @@ export default function DesktopDiscoverPage() {
         return;
       }
 
-      const alxPrice = globalLiquidity?.lastAlxPriceUsdt || 0.108;
+      const alxTicker = Array.isArray(tickerData) ? tickerData.find((t: any) => t.symbol === "ALXUSDT") : null;
+      const alxPrice = alxTicker && Number(alxTicker.lastPrice) > 0 ? Number(alxTicker.lastPrice) : 0;
       
       const baseData = tickerData.map((item, idx) => {
         const symbol = item.symbol.replace("USDT", "");
@@ -135,8 +136,8 @@ export default function DesktopDiscoverPage() {
         price: alxPrice,
         changePercent: 0,
         isUp: true,
-        marketCap: "524.8M",
-        trend: Array.from({ length: 24 }, (_, i) => ({ value: alxPrice + (Math.sin(i/2) * 0.05) })),
+        marketCap: alxPrice > 0 ? "DEX Live" : "Belum Ada Likuiditas",
+        trend: Array.from({ length: 24 }, () => ({ value: alxPrice })),
         age: "Sovereign",
         icon: null
       };

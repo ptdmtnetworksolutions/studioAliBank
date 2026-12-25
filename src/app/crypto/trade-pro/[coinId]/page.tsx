@@ -84,7 +84,7 @@ export default function TradeProPage() {
   const isAlix = symbol === 'ALX';
 
   const [mounted, setMounted] = useState(false);
-  const [price, setPrice] = useState(isAlix ? 0.108 : 66450.00);
+  const [price, setPrice] = useState(0);
   const [candles, setCandles] = useState<any[]>([]);
   const [zoomLevel, setZoomLevel] = useState(40);
   const [stakeCurrency, setStakeCurrency] = useState<'IDR' | 'ALX' | 'USDT' | 'ETH' | 'BTC'>('IDR');
@@ -264,7 +264,7 @@ export default function TradeProPage() {
     const stakeAmount = snap.amount;
     const stakeCur = snap.currency;
     const amountInIdr = snap.valueIdr;
-    const rewardInAlx = isWin ? (amountInIdr * 1.9) / snap.alxPriceIdr : 0;
+    const rewardInAlx = isWin && snap.alxPriceIdr > 0 && Number.isFinite(snap.alxPriceIdr) ? (amountInIdr * 1.9) / snap.alxPriceIdr : 0;
 
     const globalAuditRef = collection(db, "system", "audit", "global_transactions");
 

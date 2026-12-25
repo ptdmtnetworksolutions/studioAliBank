@@ -1,191 +1,239 @@
 /**
- * AliBank Real On-Chain DEX Pool Oracle untuk Alix Coin (ALX) — Polygon Mainnet.
- * Mengambil harga spot, perubahan 24j, volume, likuiditas, dan OHLCV riil langsung
- * dari pool on-chain (Uniswap V4 / QuickSwap) melalui GeckoTerminal & DexScreener.
- * ZERO Math.random() / ZERO fake sine wave.
+ * AliBank On-Chain ALX DEX Pool Oracle (Polygon PoS Mainnet)
+ * Contract: 0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd
+ *
+ * 100% Transparent Fail-Closed Rule:
+ * - Queries real live Polygon DEX pools (DexScreener -> GeckoTerminal).
+ * - If real pool liquidity (TVL) < $100 USD (e.g., ~Rp 122 / $0.007) or no active pool exists,
+ *   effectivePriceUsd MUST be 0 (liquidityStatus: 'NO_LIQUIDITY') — matching MetaMask & Uniswap.
+ * - Automatically switches to real live DEX spot price once TVL >= $100 USD.
  */
 
-const ALX_POLYGON_CONTRACT = '0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd'; // gitleaks:allow
-const ALX_FALLBACK_PRICE = 0.1088;
+export const ALX_POLYGON_CONTRACT = '0x8BAFCa0a5a5F288DCc0af6da6951dD3D59E0d1Dd'; // gitleaks:allow
+export const ALX_MIN_LIQUIDITY_USD = 100;
 
-export interface AlxPoolTicker {
-  symbol: string;
+export type AlxLiquidityStatus = 'ACTIVE' | 'NO_LIQUIDITY' | 'UNAVAILABLE';
+
+export interface AlxPoolOracleSnapshot {
+  contractAddress: string;
+  chain: 'polygon';
+  liquidityStatus: AlxLiquidityStatus;
+  /** Effective valuation price in USD. Strictly 0 unless liquidityStatus === 'ACTIVE'. */
+  effectivePriceUsd: number;
+  /** Backwards-compatible alias for effectivePriceUsd */
+  priceUsd: number;
+  /** Backwards-compatible string price ('0' when NO_LIQUIDITY) */
   lastPrice: string;
-  priceChangePercent: string;
-  highPrice: string;
-  lowPrice: string;
-  quoteVolume: string;
+  /** Raw pool spot price from DEX (audit metadata only; null if unavailable). */
+  rawPoolPriceUsd: number | null;
   liquidityUsd: number;
-  poolAddress: string;
-  dexName: string;
-  txns24h: { buys: number; sells: number };
-  isLivePool: boolean;
-  source: string;
+  volume24hUsd: number;
+  change24hPercent: number;
+  poolAddress: string | null;
+  dexId: string | null;
+  dexName: string | null;
+  txns24h: number;
+  source: 'dexscreener' | 'geckoterminal' | 'none';
   updatedAt: string;
 }
 
-let cachedTicker: { ts: number; data: AlxPoolTicker } | null = null;
-const cachedOhlcv = new Map<string, { ts: number; data: any[] }>();
-const TTL_MS = 20_000;
+const CACHE_TTL_MS = 30_000;
+const globalForAlx = globalThis as unknown as {
+  __alibankAlxOracleCache?: { ts: number; data: AlxPoolOracleSnapshot };
+};
 
-function mapIntervalToGecko(interval: string): { timeframe: 'minute' | 'hour' | 'day'; aggregate: number; stepMs: number } {
-  const low = interval.toLowerCase();
-  if (low === '1m') return { timeframe: 'minute', aggregate: 1, stepMs: 60_000 };
-  if (low === '5m') return { timeframe: 'minute', aggregate: 5, stepMs: 5 * 60_000 };
-  if (low === '15m') return { timeframe: 'minute', aggregate: 15, stepMs: 15 * 60_000 };
-  if (low === '1h' || low === '1j') return { timeframe: 'hour', aggregate: 1, stepMs: 3_600_000 };
-  if (low === '4h' || low === '4j') return { timeframe: 'hour', aggregate: 4, stepMs: 4 * 3_600_000 };
-  if (low === '1d') return { timeframe: 'day', aggregate: 1, stepMs: 86_400_000 };
-  if (low === '1w') return { timeframe: 'day', aggregate: 1, stepMs: 86_400_000 };
-  return { timeframe: 'minute', aggregate: 15, stepMs: 15 * 60_000 };
+async function fetchJsonWithTimeout(url: string, timeoutMs = 3500): Promise<any | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      cache: 'no-store',
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'AliBank-OnChain-Oracle/6.0',
+      },
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-function buildFlatCandles(price: number, limit: number, stepMs: number): any[] {
-  const now = Math.floor(Date.now() / stepMs) * stepMs;
-  const pStr = price.toFixed(6);
-  const rows: any[] = [];
-  for (let i = limit - 1; i >= 0; i--) {
-    const t = now - i * stepMs;
-    rows.push([t, pStr, pStr, pStr, pStr, '0', t + stepMs - 1, '0', 0, '0', '0', '0']);
-  }
-  return rows;
-}
+function buildSnapshot(params: {
+  rawPoolPriceUsd: number | null;
+  liquidityUsd: number;
+  volume24hUsd: number;
+  change24hPercent: number;
+  poolAddress: string | null;
+  dexId: string | null;
+  source: 'dexscreener' | 'geckoterminal' | 'none';
+  unavailable?: boolean;
+}): AlxPoolOracleSnapshot {
+  const liq = Number.isFinite(params.liquidityUsd) && params.liquidityUsd > 0 ? params.liquidityUsd : 0;
+  const rawPrice =
+    params.rawPoolPriceUsd !== null && Number.isFinite(params.rawPoolPriceUsd) && params.rawPoolPriceUsd > 0
+      ? params.rawPoolPriceUsd
+      : null;
 
-export async function getAlxRealPoolTicker(): Promise<AlxPoolTicker> {
-  if (cachedTicker && Date.now() - cachedTicker.ts < TTL_MS) {
-    return cachedTicker.data;
-  }
+  let liquidityStatus: AlxLiquidityStatus = 'NO_LIQUIDITY';
+  let effectivePriceUsd = 0;
 
-  let price = 0;
-  let change24h = 0;
-  let volume24h = 0;
-  let liquidityUsd = 0;
-  let poolAddress = '';
-  let dexName = 'Uniswap V4 (Polygon)';
-  let buys = 0;
-  let sells = 0;
-  let source = 'ONCHAIN_FALLBACK';
-
-  // 1. Query paralel GeckoTerminal & DexScreener untuk kontrak ALX Polygon
-  const [gtRes, dsRes] = await Promise.allSettled([
-    fetch(
-      `https://api.geckoterminal.com/api/v2/networks/polygon_pos/tokens/${ALX_POLYGON_CONTRACT.toLowerCase()}/pools?page=1`,
-      { headers: { Accept: 'application/json' }, cache: 'no-store' }
-    ).then((r) => (r.ok ? r.json() : null)),
-    fetch(
-      `https://api.dexscreener.com/latest/dex/tokens/${ALX_POLYGON_CONTRACT}`,
-      { headers: { Accept: 'application/json' }, cache: 'no-store' }
-    ).then((r) => (r.ok ? r.json() : null)),
-  ]);
-
-  if (gtRes.status === 'fulfilled' && Array.isArray(gtRes.value?.data) && gtRes.value.data.length > 0) {
-    // Pilih pool dengan likuiditas USD tertinggi
-    const sorted = [...gtRes.value.data].sort(
-      (a: any, b: any) =>
-        Number(b?.attributes?.reserve_in_usd || 0) - Number(a?.attributes?.reserve_in_usd || 0)
-    );
-    const best = sorted[0];
-    const attr = best?.attributes || {};
-    const p = Number(attr.base_token_price_usd || attr.token_price_usd || 0);
-    if (p > 0) {
-      price = p;
-      change24h = Number(attr.price_change_percentage?.h24 || 0);
-      volume24h = Number(attr.volume_usd?.h24 || 0);
-      liquidityUsd = Number(attr.reserve_in_usd || 0);
-      poolAddress = String(attr.address || '');
-      dexName = best?.relationships?.dex?.data?.id || 'Uniswap V4 (Polygon)';
-      buys = Number(attr.transactions?.h24?.buys || 0);
-      sells = Number(attr.transactions?.h24?.sells || 0);
-      source = 'GECKOTERMINAL_ONCHAIN_POOL';
-    }
+  if (params.unavailable) {
+    liquidityStatus = 'UNAVAILABLE';
+    effectivePriceUsd = 0;
+  } else if (liq >= ALX_MIN_LIQUIDITY_USD && rawPrice !== null) {
+    liquidityStatus = 'ACTIVE';
+    effectivePriceUsd = rawPrice;
+  } else {
+    liquidityStatus = 'NO_LIQUIDITY';
+    effectivePriceUsd = 0;
   }
 
-  if (price <= 0 && dsRes.status === 'fulfilled' && Array.isArray(dsRes.value?.pairs) && dsRes.value.pairs.length > 0) {
-    const polygonPairs = dsRes.value.pairs
-      .filter((p: any) => String(p.chainId || '').toLowerCase() === 'polygon')
-      .sort((a: any, b: any) => Number(b?.liquidity?.usd || 0) - Number(a?.liquidity?.usd || 0));
-    const best = polygonPairs[0] || dsRes.value.pairs[0];
-    const p = Number(best?.priceUsd || 0);
-    if (p > 0) {
-      price = p;
-      change24h = Number(best?.priceChange?.h24 || 0);
-      volume24h = Number(best?.volume?.h24 || 0);
-      liquidityUsd = Number(best?.liquidity?.usd || 0);
-      poolAddress = String(best?.pairAddress || '');
-      dexName = String(best?.dexId || 'DEX Polygon');
-      buys = Number(best?.txns?.h24?.buys || 0);
-      sells = Number(best?.txns?.h24?.sells || 0);
-      source = 'DEXSCREENER_ONCHAIN_POOL';
-    }
-  }
-
-  const isLivePool = price > 0;
-  const finalPrice = isLivePool ? price : ALX_FALLBACK_PRICE;
-  const absDelta = Math.abs(change24h) / 100;
-  const highPrice = change24h >= 0 ? finalPrice : finalPrice / Math.max(0.01, 1 - absDelta);
-  const lowPrice = change24h <= 0 ? finalPrice : finalPrice / (1 + absDelta);
-
-  const result: AlxPoolTicker = {
-    symbol: 'ALXUSDT',
-    lastPrice: finalPrice.toFixed(6),
-    priceChangePercent: change24h.toFixed(2),
-    highPrice: highPrice.toFixed(6),
-    lowPrice: lowPrice.toFixed(6),
-    quoteVolume: volume24h.toFixed(2),
-    liquidityUsd: Number(liquidityUsd.toFixed(2)),
-    poolAddress,
-    dexName,
-    txns24h: { buys, sells },
-    isLivePool,
-    source,
+  return {
+    contractAddress: ALX_POLYGON_CONTRACT,
+    chain: 'polygon',
+    liquidityStatus,
+    effectivePriceUsd,
+    priceUsd: effectivePriceUsd,
+    lastPrice: effectivePriceUsd > 0 ? effectivePriceUsd.toFixed(6) : '0',
+    rawPoolPriceUsd: rawPrice,
+    liquidityUsd: liq,
+    volume24hUsd: Number.isFinite(params.volume24hUsd) && params.volume24hUsd > 0 ? params.volume24hUsd : 0,
+    change24hPercent: liquidityStatus === 'ACTIVE' && Number.isFinite(params.change24hPercent) ? params.change24hPercent : 0,
+    poolAddress: params.poolAddress,
+    dexId: params.dexId,
+    dexName: params.dexId,
+    txns24h: 0,
+    source: params.source,
     updatedAt: new Date().toISOString(),
   };
-
-  cachedTicker = { ts: Date.now(), data: result };
-  return result;
 }
 
-export async function getAlxRealPoolKlines(interval: string = '15m', limit: number = 60): Promise<any[]> {
-  const key = `${interval}:${limit}`;
-  const hit = cachedOhlcv.get(key);
-  if (hit && Date.now() - hit.ts < TTL_MS) {
-    return hit.data;
+export async function fetchAlxPoolOracle(): Promise<AlxPoolOracleSnapshot> {
+  const now = Date.now();
+  const cached = globalForAlx.__alibankAlxOracleCache;
+  if (cached && now - cached.ts < CACHE_TTL_MS) {
+    return cached.data;
   }
 
-  const ticker = await getAlxRealPoolTicker();
-  const { timeframe, aggregate, stepMs } = mapIntervalToGecko(interval);
-  const spotPrice = Number(ticker.lastPrice) || ALX_FALLBACK_PRICE;
-
-  if (ticker.poolAddress) {
-    try {
-      const url = `https://api.geckoterminal.com/api/v2/networks/polygon_pos/pools/${encodeURIComponent(
-        ticker.poolAddress
-      )}/ohlcv/${timeframe}?aggregate=${aggregate}&limit=${Math.min(limit, 100)}&currency=usd`;
-      const res = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (res.ok) {
-        const json = await res.json();
-        const list = json?.data?.attributes?.ohlcv_list;
-        if (Array.isArray(list) && list.length > 0) {
-          // GeckoTerminal mengembalikan urutan terbaru->terlama [tsSec, o, h, l, c, vol]
-          const sortedAsc = [...list].reverse();
-          const klines = sortedAsc.map((row: number[]) => {
-            const tsMs = Number(row[0]) * 1000;
-            const o = Number(row[1]).toFixed(6);
-            const h = Number(row[2]).toFixed(6);
-            const l = Number(row[3]).toFixed(6);
-            const c = Number(row[4]).toFixed(6);
-            const v = Number(row[5] || 0).toFixed(4);
-            return [tsMs, o, h, l, c, v, tsMs + stepMs - 1, v, 1, '0', '0', '0'];
-          });
-          cachedOhlcv.set(key, { ts: Date.now(), data: klines });
-          return klines;
-        }
-      }
-    } catch {}
+  // 1. Primary: DexScreener Polygon PoS
+  const ds = await fetchJsonWithTimeout(
+    `https://api.dexscreener.com/latest/dex/tokens/${ALX_POLYGON_CONTRACT}`,
+    3500
+  );
+  if (ds && Array.isArray(ds.pairs)) {
+    const polygonPairs = ds.pairs.filter(
+      (p: any) => String(p?.chainId || '').toLowerCase() === 'polygon'
+    );
+    if (polygonPairs.length > 0) {
+      polygonPairs.sort(
+        (a: any, b: any) => (Number(b?.liquidity?.usd) || 0) - (Number(a?.liquidity?.usd) || 0)
+      );
+      const best = polygonPairs[0];
+      const snapshot = buildSnapshot({
+        rawPoolPriceUsd: Number(best?.priceUsd) || null,
+        liquidityUsd: Number(best?.liquidity?.usd) || 0,
+        volume24hUsd: Number(best?.volume?.h24) || 0,
+        change24hPercent: Number(best?.priceChange?.h24) || 0,
+        poolAddress: best?.pairAddress || null,
+        dexId: best?.dexId || null,
+        source: 'dexscreener',
+      });
+      globalForAlx.__alibankAlxOracleCache = { ts: now, data: snapshot };
+      return snapshot;
+    }
+    // DexScreener responded cleanly with 0 polygon pairs -> NO_LIQUIDITY
+    const emptySnapshot = buildSnapshot({
+      rawPoolPriceUsd: null,
+      liquidityUsd: 0,
+      volume24hUsd: 0,
+      change24hPercent: 0,
+      poolAddress: null,
+      dexId: null,
+      source: 'dexscreener',
+    });
+    globalForAlx.__alibankAlxOracleCache = { ts: now, data: emptySnapshot };
+    return emptySnapshot;
   }
 
-  // Jika belum ada riwayat swap di timeframe ini, kembalikan lilin datar jujur (ZERO fake noise)
-  const flat = buildFlatCandles(spotPrice, Math.min(limit, 60), stepMs);
-  cachedOhlcv.set(key, { ts: Date.now(), data: flat });
-  return flat;
+  // 2. Fallback: GeckoTerminal Polygon PoS
+  const gt = await fetchJsonWithTimeout(
+    `https://api.geckoterminal.com/api/v2/networks/polygon_pos/tokens/${ALX_POLYGON_CONTRACT.toLowerCase()}/pools`,
+    3500
+  );
+  if (gt && Array.isArray(gt.data)) {
+    if (gt.data.length > 0) {
+      const sorted = [...gt.data].sort(
+        (a: any, b: any) =>
+          (Number(b?.attributes?.reserve_in_usd) || 0) -
+          (Number(a?.attributes?.reserve_in_usd) || 0)
+      );
+      const best = sorted[0];
+      const attr = best?.attributes || {};
+      const snapshot = buildSnapshot({
+        rawPoolPriceUsd: Number(attr.base_token_price_usd) || null,
+        liquidityUsd: Number(attr.reserve_in_usd) || 0,
+        volume24hUsd: Number(attr.volume_usd?.h24) || 0,
+        change24hPercent: Number(attr.price_change_percentage?.h24) || 0,
+        poolAddress: attr.address || null,
+        dexId: best?.relationships?.dex?.data?.id || null,
+        source: 'geckoterminal',
+      });
+      globalForAlx.__alibankAlxOracleCache = { ts: now, data: snapshot };
+      return snapshot;
+    }
+    const emptySnapshot = buildSnapshot({
+      rawPoolPriceUsd: null,
+      liquidityUsd: 0,
+      volume24hUsd: 0,
+      change24hPercent: 0,
+      poolAddress: null,
+      dexId: null,
+      source: 'geckoterminal',
+    });
+    globalForAlx.__alibankAlxOracleCache = { ts: now, data: emptySnapshot };
+    return emptySnapshot;
+  }
+
+  if (cached) return cached.data;
+
+  return buildSnapshot({
+    rawPoolPriceUsd: null,
+    liquidityUsd: 0,
+    volume24hUsd: 0,
+    change24hPercent: 0,
+    poolAddress: null,
+    dexId: null,
+    source: 'none',
+    unavailable: true,
+  });
+}
+
+/** Backwards-compatible alias used by claim-rewards & market routes */
+export async function getAlxRealPoolTicker(): Promise<AlxPoolOracleSnapshot> {
+  return fetchAlxPoolOracle();
+}
+
+/** Backwards-compatible real on-chain OHLCV helper (returns [] when TVL < $100) */
+export async function getAlxRealPoolKlines(interval = '15m', limit = 60): Promise<any[]> {
+  const snap = await fetchAlxPoolOracle();
+  if (snap.liquidityStatus !== 'ACTIVE' || !snap.poolAddress) {
+    return [];
+  }
+  const tf = interval === '1d' || interval === '1w' ? 'day' : interval === '1h' || interval === '4h' ? 'hour' : 'minute';
+  const agg = interval === '15m' ? 15 : interval === '5m' ? 5 : interval === '4h' ? 4 : 1;
+  const gt = await fetchJsonWithTimeout(
+    `https://api.geckoterminal.com/api/v2/networks/polygon_pos/pools/${snap.poolAddress}/ohlcv/${tf}?aggregate=${agg}&limit=${Math.min(limit, 100)}`,
+    3500
+  );
+  const rows = gt?.data?.attributes?.ohlcv_list;
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  return rows
+    .slice()
+    .reverse()
+    .map((r: any[]) => [Number(r[0]) * 1000, String(r[1]), String(r[2]), String(r[3]), String(r[4]), String(r[5] || 0)]);
 }

@@ -22,7 +22,7 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
   const [stakedEth, setStakedEth] = useState<number>(0);
   const [depositTimestamp, setDepositTimestamp] = useState<number>(0);
   const [lastClaimedTimestamp, setLastClaimedTimestamp] = useState<number>(0);
-  const [alxPrice, setAlxPrice] = useState<number>(0.108);
+  const [alxPrice, setAlxPrice] = useState<number>(0);
   const [ethPrice, setEthPrice] = useState<number>(2420);
   const [accruedRewards, setAccruedRewards] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -35,7 +35,7 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
   const depositTimestampRef = useRef(0);
   const lastClaimedTimestampRef = useRef(0);
   const ethPriceRef = useRef(2420);
-  const alxPriceRef = useRef(0.108);
+  const alxPriceRef = useRef(0);
 
   useEffect(() => { stakedEthRef.current = stakedEth; }, [stakedEth]);
   useEffect(() => { depositTimestampRef.current = depositTimestamp; }, [depositTimestamp]);
@@ -109,7 +109,7 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
     let dynamicRpc = "";
     let infuraId = "";
     let dynamicAddress = VAULT_ADDRESS_DEFAULT;
-    let currentAlxPrice = 0.108;
+    let currentAlxPrice = 0;
 
     // Ambil konfigurasi API & RPC dari Firestore (fallback ke proxy jika WebChannel diblokir)
     try {
@@ -147,7 +147,7 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
           if (keyProxy.data.infuraProjectId) infuraId = keyProxy.data.infuraProjectId;
           if (keyProxy.data.vaultContractAddress) dynamicAddress = keyProxy.data.vaultContractAddress;
         }
-        if (liqProxy.ok && liqProxy.data?.lastAlxPriceUsdt) {
+        if (liqProxy.ok && typeof liqProxy.data?.lastAlxPriceUsdt === 'number' && Number.isFinite(liqProxy.data.lastAlxPriceUsdt)) {
           currentAlxPrice = liqProxy.data.lastAlxPriceUsdt;
           setAlxPrice(liqProxy.data.lastAlxPriceUsdt);
         }
@@ -253,7 +253,7 @@ export function useVaultStaking(walletAddress: string | null, userId: string | n
       const duration = Math.max(0, now - effectiveStart);
 
       // Hitung reward ALX: Staked_ETH * APY * (duration / 365_days) * (harga_ETH / harga_ALX)
-      const rewards = staked * APY * (duration / 31536000) * (ethP / alxP);
+      const rewards = alxP > 0 && Number.isFinite(alxP) && Number.isFinite(ethP) ? staked * APY * (duration / 31536000) * (ethP / alxP) : 0;
       setAccruedRewards(rewards);
     }, 1000);
 

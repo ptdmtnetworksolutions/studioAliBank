@@ -70,7 +70,7 @@ export default function AliSpinPage() {
 
   const liquidityRef = useMemoFirebase(() => (db && user ? doc(db, "system", "liquidity") : null), [db, user]);
   const { data: globalLiquidity } = useDoc(liquidityRef);
-  const dynamicAlxPriceUsdt = globalLiquidity?.lastAlxPriceUsdt || 0.108;
+  const dynamicAlxPriceUsdt = Number(globalLiquidity?.lastAlxPriceUsdt) > 0 ? Number(globalLiquidity.lastAlxPriceUsdt) : 0;
   const alxPriceIdr = useMemo(() => Math.round(dynamicAlxPriceUsdt * IDR_RATE_FALLBACK), [dynamicAlxPriceUsdt]);
 
   useEffect(() => { 
@@ -193,7 +193,7 @@ export default function AliSpinPage() {
     if (multiplier > 0) {
       playSound('win');
       const winAmountInIdr = amountInIdr * multiplier;
-      const winAmountInAlx = winAmountInIdr / alxPriceIdr;
+      const winAmountInAlx = alxPriceIdr > 0 && Number.isFinite(alxPriceIdr) ? winAmountInIdr / alxPriceIdr : 0;
 
       await proxyUpdateDoc(userDocRef!, { "cryptoBalances.ALX": increment(winAmountInAlx) });
       const systemRef = doc(db!, "system", "liquidity");

@@ -325,9 +325,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Waktu tunggu klaim minimum (10 detik) belum terpenuhi.' }, { status: 400 });
     }
 
+    if (!Number.isFinite(alxPrice) || alxPrice <= 0) {
+      return NextResponse.json({ error: 'Klaim konversi yield ke ALX dijeda sementara karena likuiditas pool DEX ALX di Polygon Mainnet masih di bawah $100 (nilai pasar $0.00). Yield ETH Anda tetap aman tercatat on-chain.', code: 'ALX_NO_LIQUIDITY' }, { status: 503 });
+    }
     const yieldAmount = stakedEth * APY * (duration / 31536000) * (ethPrice / alxPrice);
 
-    if (yieldAmount < 0.0001) {
+    if (!Number.isFinite(yieldAmount) || yieldAmount < 0.0001) {
       return NextResponse.json({ error: 'Akumulasi imbal hasil (ALX) Anda saat ini terlalu kecil untuk diklaim.' }, { status: 400 });
     }
 

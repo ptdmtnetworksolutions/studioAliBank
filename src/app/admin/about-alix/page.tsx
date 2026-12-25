@@ -68,13 +68,13 @@ export default function AboutAlixPage() {
         <Tabs defaultValue="utility" className="space-y-12">
           <div className="flex justify-center">
             <TabsList className="liquid-glass border-primary/10 rounded-2xl h-16 p-1.5 shadow-xl overflow-x-auto no-scrollbar">
-              <TabsTrigger value="utility" className="rounded-xl px-10 font-semibold uppercase text-[11px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white">
+              <TabsTrigger value="utility" className="rounded-xl px-10 font-semibold uppercase text-[11px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white">
                 <Zap className="w-4 h-4 mr-2" /> Core Utility
               </TabsTrigger>
-              <TabsTrigger value="support" className="rounded-xl px-10 font-semibold uppercase text-[11px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white">
+              <TabsTrigger value="support" className="rounded-xl px-10 font-semibold uppercase text-[11px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white">
                 <Flame className="w-4 h-4 mr-2" /> Price Support
               </TabsTrigger>
-              <TabsTrigger value="roadmap" className="rounded-xl px-10 font-semibold uppercase text-[11px] data-[state=active]:bg-[#111111] hover:bg-[#222222] text-white data-[state=active]:text-white">
+              <TabsTrigger value="roadmap" className="rounded-xl px-10 font-semibold uppercase text-[11px] text-[#555555] hover:text-[#111111] hover:bg-black/5 data-[state=active]:bg-[#111111] data-[state=active]:text-white">
                 <Rocket className="w-4 h-4 mr-2" /> Growth Roadmap
               </TabsTrigger>
             </TabsList>
@@ -147,7 +147,7 @@ export default function AboutAlixPage() {
               <Card className="liquid-glass border-none rounded-2xl p-8 space-y-4 shadow-xl">
                 <Badge variant="outline" className="border-accent/20 text-accent">PHASE 2</Badge>
                 <h4 className="text-lg font-semibold uppercase">Global Listing</h4>
-                <p className="text-[10px] text-muted-foreground uppercase leading-relaxed">Peluncuran resmi di Uniswap V4 Polygon Mainnet (pasangan ALX/POL) dengan harga pasar aktif ~$0.108 per ALX.</p>
+                <p className="text-[10px] text-muted-foreground uppercase leading-relaxed">Peluncuran resmi di Uniswap V4 Polygon Mainnet (pasangan ALX/POL) dengan harga pasar mengikuti likuiditas pool DEX Polygon secara real-time.</p>
               </Card>
               <Card className="liquid-glass border-none rounded-2xl p-8 space-y-4 shadow-xl">
                 <Badge variant="outline" className="border-green-600/20 text-green-600">PHASE 3</Badge>

@@ -536,7 +536,7 @@ function DashboardView({ liquidity, candleData, auditLogs, onTabChange, onSync, 
           </div>
           <div className="text-right">
             <p className="text-[8px] font-semibold uppercase tracking-widest text-white/40 mb-1">DEX Market Price</p>
-            <p className="text-xl font-semibold text-primary">$ {(liquidity?.lastAlxPriceUsdt || 0.108).toFixed(4)}</p>
+            <p className="text-xl font-semibold text-primary">$ {(Number(liquidity?.lastAlxPriceUsdt) > 0 ? Number(liquidity.lastAlxPriceUsdt) : 0).toFixed(4)}</p>
           </div>
         </div>
       </Card>
@@ -733,7 +733,7 @@ function MoreView({ products, liquidity }: any) {
               <p className="text-[8px] font-bold text-muted-foreground uppercase">Maximum Cap</p>
             </div>
             <div className="text-right">
-              <p className="text-xl font-semibold text-primary">$ {(liquidity?.lastAlxPriceUsdt || 0.108).toFixed(4)}</p>
+              <p className="text-xl font-semibold text-primary">$ {(Number(liquidity?.lastAlxPriceUsdt) > 0 ? Number(liquidity.lastAlxPriceUsdt) : 0).toFixed(4)}</p>
               <p className="text-[8px] font-bold text-muted-foreground uppercase">DEX Market Price</p>
             </div>
           </div>

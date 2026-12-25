@@ -190,7 +190,7 @@ export default function AssetsPage() {
   const { data: globalLiquidity } = useDoc(liquidityDocRef);
 
   const PRICE_IDR = useMemo<Record<string, number>>(() => {
-    const alx = Number(globalLiquidity?.lastAlxPriceUsdt) > 0 ? Number(globalLiquidity?.lastAlxPriceUsdt) : priceUsd.ALX;
+    const alx = Number.isFinite(priceUsd.ALX) && priceUsd.ALX > 0 ? priceUsd.ALX : 0;
     return {
       BTC: priceUsd.BTC * idrPerUsd,
       ETH: priceUsd.ETH * idrPerUsd,
@@ -1126,13 +1126,13 @@ export default function AssetsPage() {
                         <div className="flex gap-2">
                           <div className="flex-1 h-11 px-3 bg-[#FAF9F6] border border-[#DFDAD0] rounded-sm font-mono text-sm font-bold text-emerald-700 flex items-center">
                             {swapFrom === 'IDR' && swapTo === 'ALX' && (
-                              (parseFloat(swapAmount || "0") / (PRICE_IDR.ALX || 1728)).toFixed(4)
+                              (PRICE_IDR.ALX > 0 ? parseFloat(swapAmount || "0") / PRICE_IDR.ALX : 0).toFixed(4)
                             )}
                             {swapFrom === 'IDR' && swapTo === 'USDT' && (
                               (parseFloat(swapAmount || "0") / (idrPerUsd || 16000)).toFixed(2)
                             )}
                             {swapFrom === 'USDT' && swapTo === 'ALX' && (
-                              (parseFloat(swapAmount || "0") / (priceUsd.ALX || 0.108)).toFixed(4)
+                              (priceUsd.ALX > 0 ? parseFloat(swapAmount || "0") / priceUsd.ALX : 0).toFixed(4)
                             )}
                           </div>
                           <select 

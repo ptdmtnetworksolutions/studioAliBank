@@ -87,7 +87,7 @@ export default function ConvertPage() {
   const [liveUsdtRate, setLiveUsdtRate] = useState(USDT_IDR_RATE);
 
   const [prices, setPrices] = useState<Record<AssetKey, number>>({
-    ALX: 0.108,
+    ALX: 0,
     POL: 0.0891,
     BTC: 66450,
     ETH: 2350,
@@ -142,7 +142,7 @@ export default function ConvertPage() {
             }
           }
           const alxPrice = Number(globalLiquidityRef.current?.lastAlxPriceUsdt);
-          if (alxPrice > 0) newPrices.ALX = alxPrice;
+          newPrices.ALX = Number.isFinite(alxPrice) && alxPrice > 0 ? alxPrice : 0;
           return newPrices;
         });
       }

@@ -91,7 +91,7 @@ export default function MobileMarketPage() {
   const { data: globalLiquidity } = useDoc(liquidityRef);
 
   const fetchMarketData = useCallback(async () => {
-    const alxPrice = globalLiquidity?.lastAlxPriceUsdt || 0.108;
+    const alxPrice = globalLiquidity?.alxLiquidityStatus === "ACTIVE" && Number(globalLiquidity?.lastAlxPriceUsdt) > 0 ? Number(globalLiquidity.lastAlxPriceUsdt) : 0;
     const alxData = { symbol: "ALX", price: alxPrice, change: 0, isUp: true, isNative: true, icon: null };
 
     try {

@@ -209,7 +209,10 @@ function DashboardContent() {
           trend: baseTrend
         };
       });
-      const alxPrice = globalLiquidity?.lastAlxPriceUsdt || 0.108;
+      const alxFromTicker = Array.isArray(data) ? data.find((t: any) => t.symbol === "ALXUSDT") : null;
+      const rawAlxPrice = alxFromTicker ? parseFloat(alxFromTicker.lastPrice) : 0;
+      const alxPrice = Number.isFinite(rawAlxPrice) && rawAlxPrice > 0 ? rawAlxPrice : 0;
+      const alxChange = alxPrice > 0 && alxFromTicker ? (parseFloat(alxFromTicker.priceChangePercent) || 0) : 0;
       const alxData = {
         symbol: "ALX",
         price: alxPrice,
@@ -401,7 +404,7 @@ function DashboardContent() {
       const cryptoActual = userData.cryptoBalances?.[asset] || 0;
       const diff = Math.max(0, cryptoActual - cryptoLedger);
       if (diff > 0.000001) {
-        const dynamicAlxPriceUsdt = globalLiquidity?.lastAlxPriceUsdt || 0.108;
+        const dynamicAlxPriceUsdt = marketCoins.find((c: any) => c.symbol === "ALX")?.price || 0;
         const dynamicAlxPriceIdr = Math.round(dynamicAlxPriceUsdt * currentUsdtRate);
 
         const priceMap: any = { 

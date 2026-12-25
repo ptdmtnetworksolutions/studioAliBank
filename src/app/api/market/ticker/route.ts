@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { initializeApp, getApps, App } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { fetchAlxPoolOracle } from '@/lib/alx-pool-oracle';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +12,11 @@ interface NormalizedTicker {
   volume: string;
   quoteVolume: string;
   source: string;
+  liquidityStatus?: 'ACTIVE' | 'NO_LIQUIDITY' | 'UNAVAILABLE';
+  liquidityUsd?: number;
+  rawPoolPriceUsd?: number | null;
+  poolAddress?: string | null;
+  dexId?: string | null;
 }
 
 interface TickerCache {
@@ -32,11 +36,6 @@ const globalForTicker = globalThis as unknown as {
   __alibankUsdIdrCache?: { ts: number; rate: number };
 };
 
-function getAdminApp(): App {
-  if (getApps().length > 0) return getApps()[0];
-  return initializeApp({ projectId: 'darmedia-pos' });
-}
-
 async function fetchWithTimeout(url: string, timeoutMs = 3500): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -45,8 +44,8 @@ async function fetchWithTimeout(url: string, timeoutMs = 3500): Promise<Response
       cache: 'no-store',
       signal: controller.signal,
       headers: {
-        'Accept': 'application/json',
-        'User-Agent': 'AliBank-Institutional-Market/5.0',
+        Accept: 'application/json',
+        'User-Agent': 'AliBank-Institutional-Market/6.0',
       },
     });
   } finally {
@@ -172,34 +171,26 @@ async function fetchFromBinanceVision(): Promise<Map<string, NormalizedTicker> |
 }
 
 async function getAlxTicker(): Promise<NormalizedTicker> {
-  let price = 0.1088;
-  let change = 0;
-  let volume = 0;
-  let source = 'alibank-pool';
-  try {
-    const db = getFirestore(getAdminApp());
-    const snap = await db.collection('system').doc('liquidity_pool').get();
-    if (snap.exists) {
-      const d = snap.data() || {};
-      const p = Number(d.lastAlxPriceUsdt);
-      if (Number.isFinite(p) && p > 0) price = p;
-      const c = Number(d.change24hPercent);
-      if (Number.isFinite(c)) change = c;
-      const v = Number(d.volume24hUsdt);
-      if (Number.isFinite(v) && v >= 0) volume = v;
-    }
-  } catch {
-    // use default pool anchor if Firestore unavailable
-  }
+  const snap = await fetchAlxPoolOracle();
+  const isActive = snap.liquidityStatus === 'ACTIVE' && Number.isFinite(snap.effectivePriceUsd) && snap.effectivePriceUsd > 0;
+  const price = isActive ? snap.effectivePriceUsd : 0;
+  const quoteVol = Number.isFinite(snap.volume24hUsd) && snap.volume24hUsd > 0 ? snap.volume24hUsd : 0;
+  const baseVol = isActive && quoteVol > 0 ? (quoteVol / price).toFixed(2) : '0';
+
   return {
     symbol: 'ALXUSDT',
-    lastPrice: price.toFixed(4),
-    priceChangePercent: change.toFixed(2),
-    highPrice: (price * 1.02).toFixed(4),
-    lowPrice: (price * 0.98).toFixed(4),
-    volume: volume > 0 ? (volume / price).toFixed(2) : '0',
-    quoteVolume: volume.toFixed(2),
-    source,
+    lastPrice: isActive ? price.toFixed(6) : '0',
+    priceChangePercent: isActive ? snap.change24hPercent.toFixed(2) : '0',
+    highPrice: isActive ? price.toFixed(6) : '0',
+    lowPrice: isActive ? price.toFixed(6) : '0',
+    volume: baseVol,
+    quoteVolume: quoteVol.toFixed(2),
+    source: `polygon-dex:${snap.source}`,
+    liquidityStatus: snap.liquidityStatus,
+    liquidityUsd: snap.liquidityUsd,
+    rawPoolPriceUsd: snap.rawPoolPriceUsd,
+    poolAddress: snap.poolAddress,
+    dexId: snap.dexId,
   };
 }
 
@@ -222,7 +213,6 @@ async function getTickerMap(): Promise<TickerCache> {
   }
 
   if (map) {
-    // Alias MATICUSDT <-> POLUSDT
     if (map.has('POLUSDT') && !map.has('MATICUSDT')) {
       const pol = map.get('POLUSDT')!;
       map.set('MATICUSDT', { ...pol, symbol: 'MATICUSDT' });
@@ -271,6 +261,7 @@ async function getTickerMap(): Promise<TickerCache> {
   const emptyMap = new Map<string, NormalizedTicker>();
   const alx = await getAlxTicker();
   emptyMap.set('ALXUSDT', alx);
+  emptyMap.set('ALIXUSDT', { ...alx, symbol: 'ALIXUSDT' });
   return { ts: now, bySymbol: emptyMap, source: 'unavailable' };
 }
 

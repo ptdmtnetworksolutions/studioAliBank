@@ -4,7 +4,7 @@ import { getAlxRealPoolKlines } from '@/lib/alx-pool-oracle';
 export const dynamic = 'force-dynamic';
 
 const FALLBACKS: Record<string, { price: number; change: number }> = {
-  "ALX": { price: 0.1088, change: 1.14 },
+  "ALX": { price: 0, change: 0 },
   "POL": { price: 0.0906, change: -8.58 },
   "BTC": { price: 73500, change: -0.45 },
   "ETH": { price: 2000, change: 3.73 },

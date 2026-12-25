@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchAlxPoolOracle } from '@/lib/alx-pool-oracle';
 import { ethers } from 'ethers';
 import { firebaseConfig } from '@/firebase/config';
 import {
@@ -558,10 +559,11 @@ export async function GET(request: NextRequest) {
       idToken
     );
 
-    // 5. Sinkronkan harga ALX dari Pasar Riil Uniswap V4 Mainnet ($0.108 USD) ke Firestore (system/liquidity)
-    const onChainPriceUsd = 0.108;
+    // 5. Sinkronkan harga ALX riil dari Pool DEX Polygon Mainnet (fail-closed 0 jika TVL < $100)
+    const alxOracle = await fetchAlxPoolOracle();
+    const onChainPriceUsd = alxOracle.liquidityStatus === 'ACTIVE' ? alxOracle.effectivePriceUsd : 0;
     try {
-      await restPatchDoc('system/liquidity', { lastAlxPriceUsdt: onChainPriceUsd }, idToken);
+      await restPatchDoc('system/liquidity', { lastAlxPriceUsdt: onChainPriceUsd, alxLiquidityStatus: alxOracle.liquidityStatus, alxLiquidityUsd: alxOracle.liquidityUsd }, idToken);
     } catch {}
 
     const res = NextResponse.json({

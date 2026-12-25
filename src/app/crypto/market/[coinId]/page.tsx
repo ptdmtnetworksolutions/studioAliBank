@@ -324,8 +324,8 @@ export default function MarketDetailPage() {
 
   const currentPrice = useMemo(() => {
     if (isAlix) {
-      if (realTrades && realTrades.length > 0) return realTrades[realTrades.length - 1].price || 0.1088;
-      return livePrice || globalLiquidity?.lastAlxPriceUsdt || 0.1088;
+      if (realTrades && realTrades.length > 0) return realTrades[realTrades.length - 1].price || 0;
+      return livePrice || 0;
     }
     return livePrice || 0;
   }, [isAlix, realTrades, globalLiquidity, livePrice]);

@@ -16,7 +16,7 @@ const TRACKED = [
   { id: "btc", symbol: "BTC", pair: "BTC/USDT", fallback: 0 },
   { id: "eth", symbol: "ETH", pair: "ETH/USDT", fallback: 0 },
   { id: "sol", symbol: "SOL", pair: "SOL/USDT", fallback: 0 },
-  { id: "alx", symbol: "ALX", pair: "ALX/USDT", fallback: 0.1088 },
+  { id: "alx", symbol: "ALX", pair: "ALX/USDT", fallback: 0 },
 ];
 
 export function AlphaMarketView({ livePrices = {}, marketCoins = [], onSelectCoin }: AlphaMarketViewProps) {

@@ -90,7 +90,7 @@ export default function TradePage() {
   const fetchMarketPrice = useCallback(async () => {
     if (isAlix) {
       const p = Number(globalLiquidity?.lastAlxPriceUsdt);
-      setBaseUsd(p > 0 ? p : ALX_PRICE_USD_FALLBACK);
+      setBaseUsd(Number.isFinite(p) && p > 0 ? p : 0);
       setIsLoading(false);
       return;
     }
